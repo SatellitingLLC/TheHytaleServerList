@@ -75,6 +75,7 @@ export function ThemePicker() {
   const [query, setQuery] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   // External-store subscription keeps the picker in sync with localStorage and
   // the OS colour-scheme preference without calling setState inside an effect.
@@ -112,7 +113,10 @@ export function ThemePicker() {
       }
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        window.requestAnimationFrame(() => triggerRef.current?.focus());
+      }
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -171,7 +175,10 @@ export function ThemePicker() {
             </div>
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                setOpen(false);
+                window.requestAnimationFrame(() => triggerRef.current?.focus());
+              }}
               className="btn btn-ghost btn-sm btn-circle -mr-2 -mt-1"
               aria-label="Close theme picker"
             >
@@ -262,10 +269,11 @@ export function ThemePicker() {
       )}
 
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        aria-controls="theme-picker-panel"
+        aria-controls={open ? "theme-picker-panel" : undefined}
         aria-label="Change colour theme"
         className="group flex items-center gap-2 rounded-full border border-base-content/15 bg-base-100/95 p-2 shadow-[0_18px_38px_-16px_rgba(0,0,0,0.65)] backdrop-blur transition-all hover:-translate-y-0.5 hover:border-primary/50 sm:pr-4"
       >
@@ -274,7 +282,7 @@ export function ThemePicker() {
           <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-base-100 bg-[var(--brand-gold)]" />
         </span>
         <span className="hidden flex-col items-start leading-tight sm:flex">
-          <span className="text-[0.6rem] font-extrabold uppercase tracking-[0.16em] text-base-content/50">
+          <span className="text-[0.6rem] font-extrabold uppercase tracking-[0.16em] text-base-content/65">
             Theme
           </span>
           <span className="text-xs font-bold">{hydrated ? themeLabel(theme) : "Auto"}</span>

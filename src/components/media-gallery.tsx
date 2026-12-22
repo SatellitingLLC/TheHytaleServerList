@@ -34,6 +34,9 @@ export function MediaGallery({ assets, isAdmin = false }: { assets: MediaAssetRo
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const filtered = useMemo(
     () => (activeType === "all" ? assets : assets.filter((asset) => asset.type === activeType)),
@@ -44,15 +47,44 @@ export function MediaGallery({ assets, isAdmin = false }: { assets: MediaAssetRo
 
   useEffect(() => {
     if (!selected) return;
+    const trigger = triggerRef.current;
+    const dialog = dialogRef.current;
+    closeButtonRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setSelectedId(null);
+      if (event.key === "Escape") {
+        setSelectedId(null);
+        return;
+      }
+      if (event.key !== "Tab" || !dialog) return;
+      const focusable = Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => element.offsetParent !== null);
+      if (focusable.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey) {
+        if (active === first || !dialog.contains(active)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !dialog.contains(active)) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener("keydown", onKeyDown);
-    const previous = document.body.style.overflow;
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previous;
+      document.body.style.overflow = previousOverflow;
+      if (trigger?.isConnected) trigger.focus();
     };
   }, [selected]);
 
@@ -62,13 +94,9 @@ export function MediaGallery({ assets, isAdmin = false }: { assets: MediaAssetRo
     };
   }, []);
 
-  async function handleDownload(asset: MediaAssetRow) {
-    try {
-      const next = await trackMediaDownloadAction(asset.id);
-      if (typeof next === "number") setCounts((prev) => ({ ...prev, [asset.id]: next }));
-    } catch {
-      // Download should still proceed if the analytics call fails.
-    }
+  function handleDownload(asset: MediaAssetRow) {
+    // Start the download synchronously inside the click handler so browsers do not
+    // treat it as a blocked pop-up after awaiting the analytics action.
     const link = document.createElement("a");
     link.href = asset.url;
     link.download = fileNameFor(asset);
@@ -77,6 +105,13 @@ export function MediaGallery({ assets, isAdmin = false }: { assets: MediaAssetRo
     document.body.appendChild(link);
     link.click();
     link.remove();
+
+    setCounts((prev) => ({ ...prev, [asset.id]: (prev[asset.id] ?? asset.downloads) + 1 }));
+    void trackMediaDownloadAction(asset.id)
+      .then((next) => {
+        if (typeof next === "number") setCounts((prev) => ({ ...prev, [asset.id]: next }));
+      })
+      .catch(() => undefined);
   }
 
   async function handleCopyLink(asset: MediaAssetRow) {
@@ -131,14 +166,14 @@ export function MediaGallery({ assets, isAdmin = false }: { assets: MediaAssetRo
             </button>
           ))}
         </div>
-        <p className="text-xs font-semibold text-base-content/50">
+        <p className="text-xs font-semibold text-base-content/65">
           {filtered.length} {filtered.length === 1 ? "asset" : "assets"} · click any card to preview
         </p>
       </div>
 
       {filtered.length === 0 ? (
         <div className="surface mt-6 rounded-3xl p-12 text-center">
-          <ImageIcon className="mx-auto h-8 w-8 text-base-content/35" aria-hidden="true" />
+          <ImageIcon className="mx-auto h-8 w-8 text-base-content/40" aria-hidden="true" />
           <h3 className="mt-3 font-display text-xl font-bold">No assets in this category yet</h3>
           <p className="mt-1 text-sm text-base-content/60">Our admin team adds new promotional art regularly.</p>
         </div>
@@ -148,7 +183,10 @@ export function MediaGallery({ assets, isAdmin = false }: { assets: MediaAssetRo
             <article key={asset.id} className="surface card-lift group flex flex-col overflow-hidden rounded-3xl">
               <button
                 type="button"
-                onClick={() => setSelectedId(asset.id)}
+                onClick={(event) => {
+                  triggerRef.current = event.currentTarget;
+                  setSelectedId(asset.id);
+                }}
                 className={cn(
                   "relative block aspect-[16/9] w-full overflow-hidden text-left",
                   asset.type === "icon" ? "bg-base-200/70" : "bg-base-300/50",
@@ -189,7 +227,7 @@ export function MediaGallery({ assets, isAdmin = false }: { assets: MediaAssetRo
                   </div>
                 )}
                 <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-base-content/8 pt-3.5 mt-4">
-                  <span className="text-[11px] font-semibold text-base-content/45">
+                  <span className="text-[11px] font-semibold text-base-content/65">
                     {asset.width && asset.height ? `${asset.width}×${asset.height} · ` : ""}
                     {formatNumber(downloadCount(asset))} downloads
                   </span>
@@ -216,16 +254,18 @@ export function MediaGallery({ assets, isAdmin = false }: { assets: MediaAssetRo
 
       {selected && (
         <div
+          ref={dialogRef}
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-6"
           role="dialog"
           aria-modal="true"
-          aria-label={selected.title}
+          aria-labelledby="media-dialog-title"
           onClick={(event) => {
             if (event.target === event.currentTarget) setSelectedId(null);
           }}
         >
           <div className="surface-strong animate-rise relative flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl bg-base-100">
             <button
+              ref={closeButtonRef}
               type="button"
               onClick={() => setSelectedId(null)}
               className="btn btn-circle btn-sm absolute right-3 top-3 z-10 border border-base-content/15 bg-base-100/90"
@@ -255,9 +295,9 @@ export function MediaGallery({ assets, isAdmin = false }: { assets: MediaAssetRo
                       <span className="chip">{selected.width} × {selected.height}</span>
                     )}
                     <span className="chip">{formatNumber(downloadCount(selected))} downloads</span>
-                    <span className="text-[11px] text-base-content/45">Added {formatDate(selected.created_at)}</span>
+                    <span className="text-[11px] text-base-content/65">Added {formatDate(selected.created_at)}</span>
                   </div>
-                  <h2 className="mt-3 font-display text-2xl font-extrabold leading-tight">{selected.title}</h2>
+                  <h2 id="media-dialog-title" className="mt-3 font-display text-2xl font-extrabold leading-tight">{selected.title}</h2>
                   <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-base-content/65">{selected.description}</p>
                   {selected.tags.length > 0 && (
                     <div className="mt-3 flex flex-wrap gap-1.5">
@@ -281,7 +321,7 @@ export function MediaGallery({ assets, isAdmin = false }: { assets: MediaAssetRo
                 </div>
               </div>
               {isAdmin && (
-                <p className="mt-3 text-xs text-base-content/50">
+                <p className="mt-3 text-xs text-base-content/65">
                   Admin tip: manage this asset from the{" "}
                   <a href="/admin/media" className="font-bold text-primary hover:underline">
                     media manager

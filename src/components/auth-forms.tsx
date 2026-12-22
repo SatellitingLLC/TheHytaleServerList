@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useId, useState } from "react";
 import Link from "next/link";
 import { AtSign, Eye, EyeOff, KeyRound, Lock, MailCheck, UserRound } from "lucide-react";
 import {
@@ -28,18 +28,24 @@ function PasswordField({
   hint?: string;
 }) {
   const [visible, setVisible] = useState(false);
+  const inputId = useId();
+  const hintId = `${inputId}-hint`;
   return (
-    <label className="form-control block">
-      <span className="mb-2 block text-sm font-bold">{label}</span>
+    <div className="form-control block">
+      <label htmlFor={inputId} className="mb-2 block text-sm font-bold">
+        {label}
+      </label>
       <span className="input input-bordered flex w-full items-center gap-2 rounded-xl">
         <Lock className="h-4 w-4 shrink-0 opacity-45" aria-hidden="true" />
         <input
+          id={inputId}
           type={visible ? "text" : "password"}
           name={name}
           required
           minLength={8}
           placeholder={placeholder}
           autoComplete={autoComplete}
+          aria-describedby={hint ? hintId : undefined}
           className="grow bg-transparent text-sm outline-none"
         />
         <button
@@ -47,13 +53,18 @@ function PasswordField({
           onClick={() => setVisible((value) => !value)}
           className="btn btn-ghost btn-xs btn-circle"
           aria-label={visible ? "Hide password" : "Show password"}
-          tabIndex={-1}
+          aria-controls={inputId}
+          aria-pressed={visible}
         >
           {visible ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
         </button>
       </span>
-      {hint && <span className="mt-1.5 block text-xs text-base-content/50">{hint}</span>}
-    </label>
+      {hint && (
+        <span id={hintId} className="mt-1.5 block text-xs text-base-content/65">
+          {hint}
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -143,7 +154,7 @@ export function RegisterForm({ next = "/account" }: { next?: string }) {
             className="grow bg-transparent text-sm outline-none"
           />
         </span>
-        <span className="mt-1.5 block text-xs text-base-content/50">
+        <span className="mt-1.5 block text-xs text-base-content/65">
           3–24 characters. Letters, numbers and underscores only.
         </span>
       </label>

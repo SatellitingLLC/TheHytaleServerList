@@ -25,7 +25,7 @@ import type { SessionInfo } from "@/lib/types";
 import { cn, getInitials } from "@/lib/utils";
 
 const SERVER_LINKS = [
-  { href: "/servers", label: "Top Rated Servers", hint: "Ranked by monthly votes" },
+  { href: "/servers", label: "Top Voted Servers", hint: "Ranked by monthly votes" },
   { href: "/servers/players", label: "Most Played", hint: "Live player counts" },
   { href: "/servers/latest", label: "Newest Servers", hint: "Freshly added worlds" },
   { href: "/servers/updated", label: "Recently Updated", hint: "Latest listing changes" },
@@ -109,7 +109,7 @@ export function SiteHeader({ session }: { session: SessionInfo | null }) {
                       className="rounded-xl px-3 py-2.5 transition-colors hover:bg-base-content/6"
                     >
                       <span className="block text-sm font-bold">{item.label}</span>
-                      <span className="block text-[11px] text-base-content/55">{item.hint}</span>
+                      <span className="block text-[11px] text-base-content/65">{item.hint}</span>
                     </Link>
                   ))}
                 </div>
@@ -200,7 +200,7 @@ export function SiteHeader({ session }: { session: SessionInfo | null }) {
                     className="block rounded-xl px-3 py-2.5 transition-colors hover:bg-base-content/6"
                   >
                     <span className="block text-sm font-bold">{item.label}</span>
-                    <span className="block text-[11px] text-base-content/55">{item.hint}</span>
+                    <span className="block text-[11px] text-base-content/65">{item.hint}</span>
                   </Link>
                 ))}
               </div>
@@ -226,7 +226,7 @@ export function SiteHeader({ session }: { session: SessionInfo | null }) {
                     className="block rounded-xl px-3 py-2.5 transition-colors hover:bg-base-content/6"
                   >
                     <span className="block text-sm font-bold">{item.label}</span>
-                    <span className="block text-[11px] text-base-content/55">{item.hint}</span>
+                    <span className="block text-[11px] text-base-content/65">{item.hint}</span>
                   </Link>
                 ))}
               </div>
@@ -259,7 +259,7 @@ export function SiteHeader({ session }: { session: SessionInfo | null }) {
                 <div className="dropdown-content z-50 mt-2 w-64 rounded-2xl border border-base-content/10 bg-base-100 p-2 shadow-2xl">
                   <div className="px-3 py-2">
                     <p className="truncate text-sm font-bold">{displayName}</p>
-                    <p className="truncate text-[11px] text-base-content/55">{session.user.email}</p>
+                    <p className="truncate text-[11px] text-base-content/65">{session.user.email}</p>
                     {session.isAdmin && (
                       <span className="badge badge-primary badge-sm mt-1.5 gap-1 font-bold">
                         <ShieldCheck className="h-3 w-3" aria-hidden="true" /> Administrator
@@ -328,7 +328,7 @@ export function SiteHeader({ session }: { session: SessionInfo | null }) {
               className="input input-bordered flex w-full items-center gap-2 rounded-xl"
             >
               <Search className="h-4 w-4 opacity-55" aria-hidden="true" />
-              <span className="text-sm text-base-content/50">Search servers, tags, countries…</span>
+              <span className="text-sm text-base-content/65">Search servers, tags, countries…</span>
             </Link>
 
             <div className="grid grid-cols-2 gap-2">
@@ -415,7 +415,7 @@ export function SiteHeader({ session }: { session: SessionInfo | null }) {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold">{displayName}</p>
-                    <p className="truncate text-xs text-base-content/55">{session.user.email}</p>
+                    <p className="truncate text-xs text-base-content/65">{session.user.email}</p>
                   </div>
                   {session.isAdmin && <span className="badge badge-primary badge-sm font-bold">Admin</span>}
                 </div>

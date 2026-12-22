@@ -52,6 +52,7 @@ export function ImageUrlField({
           <button
             type="button"
             onClick={() => setUrl("")}
+            aria-label={`Remove ${label}`}
             className="inline-flex items-center gap-1 text-xs font-bold text-error hover:underline"
           >
             <Trash2 className="h-3 w-3" aria-hidden="true" /> Remove
@@ -73,7 +74,7 @@ export function ImageUrlField({
               className={cn("h-full w-full", aspect === "icon" ? "object-contain p-2" : "object-cover")}
             />
           ) : (
-            <span className="flex flex-col items-center gap-1 text-base-content/35">
+            <span className="flex flex-col items-center gap-1 text-base-content/65">
               <ImagePlus className="h-5 w-5" aria-hidden="true" />
               <span className="text-[10px] font-bold uppercase tracking-wider">No image</span>
             </span>
@@ -107,10 +108,10 @@ export function ImageUrlField({
               {uploading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Upload className="h-4 w-4" aria-hidden="true" />}
               {uploading ? "Uploading…" : "Upload image"}
             </button>
-            <span className="text-[11px] text-base-content/45">PNG, JPG, WebP, GIF, SVG or AVIF · max 10 MB</span>
+            <span className="text-[11px] text-base-content/65">PNG, JPG, WebP, GIF, SVG or AVIF · max 10 MB</span>
           </div>
           {error && <p className="text-xs font-semibold text-error">{error}</p>}
-          {hint && <p className="text-[11px] leading-relaxed text-base-content/50">{hint}</p>}
+          {hint && <p className="text-[11px] leading-relaxed text-base-content/65">{hint}</p>}
         </div>
       </div>
     </div>
