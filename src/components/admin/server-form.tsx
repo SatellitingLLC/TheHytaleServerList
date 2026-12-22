@@ -22,7 +22,7 @@ import { CopyTextButton } from "@/components/copy-text-button";
 import { SubmitButton } from "@/components/submit-button";
 import { TagIcon } from "@/components/tag-icon";
 import { COUNTRIES, EXTRA_TAGS, GAMEMODES, VERSIONS } from "@/lib/constants";
-import type { ActionState, ServerRow } from "@/lib/types";
+import type { ActionState, AdminServer } from "@/lib/types";
 import { slugify } from "@/lib/utils";
 
 const initialState: ActionState = {};
@@ -53,7 +53,7 @@ function FormSection({
   );
 }
 
-export function ServerForm({ server }: { server?: ServerRow | null }) {
+export function ServerForm({ server }: { server?: AdminServer | null }) {
   const [state, formAction] = useActionState(saveServerAction, initialState);
   const [slug, setSlug] = useState(server?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(Boolean(server));
@@ -275,7 +275,7 @@ export function ServerForm({ server }: { server?: ServerRow | null }) {
             return (
               <label
                 key={tag.slug}
-                className="flex cursor-pointer items-center gap-2 rounded-xl border border-base-content/10 px-3 py-2.5 text-xs font-bold transition-colors hover:border-primary/40 has-[:checked]:border-primary/55 has-[:checked]:bg-primary/10"
+                className="flex cursor-pointer items-center gap-2 rounded-xl border border-base-content/10 px-3 py-2.5 text-xs font-bold transition-colors hover:border-primary/40 has-[:checked]:border-primary/55 has-[:checked]:bg-primary/10 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-base-100"
               >
                 <input type="checkbox" name="tags" value={tag.slug} defaultChecked={active} className="peer sr-only" />
                 <TagIcon name={tag.icon} className="h-4 w-4 opacity-65" />
@@ -342,17 +342,28 @@ export function ServerForm({ server }: { server?: ServerRow | null }) {
       </FormSection>
 
       {server && (
-        <FormSection icon={<KeyRound className="h-5 w-5" aria-hidden="true" />} title="Server API key" description="Used by Votifier-compatible plugins to claim votes and fetch voter lists from the public API.">
-          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-base-content/10 bg-base-200/50 p-3">
-            <code className="min-w-0 flex-1 truncate font-mono text-xs font-bold">{server.api_key}</code>
-            <CopyTextButton value={server.api_key} label="Copy key" copiedLabel="Copied key" size="xs" className="rounded-lg" />
-            <Link href="/help/api" target="_blank" className="btn btn-ghost btn-xs gap-1 rounded-lg font-bold">
-              API docs <ExternalLink className="h-3 w-3" aria-hidden="true" />
-            </Link>
-          </div>
-          <p className="mt-2 text-[11px] text-base-content/50">
-            Keep this key private. Anyone with the key can read your server&apos;s vote data and mark votes as claimed.
-          </p>
+        <FormSection icon={<KeyRound className="h-5 w-5" aria-hidden="true" />} title="Server API key" description="Used by vote-rewards scripts or bridges to claim votes and fetch voter lists from the public API.">
+          {server.api_key ? (
+            <>
+              <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-base-content/10 bg-base-200/50 p-3">
+                <code className="min-w-0 flex-1 truncate font-mono text-xs font-bold">{server.api_key}</code>
+                <CopyTextButton value={server.api_key} label="Copy key" copiedLabel="Copied key" size="xs" className="rounded-lg" />
+                <Link href="/help/api" target="_blank" className="btn btn-ghost btn-xs gap-1 rounded-lg font-bold">
+                  API docs <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </Link>
+              </div>
+              <p className="mt-2 text-[11px] text-base-content/50">
+                Keep this key private. Anyone with the key can read your server&apos;s vote data and mark votes as claimed.
+              </p>
+            </>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-base-content/10 bg-base-200/50 p-3">
+              <p className="text-xs font-semibold text-base-content/60">No API key is available for this server yet.</p>
+              <Link href="/help/api" target="_blank" className="btn btn-ghost btn-xs gap-1 rounded-lg font-bold">
+                API docs <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </Link>
+            </div>
+          )}
         </FormSection>
       )}
 

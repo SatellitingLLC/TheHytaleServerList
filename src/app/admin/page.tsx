@@ -13,9 +13,11 @@ import {
 import { AdminPageHeader, AdminStatCard } from "@/components/admin/admin-ui";
 import { Flag, RatingStars, ServerIcon } from "@/components/ui";
 import { getDashboardData } from "@/lib/data";
+import { requireAdmin } from "@/lib/auth";
 import { formatNumber, timeAgo } from "@/lib/utils";
 
 export default async function AdminOverviewPage() {
+  await requireAdmin("/admin");
   const data = await getDashboardData();
 
   return (

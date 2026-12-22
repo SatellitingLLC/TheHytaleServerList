@@ -4,6 +4,7 @@ import { SERVER_PAGE_SIZE, type ServerSort } from "@/lib/constants";
 import { sanitizeSearch } from "@/lib/utils";
 import {
   stripServerSecret,
+  type AdminServer,
   type MediaAssetRow,
   type MediaType,
   type PostRow,
@@ -115,11 +116,21 @@ export async function getServerBySlug(slug: string): Promise<ServerPublic | null
   return data ? stripServerSecret(data as ServerRow) : null;
 }
 
-export async function getAdminServerById(id: string): Promise<ServerRow | null> {
+export async function getAdminServerById(id: string): Promise<AdminServer | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.from("servers").select("*").eq("id", id).maybeSingle();
   if (error) throw new Error(`Could not load server: ${error.message}`);
-  return (data as ServerRow | null) ?? null;
+  if (!data) return null;
+  const { data: keyRow, error: keyError } = await supabase
+    .from("server_api_keys")
+    .select("api_key")
+    .eq("server_id", id)
+    .maybeSingle();
+  if (keyError) throw new Error(`Could not load server API key: ${keyError.message}`);
+  return {
+    ...(data as ServerRow),
+    api_key: (keyRow as { api_key: string } | null)?.api_key ?? null,
+  };
 }
 
 export async function getTopRatedServers(limit = 4): Promise<ServerPublic[]> {

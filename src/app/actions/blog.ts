@@ -6,17 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth";
 import { BLOG_CATEGORIES } from "@/lib/constants";
 import { estimateReadMinutes, slugify } from "@/lib/utils";
+import { isSafeImageRef } from "@/lib/validation";
 import type { ActionState } from "@/lib/types";
-
-function isImageRef(value: string) {
-  if (value.startsWith("/")) return true;
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
 
 export async function savePostAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const session = await requireAdmin("/admin/blog");
@@ -35,7 +26,7 @@ export async function savePostAction(_prev: ActionState, formData: FormData): Pr
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return { error: "Slug may only contain lowercase letters, numbers and single hyphens." };
   if (excerpt.length < 10 || excerpt.length > 320) return { error: "Excerpt must be 10–320 characters." };
   if (content.length < 100) return { error: "Article content must be at least 100 characters." };
-  if (coverUrl && !isImageRef(coverUrl)) return { error: "Cover image must be a site path (starting with /) or an http(s) URL." };
+  if (coverUrl && !isSafeImageRef(coverUrl)) return { error: "Cover image must be a site path (starting with /) or an http(s) URL." };
   if (!BLOG_CATEGORIES.includes(category)) return { error: "Choose a valid category." };
 
   const readMinutes = readMinutesRaw ? Number(readMinutesRaw) : estimateReadMinutes(content);

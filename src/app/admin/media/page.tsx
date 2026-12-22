@@ -6,10 +6,12 @@ import { MediaForm } from "@/components/admin/media-form";
 import { ConfirmButton } from "@/components/confirm-button";
 import { getMediaAssetById, getMediaAssets } from "@/lib/data";
 import { MEDIA_TYPES } from "@/lib/constants";
+import { requireAdmin } from "@/lib/auth";
 import { firstParam, type RawSearchParams } from "@/lib/search-params";
 import { formatDate, formatNumber } from "@/lib/utils";
 
 export default async function AdminMediaPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
+  await requireAdmin("/admin/media");
   const sp = await searchParams;
   const editId = firstParam(sp.edit);
   const saved = firstParam(sp.saved);
@@ -102,6 +104,7 @@ export default async function AdminMediaPage({ searchParams }: { searchParams: P
                       title="Delete asset"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span className="sr-only"> media asset {asset.title}</span>
                     </ConfirmButton>
                   </form>
                 </div>

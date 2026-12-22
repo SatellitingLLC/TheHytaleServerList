@@ -1,10 +1,11 @@
 "use server";
 
-import { createHash } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, hasServiceRoleKey } from "@/lib/supabase/admin";
 import { getSession, requireAdmin } from "@/lib/auth";
 import {
   COUNTRY_BY_CODE,
@@ -13,6 +14,7 @@ import {
   VERSIONS,
 } from "@/lib/constants";
 import { slugify } from "@/lib/utils";
+import { isHttpUrl, isSafeImageRef } from "@/lib/validation";
 import type { ActionState } from "@/lib/types";
 
 const ALLOWED_TAGS = new Set([...GAMEMODES.map((g) => g.slug), ...EXTRA_TAGS.map((t) => t.slug)]);
@@ -28,19 +30,6 @@ export type VoteState = {
 
 export type ReviewState = ActionState;
 
-function isHttpUrl(value: string) {
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
-
-function isImageRef(value: string) {
-  return value.startsWith("/") || isHttpUrl(value);
-}
-
 /* -------------------------------------------------------------------------- */
 /* Voting                                                                     */
 /* -------------------------------------------------------------------------- */
@@ -54,12 +43,29 @@ export async function castVoteAction(_prev: VoteState, formData: FormData): Prom
     return { ok: false, error: "Enter a valid Hytale username (2–32 characters)." };
   }
 
-  const hdrs = await headers();
-  const forwarded = hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() || hdrs.get("x-real-ip") || "local";
-  const userAgent = hdrs.get("user-agent") ?? "unknown";
-  const ipHash = createHash("sha256").update(`${forwarded}|${userAgent}|hytale-server-list`).digest("hex");
+  if (!hasServiceRoleKey()) {
+    console.error("Voting unavailable: SUPABASE_SERVICE_ROLE_KEY is not configured.");
+    return { ok: false, error: "Voting is temporarily unavailable." };
+  }
 
-  const supabase = await createClient();
+  const hdrs = await headers();
+  const realIp = hdrs.get("x-real-ip")?.trim();
+  const forwardedFor = hdrs.get("x-forwarded-for");
+  const forwardedHops = forwardedFor
+    ? forwardedFor.split(",").map((hop) => hop.trim()).filter(Boolean)
+    : [];
+  const clientIp = realIp || forwardedHops[forwardedHops.length - 1] || "local";
+  const pepper = process.env.VOTE_HASH_PEPPER || process.env.SUPABASE_SERVICE_ROLE_KEY || "hytale-list-vote";
+  const ipHash = createHmac("sha256", pepper).update(clientIp).digest("hex");
+
+  let supabase: ReturnType<typeof createAdminClient>;
+  try {
+    supabase = createAdminClient();
+  } catch (error) {
+    console.error("Voting unavailable: could not initialise the service-role client.", error);
+    return { ok: false, error: "Voting is temporarily unavailable." };
+  }
+
   const { data, error } = await supabase.rpc("cast_vote", {
     p_server_id: serverId,
     p_voter_name: username,
@@ -67,6 +73,7 @@ export async function castVoteAction(_prev: VoteState, formData: FormData): Prom
   });
 
   if (error) {
+    console.error("cast_vote RPC failed:", error);
     return { ok: false, error: "Could not record your vote right now. Please try again in a moment." };
   }
 
@@ -253,8 +260,8 @@ export async function saveServerAction(_prev: ActionState, formData: FormData): 
   if (port !== null && (!Number.isInteger(port) || port < 1 || port > 65535)) return { error: "Port must be a whole number between 1 and 65535, or left blank." };
   if (tagline.length < 4 || tagline.length > 280) return { error: "Tagline must be 4–280 characters." };
   if (description.length > 20000) return { error: "Description is too long (20,000 character limit)." };
-  if (bannerUrl && !isImageRef(bannerUrl)) return { error: "Banner must be a site path (starting with /) or an http(s) URL." };
-  if (iconUrl && !isImageRef(iconUrl)) return { error: "Icon must be a site path (starting with /) or an http(s) URL." };
+  if (bannerUrl && !isSafeImageRef(bannerUrl)) return { error: "Banner must be a site path (starting with /) or an http(s) URL." };
+  if (iconUrl && !isSafeImageRef(iconUrl)) return { error: "Icon must be a site path (starting with /) or an http(s) URL." };
   const country = COUNTRY_BY_CODE.get(countryCode);
   if (!country) return { error: "Choose a valid country." };
   if (!VERSIONS.includes(version)) return { error: "Choose a supported Hytale version." };

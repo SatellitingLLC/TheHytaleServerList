@@ -4,10 +4,12 @@ import { deletePostAction } from "@/app/actions/blog";
 import { AdminNotice, AdminPageHeader } from "@/components/admin/admin-ui";
 import { ConfirmButton } from "@/components/confirm-button";
 import { getAllPostsAdmin } from "@/lib/data";
+import { requireAdmin } from "@/lib/auth";
 import { firstParam, type RawSearchParams } from "@/lib/search-params";
 import { formatDate } from "@/lib/utils";
 
 export default async function AdminBlogPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
+  await requireAdmin("/admin/blog");
   const sp = await searchParams;
   const saved = firstParam(sp.saved);
   const deleted = firstParam(sp.deleted);
@@ -93,6 +95,7 @@ export default async function AdminBlogPage({ searchParams }: { searchParams: Pr
                           title="Delete article"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span className="sr-only"> article {post.title}</span>
                         </ConfirmButton>
                       </form>
                     </div>

@@ -82,10 +82,21 @@ export function getInitials(name: string) {
     .join("") || "H";
 }
 
+const SAFE_NEXT_ORIGIN = "http://internal.invalid";
+
 export function safeNextPath(next: string | null | undefined, fallback = "/account") {
   if (!next) return fallback;
-  if (!next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return fallback;
-  return next;
+  if (/[\u0000-\u001F\u007F]/.test(next)) return fallback;
+  if (next.includes("\\")) return fallback;
+  if (!next.startsWith("/") || next.startsWith("//")) return fallback;
+  try {
+    const resolved = new URL(next, SAFE_NEXT_ORIGIN);
+    if (resolved.origin !== SAFE_NEXT_ORIGIN) return fallback;
+    if (!resolved.pathname.startsWith("/") || resolved.pathname.startsWith("//")) return fallback;
+    return `${resolved.pathname}${resolved.search}${resolved.hash}`;
+  } catch {
+    return fallback;
+  }
 }
 
 export function flagUrl(code: string, width: 20 | 40 | 80 | 160 = 40) {

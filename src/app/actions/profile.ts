@@ -3,19 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin, requireUser } from "@/lib/auth";
+import { escapeLikePattern, isSafeImageRef } from "@/lib/validation";
 import type { ActionState, UserRole } from "@/lib/types";
 
 const USERNAME_RE = /^[A-Za-z0-9_]{3,24}$/;
-
-function isImageRef(value: string) {
-  if (value.startsWith("/")) return true;
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
 
 export async function updateProfileAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const session = await requireUser();
@@ -29,7 +20,7 @@ export async function updateProfileAction(_prev: ActionState, formData: FormData
   }
   if (displayName.length > 60) return { error: "Display name must be 60 characters or fewer." };
   if (bio.length > 280) return { error: "Bio must be 280 characters or fewer." };
-  if (avatarUrl && !isImageRef(avatarUrl)) {
+  if (avatarUrl && !isSafeImageRef(avatarUrl)) {
     return { error: "Avatar must be a site path or a full http(s) URL." };
   }
 
@@ -37,7 +28,7 @@ export async function updateProfileAction(_prev: ActionState, formData: FormData
   const { data: existing } = await supabase
     .from("profiles")
     .select("id")
-    .ilike("username", username)
+    .ilike("username", escapeLikePattern(username))
     .neq("id", session.user.id)
     .maybeSingle();
   if (existing) return { error: "That username is already taken. Try another one." };

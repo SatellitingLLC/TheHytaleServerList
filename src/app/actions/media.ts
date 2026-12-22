@@ -5,19 +5,10 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth";
 import { slugify } from "@/lib/utils";
+import { isSafeImageRef } from "@/lib/validation";
 import type { ActionState, MediaType } from "@/lib/types";
 
 const MEDIA_TYPES: MediaType[] = ["banner", "icon", "wallpaper", "promo"];
-
-function isImageRef(value: string) {
-  if (value.startsWith("/")) return true;
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
 
 export async function saveMediaAssetAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const session = await requireAdmin("/admin/media");
@@ -35,8 +26,8 @@ export async function saveMediaAssetAction(_prev: ActionState, formData: FormDat
   if (title.length < 2 || title.length > 120) return { error: "Title must be 2–120 characters." };
   if (description.length > 600) return { error: "Description can be at most 600 characters." };
   if (!MEDIA_TYPES.includes(type)) return { error: "Choose a valid asset type." };
-  if (!url || !isImageRef(url)) return { error: "Asset URL is required and must be a site path or http(s) URL." };
-  if (thumbnailUrl && !isImageRef(thumbnailUrl)) return { error: "Thumbnail URL must be a site path or http(s) URL." };
+  if (!url || !isSafeImageRef(url)) return { error: "Asset URL is required and must be a site path or http(s) URL." };
+  if (thumbnailUrl && !isSafeImageRef(thumbnailUrl)) return { error: "Thumbnail URL must be a site path or http(s) URL." };
 
   const width = widthRaw ? Number(widthRaw) : null;
   const height = heightRaw ? Number(heightRaw) : null;
