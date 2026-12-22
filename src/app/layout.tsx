@@ -80,7 +80,7 @@ export const viewport: Viewport = {
   ],
 };
 
-const THEME_BOOTSTRAP = `(function(){try{var k='hytale-theme';var s=localStorage.getItem(k);var m=window.matchMedia('(prefers-color-scheme: dark)').matches;var t=(s&&s!=='system')?s:(m?'business':'fantasy');document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme',window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'business':'fantasy');}})();`;
+const THEME_BOOTSTRAP = `(function(){try{var k='hytale-theme';var s=localStorage.getItem(k);var m=window.matchMedia('(prefers-color-scheme: dark)').matches;var t=(s&&s!=='system')?s:(m?'night':'cmyk');document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme',window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'night':'cmyk');}})();`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const session = await getSession();

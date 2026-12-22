@@ -169,8 +169,8 @@ export function ThemePicker() {
               <h2 className="font-display text-xl font-bold">Choose your theme</h2>
               <p className="mt-1 text-xs leading-relaxed text-base-content/60">
                 All {DAISY_THEMES.length} built-in DaisyUI themes. System mode uses{" "}
-                <span className="font-semibold text-base-content/80">Business</span> in the dark and{" "}
-                <span className="font-semibold text-base-content/80">Fantasy</span> in the light.
+                <span className="font-semibold text-base-content/80">Night</span> in the dark and{" "}
+                <span className="font-semibold text-base-content/80">CMYK</span> in the light.
               </p>
             </div>
             <button
@@ -217,7 +217,7 @@ export function ThemePicker() {
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-bold">Follow system</span>
                 <span className="block text-xs text-base-content/60">
-                  Dark → Business · Light → Fantasy
+                  Dark → Night · Light → CMYK
                   {systemMode ? ` · active: ${themeLabel(theme)}` : ""}
                 </span>
               </span>

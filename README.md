@@ -147,7 +147,7 @@ See `/help/api` and `/votifier-setup` for parameter tables, examples, a poller c
 ### Themes
 
 - **All 35 built-in DaisyUI themes** are enabled via `@plugin "daisyui" { themes: all; }` in `src/app/globals.css`.
-- First visit follows the OS setting: **dark → `business`**, **light → `fantasy`** (bootstrap script in `src/app/layout.tsx` applies the attribute before paint).
+- First visit follows the OS setting: **dark → `night`**, **light → `cmyk`** (bootstrap script in `src/app/layout.tsx` applies the attribute before paint).
 - The **theme picker** fixed at the bottom-right lists every theme with colour previews, search, and a **Follow system** option. Manual selections persist in `localStorage`.
 
 ---
@@ -254,6 +254,6 @@ Against a freshly reset local Supabase project with `.env.local` configured (inc
 - Admin create a blog article with required excerpt and Markdown preview; public article renders; admin add a media asset; public gallery filter/lightbox/download and download counter work.
 - Public API: invalid key returns `401`; check status flows `0 → 1 → 2`; claim POST returns `1`; GET with `action=post` still works; voters/votes lists return JSON and HTML; server detail JSON includes all documented fields; malformed parameters return `400`; reporting responses send `Cache-Control: public, max-age=180`; claims and errors send `no-store`; with `SUPABASE_SECRET_KEY` missing, `/api/v1` returns `503` with `{ "error": "The public API is temporarily unavailable." }`.
 - Monthly reset: set a server's `monthly_votes` and `total_votes`, invoke `reset_monthly_votes_service()` in a test context or wait for the `pg_cron` job, and confirm only `monthly_votes` is zeroed while `total_votes` and the `votes` rows remain.
-- Theme picker: all 35 themes listed, switching applies instantly, persists across reload, and “Follow system” clears storage and returns to Fantasy/Business; `npm run lint`, `npm run typecheck` and `npm run build` all pass.
+- Theme picker: all 35 themes listed, switching applies instantly, persists across reload, and “Follow system” clears storage and returns to CMYK/Night; `npm run lint`, `npm run typecheck` and `npm run build` all pass.
 
 > Hytale and associated Hytale images are copyright of Hypixel Studios. This project is an independent fan directory and is not affiliated with or endorsed by Hypixel Studios.

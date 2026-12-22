@@ -388,4 +388,4 @@ export const DAISY_THEMES = [
 
 export type DaisyTheme = (typeof DAISY_THEMES)[number];
 
-export const SYSTEM_THEME_MAP = { dark: "business", light: "fantasy" } as const;
+export const SYSTEM_THEME_MAP = { dark: "night", light: "cmyk" } as const;
