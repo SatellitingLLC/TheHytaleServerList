@@ -17,7 +17,7 @@ import { SITE_EMAIL, SUBMISSIONS_EMAIL } from "@/lib/constants";
 export const metadata: Metadata = {
   title: "Help & FAQ",
   description:
-    "Help centre for The Hytale Server List: joining servers, voting, reviews, listing requirements, query plugins, uptime tracking and account support.",
+    "Help centre for The Hytale Server List: joining servers, voting, reviews, listing snapshots, HTTP vote-rewards API and account support.",
 };
 
 const SECTIONS = [
@@ -53,19 +53,19 @@ const SECTIONS = [
     faqs: [
       {
         q: "How are servers ranked?",
-        a: "The main ranking is ordered by votes cast during the current calendar month. At the start of each month the monthly vote totals reset to zero, giving new and growing communities a fair chance to reach the top. All-time votes are kept separately.",
+        a: "The main ranking is ordered by votes cast during the current calendar month. A scheduled job resets monthly vote totals to zero at 00:00 UTC on the first of each month, giving new and growing communities a fair chance to reach the top. All-time votes are kept separately.",
       },
       {
         q: "How often can I vote?",
-        a: "Once every 24 hours per server. You only need to enter your Hytale username on the vote page — there is no account requirement. Votes are limited per network address and browser fingerprint; abuse may result in votes being reset.",
+        a: "Once every 24 hours per server. You only need to enter your Hytale username on the vote page — there is no account requirement. Votes are limited using a hashed fingerprint of your network address and browser user-agent; abuse may result in votes being reset.",
       },
       {
         q: "Do servers reward votes?",
-        a: "Many do. Server owners can use our public API to check whether a username has voted in the last 24 hours and mark the vote as claimed, then grant in-game items, currency or perks. See the Votifier setup guide for details.",
+        a: "Many do. Server owners can use our HTTP vote-rewards (pull/claim) API to check whether a username has voted in the last 24 hours and mark the vote as claimed after granting in-game items, currency or perks. This is not the standard Votifier push protocol; owners need a small poller or bridge. See the setup guide for details.",
       },
       {
         q: "Who can write reviews?",
-        a: "Any signed-in member can leave one review per server with a 1–5 star rating. You can delete your own review at any time from the server page or your account. Administrators may remove reviews that break the rules.",
+        a: "Any signed-in member can leave one review per server with a 1–5 star rating. Reviews cannot be edited in place: you can delete your own review at any time from the server page or your account and submit a new one. Administrators may remove reviews that break the rules.",
       },
       {
         q: "Who writes the blog articles?",
@@ -89,19 +89,19 @@ const SECTIONS = [
       },
       {
         q: "How are player counts and status updated?",
-        a: "Server status, player counts, version and uptime are maintained by our admin team and directory checks. Player numbers shown are snapshots and may lag behind real-time values during peak hours or restarts.",
+        a: "Server status, player counts, version and uptime are maintained by our admin team as listing snapshots when listings are reviewed or updated; they are not automatic live server pings or query-plugin checks. Player numbers shown are snapshots and may lag behind real-time values during peak hours or restarts, so verify in-game or in the community's Discord before connecting.",
       },
       {
         q: "Which query plugins are supported?",
-        a: "Community servers commonly use HyQuery (recommended, minimal configuration), One Query, or the Nitrado WebServer + Query plugins. If you use Nitrado, enter the webserver port in your server's query/port settings and ensure TLS permissions are configured so data is publicly readable.",
+        a: "The directory does not run automatic query-plugin checks. Status, player counts and uptime are admin-maintained listing snapshots. If you use a query plugin such as HyQuery, One Query or a Nitrado WebServer + Query setup, you can mention it in your listing request for context, but the numbers displayed here are not live query results.",
       },
       {
         q: "How does uptime tracking work?",
-        a: "The directory tracks server status over time and reports uptime as a percentage. Servers that remain offline for extended periods may be unpublished or removed to keep the directory useful for players.",
+        a: "The directory does not automatically track uptime over time. Uptime is a percentage maintained by our admin team as part of the listing snapshot and may be out of date; servers that remain offline for extended periods may be unpublished or removed to keep the directory useful for players.",
       },
       {
-        q: "I need to reset or change my server's API key.",
-        a: "API keys are generated per server and shown to administrators on the server edit page. Contact the admin team if you believe your key has been shared or abused.",
+        q: "I need to get or change my server's API key.",
+        a: "API keys are generated per server and stored in a private table readable only by administrators and trusted server-side code. Administrators see each key under Admin → Servers → [server] → Server API key. Server owners should ask the admin team for their key. If a key is exposed or abused, contact the admin team; replacing it is an admin-side database operation rather than a self-service screen.",
       },
     ],
   },
@@ -113,7 +113,7 @@ const SECTIONS = [
     faqs: [
       {
         q: "How do I reset my password?",
-        a: "Use the Forgot password link on the sign-in page. We will email you a secure reset link. If it expires, request a new one. On local development the email is captured by the Supabase Inbucket inbox rather than sent externally.",
+        a: "Use the Forgot password link on the sign-in page. We will email you a secure reset link. If it expires, request a new one. On local development the email is captured by the Mailpit inbox at http://127.0.0.1:55324 rather than sent externally (confirm the URL with supabase status → MAILPIT_URL). The checked-in local config disables email confirmations, so registration signs in immediately.",
       },
       {
         q: "How do I report a server or review?",
