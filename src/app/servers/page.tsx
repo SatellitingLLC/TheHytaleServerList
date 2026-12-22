@@ -16,7 +16,6 @@ export default async function ServersPage({
   const sp = await searchParams;
   return (
     <ServerBrowseView
-      tab="top"
       title="Top Hytale Servers"
       eyebrow="The full directory"
       description="Every published world in one place, ranked by player votes cast this month. Filter the list or switch how it is sorted to find your next community."

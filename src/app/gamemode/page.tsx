@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Compass, Search } from "lucide-react";
-import { DirectoryTabs } from "@/components/directory-tabs";
 import { TagIcon } from "@/components/tag-icon";
 import { PageHero, SectionHeading } from "@/components/ui";
 import { getDirectoryStats } from "@/lib/data";
@@ -24,9 +23,7 @@ export default async function GamemodesPage() {
         title="Hytale Gamemodes"
         description="From classic survival to competitive arenas and story-driven roleplay, every Hytale community puts its own spin on Orbis. Explore the gamemodes below to find the worlds that match how you like to play."
         crumbs={[{ label: "Home", href: "/" }, { label: "Gamemodes" }]}
-      >
-        <DirectoryTabs active="" />
-      </PageHero>
+      />
 
       <section className="section-pad !pt-10">
         <div className="section-shell">

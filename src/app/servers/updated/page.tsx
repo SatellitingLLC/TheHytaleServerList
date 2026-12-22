@@ -16,7 +16,6 @@ export default async function RecentlyUpdatedPage({
   const sp = await searchParams;
   return (
     <ServerBrowseView
-      tab="updated"
       title="Recently Updated Hytale Servers"
       eyebrow="Always evolving"
       description="Communities that have updated their listing most recently — new versions, fresh features and active staff. A good sign that a world is alive."

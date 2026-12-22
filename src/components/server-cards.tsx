@@ -36,7 +36,7 @@ export function ServerRankCard({
 
   return (
     <article className={cn("@container surface card-lift group relative overflow-hidden rounded-3xl", className)}>
-      <div className="grid gap-4 p-4 @min-[800px]:grid-cols-[minmax(15.5rem,16rem)_minmax(0,468px)_minmax(7rem,1fr)] @min-[800px]:items-center">
+      <div className="grid gap-4 p-4 @min-[800px]:grid-cols-[minmax(15.5rem,16rem)_minmax(0,468px)_minmax(7rem,1fr)] @min-[800px]:items-center @min-[1120px]:grid-cols-[minmax(15.5rem,1fr)_minmax(0,468px)_minmax(7rem,1fr)]">
         {/* Identity + copyable address */}
         <div className="flex min-w-0 flex-col gap-2.5 @min-[800px]:col-start-1 @min-[800px]:row-start-1">
           <div className="flex min-w-0 items-center gap-3">

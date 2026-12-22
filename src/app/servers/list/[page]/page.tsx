@@ -24,7 +24,6 @@ export default async function ServerListPage({
   const sp = await searchParams;
   return (
     <ServerBrowseView
-      tab="top"
       title={`Hytale Server List — Page ${pageNumber}`}
       eyebrow="The full directory"
       description="Every published world in one place, ranked by player votes cast this month. Keep browsing to discover your next community."

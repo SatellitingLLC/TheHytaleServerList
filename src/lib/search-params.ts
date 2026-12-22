@@ -119,22 +119,6 @@ export function removeFilterHref(
   return pageHref(basePath, next, 1, { defaultSort });
 }
 
-/** True when the query has at least one removable filter (locked taxonomy filters and the default sort do not count). */
-export function hasActiveFilters(
-  params: DirectoryParams,
-  opts: { locked?: LockedFilters; defaultSort?: ServerSort } = {},
-) {
-  const { locked = {}, defaultSort = "votes" } = opts;
-  return Boolean(
-    params.q ||
-      params.tags.some((tag) => tag !== locked.tag) ||
-      (params.country && params.country !== locked.country) ||
-      (params.version && params.version !== locked.version) ||
-      params.status ||
-      params.sort !== defaultSort,
-  );
-}
-
 /** Removable filter chips for the active directory query. Locked taxonomy filters are never shown as removable. */
 export function activeFilterChips(
   basePath: string,

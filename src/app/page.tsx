@@ -280,10 +280,8 @@ export default async function HomePage() {
       <ServerDirectory
         result={topResult}
         basePath="/"
-        filtersAction="/find"
         params={directoryDefaults}
-        countries={stats.countries}
-        showSummary={false}
+        filtersPosition="none"
         showPagination={false}
         heading={
           <SectionHeading

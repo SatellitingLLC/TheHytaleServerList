@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DirectoryTabs } from "@/components/directory-tabs";
 import { ServerDirectory } from "@/components/server-directory";
 import { PageHero } from "@/components/ui";
 import { getDirectoryStats, getServers } from "@/lib/data";
@@ -41,9 +40,7 @@ export default async function FindServersPage({
         title="Find your perfect server"
         description="Match worlds to your playstyle. Search by name, combine gamemodes and tags, narrow by country or version, and choose how results are ranked."
         crumbs={[{ label: "Home", href: "/" }, { label: "Servers", href: "/servers" }, { label: "Advanced Search" }]}
-      >
-        <DirectoryTabs active="find" />
-      </PageHero>
+      />
 
       <ServerDirectory
         className="section-pad !pt-8"
@@ -51,6 +48,7 @@ export default async function FindServersPage({
         basePath="/find"
         params={params}
         countries={stats.countries}
+        filtersPosition="sidebar"
         defaultSort="votes"
         empty={{
           title: "Nothing matched those filters",

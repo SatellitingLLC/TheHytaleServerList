@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ArrowRight, Info } from "lucide-react";
-import { DirectoryTabs } from "@/components/directory-tabs";
 import { ServerDirectory } from "@/components/server-directory";
 import type { ServerListEmpty } from "@/components/server-list";
 import { PageHero } from "@/components/ui";
@@ -40,7 +39,6 @@ const BROWSE_FOOTER = (
 );
 
 export async function ServerBrowseView({
-  tab,
   title,
   eyebrow,
   description,
@@ -50,7 +48,6 @@ export async function ServerBrowseView({
   pageOverride,
   crumbs,
 }: {
-  tab: string;
   title: string;
   eyebrow: string;
   description: string;
@@ -83,9 +80,7 @@ export async function ServerBrowseView({
         title={title}
         description={description}
         crumbs={crumbs ?? [{ label: "Home", href: "/" }, { label: "Servers", href: "/servers" }, { label: title }]}
-      >
-        <DirectoryTabs active={tab} />
-      </PageHero>
+      />
 
       <ServerDirectory
         className="section-pad !pt-8"
@@ -93,6 +88,7 @@ export async function ServerBrowseView({
         basePath={basePath}
         params={params}
         countries={stats.countries}
+        filtersPosition="above"
         defaultSort={defaultSort}
         empty={BROWSE_EMPTY}
         footer={BROWSE_FOOTER}

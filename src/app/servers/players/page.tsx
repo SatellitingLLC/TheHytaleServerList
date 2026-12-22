@@ -16,7 +16,6 @@ export default async function MostPlayedPage({
   const sp = await searchParams;
   return (
     <ServerBrowseView
-      tab="players"
       title="Most Played Hytale Servers"
       eyebrow="Most listed players"
       description="These worlds have the highest listed player counts in the directory, ordered by the latest admin-maintained snapshots. Player numbers are updated by the admin team and are not live tracking."

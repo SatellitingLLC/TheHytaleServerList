@@ -16,7 +16,6 @@ export default async function NewestServersPage({
   const sp = await searchParams;
   return (
     <ServerBrowseView
-      tab="latest"
       title="Newest Hytale Servers"
       eyebrow="Fresh worlds"
       description="The newest additions to the directory, ordered by launch date. Early players get the best land, the closest communities and a real say in how a world grows."
