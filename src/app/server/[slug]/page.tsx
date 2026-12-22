@@ -155,7 +155,10 @@ export default async function ServerDetailPage({ params }: { params: Params }) {
   return (
     <>
       <ViewTracker slug={server.slug} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
+      />
 
       <section className="hero-shell border-b border-base-content/10">
         <div className="section-shell pb-10 pt-7">
@@ -217,7 +220,7 @@ export default async function ServerDetailPage({ params }: { params: Params }) {
                       {server.name}
                     </h1>
                     <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-base-content/55">
-                      <span>Global rank #{rank}</span>
+                      <span>Monthly rank #{rank}</span>
                       <span className="opacity-40">•</span>
                       <span>{server.country_name}</span>
                       <span className="opacity-40">•</span>
@@ -264,7 +267,7 @@ export default async function ServerDetailPage({ params }: { params: Params }) {
                 </div>
                 <div className="surface-soft rounded-2xl px-4 py-3">
                   <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-base-content/50">
-                    <Trophy className="h-3.5 w-3.5" aria-hidden="true" /> Global rank
+                    <Trophy className="h-3.5 w-3.5" aria-hidden="true" /> Monthly rank
                   </p>
                   <p className="mt-1 font-display text-2xl font-extrabold leading-none">#{rank}</p>
                 </div>
@@ -419,7 +422,7 @@ export default async function ServerDetailPage({ params }: { params: Params }) {
                               <input type="hidden" name="review_id" value={review.id} />
                               <input type="hidden" name="slug" value={server.slug} />
                               <SubmitButton className="btn-ghost btn-xs rounded-lg text-error" pendingText="Deleting…">
-                                Delete
+                                Delete<span className="sr-only"> review{review.title ? ` “${review.title}”` : ""} by {review.author_name}</span>
                               </SubmitButton>
                             </form>
                           )}
@@ -481,7 +484,7 @@ export default async function ServerDetailPage({ params }: { params: Params }) {
               <p className="mt-2.5 flex items-start gap-1.5 px-1 text-[11px] leading-relaxed text-base-content/50">
                 <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
                 <span>
-                  In Hytale open <b>Servers → Add Server</b>, paste the address and join. Copying the IP counts as a player join.
+                  Copy the address, then in Hytale open <b>Servers → Add Server</b> and paste it.
                 </span>
               </p>
 
@@ -503,9 +506,9 @@ export default async function ServerDetailPage({ params }: { params: Params }) {
                   </span>
                 </KeyValue>
                 <KeyValue label="Uptime">{Number(server.uptime).toFixed(1)}%</KeyValue>
-                <KeyValue label="Last checked">
+                <KeyValue label="Listing updated">
                   <span className="inline-flex items-center gap-1.5">
-                    <Clock className="h-3.5 w-3.5 opacity-50" aria-hidden="true" /> {timeAgo(server.last_ping_at)}
+                    <Clock className="h-3.5 w-3.5 opacity-50" aria-hidden="true" /> {timeAgo(server.updated_at)}
                   </span>
                 </KeyValue>
                 {server.website_url && (
@@ -541,7 +544,7 @@ export default async function ServerDetailPage({ params }: { params: Params }) {
                   <p className="flex items-center justify-center gap-1 font-display text-lg font-extrabold leading-none">
                     <UserPlus className="h-4 w-4 text-base-content/45" aria-hidden="true" /> {formatCompact(server.join_count)}
                   </p>
-                  <p className="mt-1 text-[10px] font-extrabold uppercase tracking-wider text-base-content/45">Players joined</p>
+                  <p className="mt-1 text-[10px] font-extrabold uppercase tracking-wider text-base-content/45">Address copies</p>
                 </div>
               </div>
             </div>

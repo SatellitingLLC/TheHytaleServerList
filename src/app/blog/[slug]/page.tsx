@@ -47,12 +47,21 @@ export default async function BlogPostPage({ params }: { params: Params }) {
     dateModified: post.updated_at,
     author: { "@type": "Organization", name: post.author_name },
     publisher: { "@type": "Organization", name: "The Hytale Server List" },
-    image: post.cover_url ? [`${getSiteUrl()}${post.cover_url.startsWith("/") ? post.cover_url : ""}`] : undefined,
+    image: post.cover_url
+      ? [
+          /^https?:\/\//.test(post.cover_url)
+            ? post.cover_url
+            : `${getSiteUrl()}${post.cover_url.startsWith("/") ? post.cover_url : `/${post.cover_url}`}`,
+        ]
+      : undefined,
   };
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c") }}
+      />
 
       <article>
         <header className="hero-shell border-b border-base-content/10">

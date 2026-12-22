@@ -9,6 +9,16 @@ import { formatNumber } from "@/lib/utils";
 
 const initialState: VoteState = {};
 const CONFETTI_COLORS = ["#f6c667", "#57e2cd", "#8b7dff", "#ff7a9c", "#7ee08a", "#ffb066"];
+const localDateTimeFormatter = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
+function formatLocalDateTime(value: string | Date) {
+  const date = typeof value === "string" ? new Date(value) : value;
+  if (Number.isNaN(date.getTime())) return null;
+  return localDateTimeFormatter.format(date);
+}
 
 export function VoteForm({
   serverId,
@@ -27,8 +37,11 @@ export function VoteForm({
 }) {
   const [state, formAction] = useActionState(castVoteAction, initialState);
   const [username, setUsername] = useState("");
+  const [submittedAt, setSubmittedAt] = useState<number | null>(null);
   const month = state.ok && typeof state.monthly_votes === "number" ? state.monthly_votes : monthlyVotes;
   const total = state.ok && typeof state.total_votes === "number" ? state.total_votes : totalVotes;
+  const nextVoteAfterError = state.error && state.next_vote_at ? formatLocalDateTime(state.next_vote_at) : null;
+  const nextVoteAfterSuccess = submittedAt !== null ? formatLocalDateTime(new Date(submittedAt + 24 * 60 * 60 * 1000)) : null;
 
   return (
     <div className="surface relative overflow-hidden rounded-3xl p-6 sm:p-8">
@@ -77,6 +90,12 @@ export function VoteForm({
               <div className="min-w-0 flex-1">
                 <h3 className="font-display text-xl font-bold">Vote counted!</h3>
                 <p className="mt-1 text-sm leading-relaxed text-base-content/70">{state.message}</p>
+                {nextVoteAfterSuccess && (
+                  <p className="mt-2 text-sm leading-relaxed text-base-content/65">
+                    You can vote again after{" "}
+                    <b className="font-semibold text-base-content/85">{nextVoteAfterSuccess}</b>.
+                  </p>
+                )}
                 <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
                   <span>
                     <b className="font-display text-xl text-primary">{formatNumber(month)}</b>{" "}
@@ -99,14 +118,21 @@ export function VoteForm({
             </div>
           </div>
         ) : (
-          <form action={formAction} className="mt-6 space-y-5">
+          <form action={formAction} className="mt-6 space-y-5" onSubmit={() => setSubmittedAt(Date.now())}>
             <input type="hidden" name="server_id" value={serverId} />
             <input type="hidden" name="slug" value={slug} />
 
             {state.error && (
               <div className="alert alert-warning rounded-2xl text-sm" role="alert">
                 <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{state.error}</span>
+                <span>
+                  {state.error}
+                  {nextVoteAfterError && (
+                    <>
+                      {" "}You can vote again on <b>{nextVoteAfterError}</b>.
+                    </>
+                  )}
+                </span>
               </div>
             )}
 

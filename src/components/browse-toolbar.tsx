@@ -39,7 +39,7 @@ export function BrowseToolbar({
             type="search"
             name="q"
             defaultValue={params.q}
-            placeholder="Search by name, keyword or feature…"
+            placeholder="Search by name, tagline or description…"
             className="grow bg-transparent text-sm outline-none"
           />
         </label>

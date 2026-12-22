@@ -35,7 +35,7 @@ const REASONS = [
   {
     icon: Gift,
     title: "Unlock possible rewards",
-    text: "Many servers run a Votifier listener and grant in-game perks for each verified vote.",
+    text: "Many servers grant in-game perks for verified votes; owners check and claim votes through our HTTP vote-rewards API.",
   },
 ];
 
@@ -208,7 +208,7 @@ export default async function VotePage({ params }: { params: Params }) {
                   <Zap className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
                   Server owners: automate rewards with the{" "}
                   <Link href="/votifier-setup" className="font-bold text-primary hover:underline">
-                    Votifier API
+                    vote-rewards API
                   </Link>
                   .
                 </li>

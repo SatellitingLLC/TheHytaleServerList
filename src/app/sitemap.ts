@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
-import { GAMEMODES, ALL_TAGS } from "@/lib/constants";
+import { GAMEMODES, ALL_TAGS, VERSIONS } from "@/lib/constants";
 import { getSiteUrl, getSupabaseEnv } from "@/lib/supabase/env";
 import { versionToSlug } from "@/lib/utils";
 
@@ -52,7 +52,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.5,
     })),
-    ...["0.8.3", "0.8.1", "0.8.0", "0.7.7", "0.7.4", "0.7.0", "0.5.7"].map((version) => ({
+    ...VERSIONS.map((version) => ({
       url: `${base}/version/${versionToSlug(version)}`,
       lastModified: now,
       changeFrequency: "daily" as const,

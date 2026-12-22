@@ -2,9 +2,33 @@
 
 import Link from "next/link";
 import { RotateCcw, Search, SlidersHorizontal } from "lucide-react";
-import { GAMEMODES, SORT_OPTIONS, VERSIONS } from "@/lib/constants";
+import { ALL_TAGS, EXTRA_TAGS, GAMEMODES, SORT_OPTIONS, VERSIONS } from "@/lib/constants";
 import { TagIcon } from "@/components/tag-icon";
 import type { DirectoryParams } from "@/lib/search-params";
+
+const RENDERED_TAG_SLUGS = new Set(ALL_TAGS.map((tag) => tag.slug));
+
+function TagCheckbox({
+  tag,
+  checked,
+}: {
+  tag: { slug: string; name: string; icon: string };
+  checked: boolean;
+}) {
+  return (
+    <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-base-content/10 px-2.5 py-2 text-xs font-bold transition-colors hover:border-primary/40 hover:bg-base-content/5 has-[:checked]:border-primary/50 has-[:checked]:bg-primary/10">
+      <input
+        type="checkbox"
+        name="tags"
+        value={tag.slug}
+        defaultChecked={checked}
+        className="checkbox checkbox-primary checkbox-xs rounded"
+      />
+      <TagIcon name={tag.icon} className="h-3.5 w-3.5 opacity-65" />
+      <span>{tag.name}</span>
+    </label>
+  );
+}
 
 export function ServerFilters({
   params,
@@ -17,6 +41,8 @@ export function ServerFilters({
   action?: string;
   showSort?: boolean;
 }) {
+  const unrenderedTags = params.tags.filter((tag) => !RENDERED_TAG_SLUGS.has(tag));
+
   return (
     <form action={action} method="get" className="surface rounded-3xl p-5 sm:p-6">
       <div className="mb-5 flex items-center justify-between gap-3">
@@ -98,26 +124,36 @@ export function ServerFilters({
           <legend className="mb-2.5 text-xs font-extrabold uppercase tracking-wider text-base-content/55">
             Gamemodes &amp; tags
           </legend>
-          <div className="grid max-h-[19.5rem] grid-cols-1 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 thin-scroll">
-            {GAMEMODES.map((mode) => {
-              const checked = params.tags.includes(mode.slug);
-              return (
-                <label
-                  key={mode.slug}
-                  className="flex cursor-pointer items-center gap-2 rounded-xl border border-base-content/10 px-2.5 py-2 text-xs font-bold transition-colors hover:border-primary/40 hover:bg-base-content/5 has-[:checked]:border-primary/50 has-[:checked]:bg-primary/10"
-                >
-                  <input
-                    type="checkbox"
-                    name="tags"
-                    value={mode.slug}
-                    defaultChecked={checked}
-                    className="checkbox checkbox-primary checkbox-xs rounded"
-                  />
-                  <TagIcon name={mode.icon} className="h-3.5 w-3.5 opacity-65" />
-                  <span>{mode.name}</span>
-                </label>
-              );
-            })}
+          <div className="space-y-4">
+            <div>
+              <p className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-base-content/50">
+                Gamemodes
+              </p>
+              <div className="thin-scroll grid max-h-[19.5rem] grid-cols-1 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                {GAMEMODES.map((mode) => (
+                  <TagCheckbox key={mode.slug} tag={mode} checked={params.tags.includes(mode.slug)} />
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <p className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-base-content/50">
+                Features &amp; playstyle
+              </p>
+              <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                {EXTRA_TAGS.map((tag) => (
+                  <TagCheckbox key={tag.slug} tag={tag} checked={params.tags.includes(tag.slug)} />
+                ))}
+              </div>
+            </div>
+
+            {unrenderedTags.length > 0 && (
+              <div className="hidden">
+                {unrenderedTags.map((tag) => (
+                  <input key={tag} type="hidden" name="tags" value={tag} />
+                ))}
+              </div>
+            )}
           </div>
         </fieldset>
 
@@ -125,7 +161,7 @@ export function ServerFilters({
           <Search className="h-4 w-4" aria-hidden="true" /> Apply filters
         </button>
         <p className="text-center text-[11px] text-base-content/45">
-          Selecting multiple gamemodes shows servers matching <b>any</b> of them.
+          Selecting multiple gamemodes or tags shows servers matching <b>any</b> of them.
         </p>
       </div>
     </form>
