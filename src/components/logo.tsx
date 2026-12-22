@@ -39,23 +39,45 @@ export function BrandLogo({
         className="text-base-content transition-transform duration-500 group-hover:rotate-45"
       />
       <span className="flex flex-col leading-none">
-        <span
-          className={cn(
-            "text-[0.6rem] font-extrabold uppercase tracking-[0.24em] text-base-content/55",
-            nameClassName,
-          )}
-        >
-          The Hytale
-        </span>
-        <span
-          className={cn(
-            "font-display font-extrabold tracking-tight text-base-content",
-            compact ? "text-[1.05rem]" : "text-[1.2rem]",
-            nameClassName,
-          )}
-        >
-          Server List
-        </span>
+        {compact ? (
+          <>
+            <span
+              className={cn(
+                "font-display font-extrabold tracking-tight text-base-content text-[1.05rem]",
+                nameClassName,
+              )}
+            >
+              The Hytale
+            </span>
+            <span
+              className={cn(
+                "font-display font-extrabold tracking-tight text-base-content text-[1.05rem]",
+                nameClassName,
+              )}
+            >
+              Server List
+            </span>
+          </>
+        ) : (
+          <>
+            <span
+              className={cn(
+                "text-[0.6rem] font-extrabold uppercase tracking-[0.24em] text-base-content/55",
+                nameClassName,
+              )}
+            >
+              The Hytale
+            </span>
+            <span
+              className={cn(
+                "font-display font-extrabold tracking-tight text-base-content text-[1.2rem]",
+                nameClassName,
+              )}
+            >
+              Server List
+            </span>
+          </>
+        )}
       </span>
     </Link>
   );
