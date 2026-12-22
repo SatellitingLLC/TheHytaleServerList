@@ -67,9 +67,7 @@ export function sanitizeSearch(input: string) {
 }
 
 export function serverAddress(server: { ip: string; port?: number | null }) {
-  if (server.port && server.port !== 5520) return `${server.ip}:${server.port}`;
-  if (server.port === 5520) return `${server.ip}:5520`;
-  return server.ip;
+  return server.port ? `${server.ip}:${server.port}` : server.ip;
 }
 
 export function getInitials(name: string) {

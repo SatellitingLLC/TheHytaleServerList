@@ -23,7 +23,6 @@ export default async function RecentlyUpdatedPage({
       defaultSort="updated"
       searchParams={sp}
       basePath="/servers/updated"
-      showSort={false}
     />
   );
 }

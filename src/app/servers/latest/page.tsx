@@ -23,7 +23,6 @@ export default async function NewestServersPage({
       defaultSort="newest"
       searchParams={sp}
       basePath="/servers/latest"
-      showSort={false}
     />
   );
 }

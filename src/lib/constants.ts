@@ -389,3 +389,6 @@ export const DAISY_THEMES = [
 export type DaisyTheme = (typeof DAISY_THEMES)[number];
 
 export const SYSTEM_THEME_MAP = { dark: "night", light: "cmyk" } as const;
+
+/** localStorage key shared by the theme picker and the inline bootstrap script. */
+export const THEME_STORAGE_KEY = "hytale-theme";

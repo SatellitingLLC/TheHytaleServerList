@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Search } from "lucide-react";
-import { ServerResults } from "@/components/server-results";
+import { ServerDirectory } from "@/components/server-directory";
 import { TagIcon } from "@/components/tag-icon";
 import { PageHero } from "@/components/ui";
-import { getServers } from "@/lib/data";
+import { getDirectoryStats, getServers } from "@/lib/data";
 import { GAMEMODES, SERVER_PAGE_SIZE } from "@/lib/constants";
-import { buildQuery, parseDirectoryParams, type RawSearchParams } from "@/lib/search-params";
+import { parseDirectoryParams, type RawSearchParams } from "@/lib/search-params";
 import { formatNumber } from "@/lib/utils";
 
 type Params = Promise<{ slug: string }>;
@@ -34,13 +34,22 @@ export default async function GamemodePage({
   if (!mode) notFound();
 
   const sp = await searchParams;
-  const parsed = parseDirectoryParams(sp, "votes");
-  const result = await getServers({
-    tags: [mode.slug],
-    sort: "votes",
-    page: parsed.page,
-    perPage: SERVER_PAGE_SIZE,
-  });
+  const query = parseDirectoryParams(sp, "votes");
+  const tags = Array.from(new Set([mode.slug, ...query.tags]));
+  const basePath = `/gamemode/${mode.slug}`;
+  const [result, stats] = await Promise.all([
+    getServers({
+      q: query.q,
+      tags,
+      country: query.country,
+      version: query.version,
+      status: query.status,
+      sort: query.sort,
+      page: query.page,
+      perPage: SERVER_PAGE_SIZE,
+    }),
+    getDirectoryStats(),
+  ]);
 
   const siblings = GAMEMODES.filter((item) => item.slug !== mode.slug);
 
@@ -81,30 +90,32 @@ export default async function GamemodePage({
         </div>
       </PageHero>
 
-      <section className="section-pad !pt-8">
-        <div className="section-shell grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
-          <div className="min-w-0">
-            <ServerResults
-              servers={result.servers}
-              count={result.count}
-              page={result.page}
-              perPage={result.perPage}
-              totalPages={result.totalPages}
-              label={`${mode.name} servers`}
-              emptyTitle={`No ${mode.name} servers yet`}
-              emptyDescription={`Nobody has listed a ${mode.name} world yet. Try another gamemode or check back soon.`}
-              buildHref={(page) => `/gamemode/${mode.slug}${buildQuery({ page: page > 1 ? page : undefined })}`}
-            />
-          </div>
-
-          <aside className="surface-soft hidden rounded-3xl p-5 lg:block">
+      <ServerDirectory
+        className="section-pad !pt-8"
+        result={result}
+        basePath={basePath}
+        params={query}
+        locked={{ tag: mode.slug }}
+        countries={stats.countries}
+        defaultSort="votes"
+        empty={{
+          title: `No ${mode.name} servers yet`,
+          description: `Nobody has listed a ${mode.name} world yet. Try another gamemode or check back soon.`,
+          action: (
+            <Link href={basePath} className="btn btn-primary btn-sm rounded-xl font-bold">
+              Clear filters
+            </Link>
+          ),
+        }}
+        sidebar={
+          <div className="surface-soft rounded-3xl p-5">
             <p className="eyebrow mb-2">About this gamemode</p>
             <h2 className="font-display text-xl font-extrabold">{mode.name}</h2>
             <p className="mt-2 text-sm leading-relaxed text-base-content/65">{mode.description}</p>
             <div className="divider-glow my-4" />
             <p className="text-xs leading-relaxed text-base-content/55">
-              Looking for a specific combination? Combine {mode.name} with other tags, countries or
-              versions in advanced search.
+              Looking for a specific combination? Combine {mode.name} with other tags, countries or versions in
+              advanced search.
             </p>
             <Link href={`/find?tags=${mode.slug}`} className="btn btn-primary btn-sm mt-4 w-full rounded-xl font-bold">
               <Search className="h-4 w-4" aria-hidden="true" /> Filter by more tags
@@ -112,9 +123,9 @@ export default async function GamemodePage({
             <Link href="/tags" className="btn btn-ghost btn-sm mt-1 w-full rounded-xl font-bold text-primary">
               Browse all tags <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
-          </aside>
-        </div>
-      </section>
+          </div>
+        }
+      />
     </>
   );
 }

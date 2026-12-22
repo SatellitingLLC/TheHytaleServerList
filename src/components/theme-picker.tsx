@@ -2,10 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Check, MonitorCog, Palette, Search, X } from "lucide-react";
-import { DAISY_THEMES, SYSTEM_THEME_MAP } from "@/lib/constants";
+import { DAISY_THEMES, SYSTEM_THEME_MAP, THEME_STORAGE_KEY } from "@/lib/constants";
 import { cn, titleCase } from "@/lib/utils";
 
-const STORAGE_KEY = "hytale-theme";
 const THEME_LABELS: Record<string, string> = {
   cmyk: "CMYK",
   lofi: "Lo-fi",
@@ -23,7 +22,7 @@ function isBuiltIn(theme: string | null): theme is (typeof DAISY_THEMES)[number]
 
 function readStoredTheme(): string | null {
   try {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
+    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
     return isBuiltIn(stored) ? stored : null;
   } catch {
     return null;
@@ -54,7 +53,7 @@ function subscribe(listener: () => void) {
   listeners.add(listener);
   const media = window.matchMedia("(prefers-color-scheme: dark)");
   const onStorage = (event: StorageEvent) => {
-    if (event.key === STORAGE_KEY) listener();
+    if (event.key === THEME_STORAGE_KEY) listener();
   };
   const onMedia = () => listener();
   media.addEventListener("change", onMedia);
@@ -134,7 +133,7 @@ export function ThemePicker() {
 
   function chooseTheme(next: (typeof DAISY_THEMES)[number]) {
     try {
-      window.localStorage.setItem(STORAGE_KEY, next);
+      window.localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch {
       // Storage can be blocked; the theme still applies for this page view.
     }
@@ -144,7 +143,7 @@ export function ThemePicker() {
 
   function followSystem() {
     try {
-      window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem(THEME_STORAGE_KEY);
     } catch {
       // Ignore storage errors.
     }
@@ -169,8 +168,8 @@ export function ThemePicker() {
               <h2 className="font-display text-xl font-bold">Choose your theme</h2>
               <p className="mt-1 text-xs leading-relaxed text-base-content/60">
                 All {DAISY_THEMES.length} built-in DaisyUI themes. System mode uses{" "}
-                <span className="font-semibold text-base-content/80">Night</span> in the dark and{" "}
-                <span className="font-semibold text-base-content/80">CMYK</span> in the light.
+                <span className="font-semibold text-base-content/80">{themeLabel(SYSTEM_THEME_MAP.dark)}</span> in the dark and{" "}
+                <span className="font-semibold text-base-content/80">{themeLabel(SYSTEM_THEME_MAP.light)}</span> in the light.
               </p>
             </div>
             <button
@@ -217,7 +216,7 @@ export function ThemePicker() {
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-bold">Follow system</span>
                 <span className="block text-xs text-base-content/60">
-                  Dark → Night · Light → CMYK
+                  Dark → {themeLabel(SYSTEM_THEME_MAP.dark)} · Light → {themeLabel(SYSTEM_THEME_MAP.light)}
                   {systemMode ? ` · active: ${themeLabel(theme)}` : ""}
                 </span>
               </span>

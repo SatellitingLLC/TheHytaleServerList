@@ -13,7 +13,10 @@ const TABS = [
 
 export function DirectoryTabs({ active }: { active: string }) {
   return (
-    <div className="surface-soft thin-scroll flex max-w-full items-center gap-1 overflow-x-auto rounded-2xl p-1.5">
+    <nav
+      aria-label="Server directory views"
+      className="surface-soft thin-scroll flex max-w-full items-center gap-1 overflow-x-auto rounded-2xl p-1.5"
+    >
       {TABS.map((tab) => {
         const isActive = tab.key === active;
         return (
@@ -33,6 +36,6 @@ export function DirectoryTabs({ active }: { active: string }) {
           </Link>
         );
       })}
-    </div>
+    </nav>
   );
 }

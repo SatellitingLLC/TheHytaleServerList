@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Search } from "lucide-react";
-import { ServerResults } from "@/components/server-results";
+import { ServerDirectory } from "@/components/server-directory";
 import { Flag, PageHero } from "@/components/ui";
 import { getDirectoryStats, getServers } from "@/lib/data";
 import { COUNTRY_BY_CODE, COUNTRY_ROUTE_ALIASES, SERVER_PAGE_SIZE } from "@/lib/constants";
-import { buildQuery, parseDirectoryParams, type RawSearchParams } from "@/lib/search-params";
+import { parseDirectoryParams, type RawSearchParams } from "@/lib/search-params";
 import { countryToSlug, formatNumber } from "@/lib/utils";
 
 type Params = Promise<{ slug: string }>;
@@ -44,11 +44,16 @@ export default async function CountryPage({
   if (!country) notFound();
 
   const sp = await searchParams;
-  const parsed = parseDirectoryParams(sp, "votes");
+  const query = parseDirectoryParams(sp, "votes");
+  const basePath = `/country/${countryToSlug(country.name)}`;
   const result = await getServers({
+    q: query.q,
+    tags: query.tags,
     country: country.name,
-    sort: "votes",
-    page: parsed.page,
+    version: query.version,
+    status: query.status,
+    sort: query.sort,
+    page: query.page,
     perPage: SERVER_PAGE_SIZE,
   });
 
@@ -75,7 +80,7 @@ export default async function CountryPage({
             <div>
               <p className="font-display text-3xl font-extrabold leading-none">{formatNumber(result.count)}</p>
               <p className="mt-1 text-xs font-bold uppercase tracking-wider text-base-content/50">
-                servers · {formatNumber(country.players)} players online
+                servers &middot; {formatNumber(country.players)} players online
               </p>
             </div>
           </div>
@@ -96,40 +101,50 @@ export default async function CountryPage({
         </div>
       </PageHero>
 
-      <section className="section-pad !pt-8">
-        <div className="section-shell grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
-          <div className="min-w-0">
-            <ServerResults
-              servers={result.servers}
-              count={result.count}
-              page={result.page}
-              perPage={result.perPage}
-              totalPages={result.totalPages}
-              label={`servers in ${country.name}`}
-              emptyTitle={`No servers in ${country.name} yet`}
-              emptyDescription="Try another country or browse all servers in the directory."
-              buildHref={(page) => `/country/${countryToSlug(country.name)}${buildQuery({ page: page > 1 ? page : undefined })}`}
-            />
-          </div>
-
-          <aside className="surface-soft hidden rounded-3xl p-5 lg:block">
+      <ServerDirectory
+        className="section-pad !pt-8"
+        result={result}
+        basePath={basePath}
+        params={query}
+        locked={{ country: country.name }}
+        countries={stats.countries}
+        defaultSort="votes"
+        empty={{
+          title: `No servers in ${country.name} yet`,
+          description: "Try another country or browse all servers in the directory.",
+          action: (
+            <div className="flex flex-wrap justify-center gap-2">
+              <Link href={basePath} className="btn btn-primary btn-sm rounded-xl font-bold">
+                Clear filters
+              </Link>
+              <Link href="/find" className="btn btn-outline btn-sm rounded-xl font-bold">
+                Advanced search
+              </Link>
+            </div>
+          ),
+        }}
+        sidebar={
+          <div className="surface-soft rounded-3xl p-5">
             <p className="eyebrow mb-2">Find your fit</p>
             <h2 className="font-display text-xl font-extrabold">More in {country.name}</h2>
             <p className="mt-2 text-sm leading-relaxed text-base-content/65">
-              Combine location with gamemode, version or online status to narrow the list to the
-              perfect local world.
+              Combine location with gamemode, version or online status to narrow the list to the perfect local
+              world.
             </p>
             <div className="mt-4 space-y-2">
-              <Link href={`/find?country=${encodeURIComponent(country.name)}`} className="btn btn-primary btn-sm w-full rounded-xl font-bold">
+              <Link
+                href={`/find?country=${encodeURIComponent(country.name)}`}
+                className="btn btn-primary btn-sm w-full rounded-xl font-bold"
+              >
                 <Search className="h-4 w-4" aria-hidden="true" /> Filter these servers
               </Link>
               <Link href="/versions" className="btn btn-outline btn-sm w-full rounded-xl font-bold">
                 Check your version
               </Link>
             </div>
-          </aside>
-        </div>
-      </section>
+          </div>
+        }
+      />
     </>
   );
 }

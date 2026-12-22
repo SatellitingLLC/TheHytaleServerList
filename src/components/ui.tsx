@@ -196,11 +196,14 @@ export function ServerBanner({
   className,
   imgClassName,
   priority = false,
+  compact = false,
 }: {
   server: { name: string; banner_url: string | null; icon_url?: string | null };
   className?: string;
   imgClassName?: string;
   priority?: boolean;
+  /** Use the tighter fallback layout for short strips such as list-card banners. */
+  compact?: boolean;
 }) {
   if (server.banner_url) {
     return (
@@ -216,15 +219,30 @@ export function ServerBanner({
   }
 
   return (
-    <div className={cn("banner-fallback flex items-center justify-center", className)} aria-label={`${server.name} banner placeholder`}>
-      <div className="relative z-10 flex items-center gap-3 px-5 text-white">
-        <span className="grid h-11 w-11 place-items-center rounded-2xl border border-white/25 bg-white/10 font-display text-lg font-extrabold backdrop-blur">
-          {getInitials(server.name)}
-        </span>
-        <span className="font-display text-xl font-extrabold tracking-tight drop-shadow-md sm:text-2xl">
-          {server.name}
-        </span>
-      </div>
+    <div
+      className={cn("banner-fallback flex items-center justify-center", className)}
+      role="img"
+      aria-label={`${server.name} banner`}
+    >
+      {compact ? (
+        <div className="relative z-10 flex max-w-full items-center gap-2 px-3 text-white">
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-white/25 bg-white/10 font-display text-xs font-extrabold backdrop-blur">
+            {getInitials(server.name)}
+          </span>
+          <span className="min-w-0 truncate font-display text-sm font-extrabold tracking-tight drop-shadow-md">
+            {server.name}
+          </span>
+        </div>
+      ) : (
+        <div className="relative z-10 flex items-center gap-3 px-5 text-white">
+          <span className="grid h-11 w-11 place-items-center rounded-2xl border border-white/25 bg-white/10 font-display text-lg font-extrabold backdrop-blur">
+            {getInitials(server.name)}
+          </span>
+          <span className="font-display text-xl font-extrabold tracking-tight drop-shadow-md sm:text-2xl">
+            {server.name}
+          </span>
+        </div>
+      )}
     </div>
   );
 }
@@ -292,28 +310,6 @@ export function EmptyState({
       <h3 className="font-display text-2xl font-bold">{title}</h3>
       {description && <p className="mt-2 max-w-md text-sm leading-relaxed text-base-content/65">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
-    </div>
-  );
-}
-
-export function InlineStat({
-  icon,
-  label,
-  value,
-  className,
-}: {
-  icon?: ReactNode;
-  label?: string;
-  value: ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={cn("flex items-center gap-2", className)}>
-      {icon && <span className="text-base-content/65">{icon}</span>}
-      <span className="text-sm">
-        {label && <span className="text-base-content/65">{label} </span>}
-        <span className="font-bold">{value}</span>
-      </span>
     </div>
   );
 }

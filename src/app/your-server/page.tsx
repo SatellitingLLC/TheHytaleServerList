@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 const REQUIREMENTS = [
   "An active Hytale server with a valid hostname or IP address (and port if needed)",
   "Server name, short tagline and a description of what makes your world unique",
-  "A wide banner (16:5) and square icon to make your listing stand out",
+  "A wide banner (displayed at 468×60 on listings) and square icon to make your listing stand out",
   "Your Hytale version, country/region and the gamemodes or features you offer",
   "Optional links: website, Discord, YouTube, X / Twitter and a gameplay video",
 ];

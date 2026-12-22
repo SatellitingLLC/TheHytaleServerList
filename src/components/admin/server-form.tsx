@@ -160,7 +160,7 @@ export function ServerForm({ server }: { server?: AdminServer | null }) {
             aspect="banner"
             folder="servers"
             placeholder="/servers/banners/example.webp or https://…"
-            hint="Recommended 1600×500 (16:5). Shown on listing cards and the server hero."
+            hint="Displayed at 468×60 on listing cards and as a wide hero on the server page. Uploads stay flexible; 1600×500 or larger is recommended for sharp hero images."
           />
           <ImageUrlField
             name="icon_url"

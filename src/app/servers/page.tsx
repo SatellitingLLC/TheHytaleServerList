@@ -23,7 +23,6 @@ export default async function ServersPage({
       defaultSort="votes"
       searchParams={sp}
       basePath="/servers"
-      showSort
     />
   );
 }

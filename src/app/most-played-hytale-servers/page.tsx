@@ -24,7 +24,6 @@ export default async function MostPlayedAliasPage({
       defaultSort="players"
       searchParams={sp}
       basePath="/most-played-hytale-servers"
-      showSort={false}
       crumbs={[
         { label: "Home", href: "/" },
         { label: "Servers", href: "/servers" },

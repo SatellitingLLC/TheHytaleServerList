@@ -2,6 +2,13 @@ import type { Database } from "@/lib/database.types";
 
 export type ServerRow = Database["public"]["Tables"]["servers"]["Row"];
 export type ServerPublic = Omit<ServerRow, "api_key">;
+export type ServerListResult = {
+  servers: ServerPublic[];
+  count: number;
+  page: number;
+  perPage: number;
+  totalPages: number;
+};
 export type AdminServer = ServerRow & { api_key: string | null };
 export type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
 export type ReviewRow = Database["public"]["Tables"]["reviews"]["Row"];

@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
-import { ServerResults } from "@/components/server-results";
+import { ServerDirectory } from "@/components/server-directory";
 import { PageHero } from "@/components/ui";
 import { getDirectoryStats, getServers } from "@/lib/data";
 import { SERVER_PAGE_SIZE, VERSIONS } from "@/lib/constants";
-import { buildQuery, parseDirectoryParams, type RawSearchParams } from "@/lib/search-params";
+import { parseDirectoryParams, type RawSearchParams } from "@/lib/search-params";
 import { formatNumber, versionFromSlug, versionToSlug } from "@/lib/utils";
 
 type Params = Promise<{ slug: string }>;
@@ -32,9 +32,19 @@ export default async function VersionPage({
   if (!/^\d+\.\d+\.\d+$/.test(version)) notFound();
 
   const sp = await searchParams;
-  const parsed = parseDirectoryParams(sp, "votes");
+  const query = parseDirectoryParams(sp, "votes");
+  const basePath = `/version/${slug}`;
   const [result, stats] = await Promise.all([
-    getServers({ version, sort: "votes", page: parsed.page, perPage: SERVER_PAGE_SIZE }),
+    getServers({
+      q: query.q,
+      tags: query.tags,
+      country: query.country,
+      version,
+      status: query.status,
+      sort: query.sort,
+      page: query.page,
+      perPage: SERVER_PAGE_SIZE,
+    }),
     getDirectoryStats(),
   ]);
 
@@ -81,27 +91,37 @@ export default async function VersionPage({
         </div>
       </PageHero>
 
-      <section className="section-pad !pt-8">
-        <div className="section-shell">
-          <ServerResults
-            servers={result.servers}
-            count={result.count}
-            page={result.page}
-            perPage={result.perPage}
-            totalPages={result.totalPages}
-            label={`Hytale ${version} servers`}
-            emptyTitle={`No servers on Hytale ${version} yet`}
-            emptyDescription="Try another version or check back soon — servers update to new Hytale releases regularly."
-            buildHref={(page) => `/version/${slug}${buildQuery({ page: page > 1 ? page : undefined })}`}
-          />
+      <ServerDirectory
+        className="section-pad !pt-8"
+        result={result}
+        basePath={basePath}
+        params={query}
+        locked={{ version }}
+        countries={stats.countries}
+        defaultSort="votes"
+        empty={{
+          title: `No servers on Hytale ${version} yet`,
+          description: "Try another version or check back soon. Servers update to new Hytale releases regularly.",
+          action: (
+            <div className="flex flex-wrap justify-center gap-2">
+              <Link href={basePath} className="btn btn-primary btn-sm rounded-xl font-bold">
+                Clear filters
+              </Link>
+              <Link href="/servers" className="btn btn-outline btn-sm rounded-xl font-bold">
+                Browse all servers
+              </Link>
+            </div>
+          ),
+        }}
+        footer={
           <div className="surface-soft mt-10 flex flex-col gap-3 rounded-2xl p-5 text-sm text-base-content/65 sm:flex-row sm:items-center sm:justify-between">
             <p>Using a different Hytale version? Find every compatible world from the version directory.</p>
             <Link href="/versions" className="btn btn-outline btn-sm shrink-0 rounded-xl font-bold">
               Compare versions
             </Link>
           </div>
-        </div>
-      </section>
+        }
+      />
     </>
   );
 }

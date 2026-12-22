@@ -60,11 +60,20 @@ export function ImageUrlField({
         )}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-[9.5rem_minmax(0,1fr)]">
+      <div
+        className={cn(
+          "grid gap-3",
+          aspect === "banner" ? "sm:grid-cols-[15rem_minmax(0,1fr)]" : "sm:grid-cols-[9.5rem_minmax(0,1fr)]",
+        )}
+      >
         <div
           className={cn(
             "surface-soft flex items-center justify-center overflow-hidden rounded-2xl border border-dashed border-base-content/15",
-            aspect === "banner" ? "aspect-[16/7] sm:aspect-auto sm:h-24" : aspect === "cover" ? "aspect-[16/9] sm:aspect-auto sm:h-24" : "aspect-square sm:h-24",
+            aspect === "banner"
+              ? "aspect-[468/60] self-start"
+              : aspect === "cover"
+                ? "aspect-[16/9] sm:aspect-auto sm:h-24"
+                : "aspect-square sm:aspect-auto sm:h-24",
           )}
         >
           {url ? (

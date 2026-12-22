@@ -31,7 +31,6 @@ export default async function ServerListPage({
       defaultSort="votes"
       searchParams={sp}
       basePath="/servers"
-      showSort
       pageOverride={pageNumber}
     />
   );

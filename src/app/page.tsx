@@ -24,7 +24,8 @@ import {
 } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { PostCard } from "@/components/post-card";
-import { ServerMiniCard, ServerRankCard } from "@/components/server-cards";
+import { ServerMiniCard } from "@/components/server-cards";
+import { ServerDirectory } from "@/components/server-directory";
 import { TagIcon } from "@/components/tag-icon";
 import { Flag, SectionHeading } from "@/components/ui";
 import {
@@ -35,6 +36,7 @@ import {
   getTopRatedServers,
 } from "@/lib/data";
 import { GAMEMODES, SITE_DESCRIPTION, SITE_NAME, tagLabel } from "@/lib/constants";
+import { parseDirectoryParams } from "@/lib/search-params";
 import { countryToSlug, formatCompact, formatNumber } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -137,6 +139,7 @@ export default async function HomePage() {
   ]);
 
   const topServers = topResult.servers;
+  const directoryDefaults = parseDirectoryParams({}, "votes");
   const tagCounts = new Map(stats.tags.map((t) => [t.tag, t.count]));
   const popularModes = ["survival", "mmorpg", "pvp", "skyblock", "modded", "anarchy"];
   const topCountries = stats.countries.slice(0, 8);
@@ -272,109 +275,104 @@ export default async function HomePage() {
       </section>
 
       {/* ---------------------------------------------------------------- */}
-      {/* Top servers + sidebar                                            */}
+      {/* Top servers + shared directory sidebar                           */}
       {/* ---------------------------------------------------------------- */}
-      <section className="section-pad">
-        <div className="section-shell">
-          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_21.5rem]">
-            <div>
-              <SectionHeading
-                eyebrow="Ranked by real players"
-                title="Top Hytale Servers"
-                description="The most-voted communities this month. Every vote comes from a player — rankings are never bought."
-                href="/servers"
-                linkLabel="Browse all servers"
-              />
-
-              {topServers.length > 0 ? (
-                <div className="space-y-4">
-                  {topServers.map((server, index) => (
-                    <ServerRankCard key={server.id} server={server} rank={index + 1} />
-                  ))}
+      <ServerDirectory
+        result={topResult}
+        basePath="/"
+        filtersAction="/find"
+        params={directoryDefaults}
+        countries={stats.countries}
+        showSummary={false}
+        showPagination={false}
+        heading={
+          <SectionHeading
+            eyebrow="Ranked by real players"
+            title="Top Hytale Servers"
+            description="The most-voted communities this month. Every vote comes from a player &mdash; rankings are never bought."
+            href="/servers"
+            linkLabel="Browse all servers"
+          />
+        }
+        empty={{
+          title: "No servers published yet",
+          description: "Once the admin team publishes worlds, they will appear here.",
+        }}
+        footer={
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-base-content/10 bg-base-200/40 px-5 py-4">
+            <p className="text-sm text-base-content/65">
+              Showing the top <b className="text-base-content">{topServers.length}</b> of{" "}
+              <b className="text-base-content">{formatNumber(stats.totalServers)}</b> listed worlds.
+            </p>
+            <Link href="/servers" className="btn btn-outline btn-sm rounded-xl font-bold">
+              View all servers <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        }
+        sidebar={
+          <>
+            <div className="surface rounded-3xl p-5">
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <div>
+                  <p className="eyebrow mb-1">Community favourites</p>
+                  <h3 className="font-display text-xl font-extrabold">Top Rated</h3>
                 </div>
-              ) : (
-                <div className="surface rounded-3xl p-10 text-center">
-                  <h3 className="font-display text-2xl font-bold">No servers published yet</h3>
-                  <p className="mt-2 text-sm text-base-content/60">Once the admin team publishes worlds, they will appear here.</p>
-                </div>
-              )}
-
-              <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-base-content/10 bg-base-200/40 px-5 py-4">
-                <p className="text-sm text-base-content/65">
-                  Showing the top <b className="text-base-content">{topServers.length}</b> of{" "}
-                  <b className="text-base-content">{formatNumber(stats.totalServers)}</b> listed worlds.
-                </p>
-                <Link href="/servers" className="btn btn-outline btn-sm rounded-xl font-bold">
-                  View all servers <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
+                <span className="icon-tile h-10 w-10 rounded-xl">
+                  <Trophy className="h-5 w-5" aria-hidden="true" />
+                </span>
               </div>
+              <div className="space-y-2">
+                {topRated.map((server, index) => (
+                  <ServerMiniCard key={server.id} server={server} rank={index + 1} metric="rating" />
+                ))}
+              </div>
+              <Link href="/servers?sort=rating" className="btn btn-ghost btn-sm mt-3 w-full rounded-xl font-bold text-primary">
+                See highest rated <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
             </div>
 
-            {/* Sidebar */}
-            <aside className="space-y-5">
-              <div className="surface rounded-3xl p-5">
-                <div className="mb-4 flex items-center justify-between gap-3">
-                  <div>
-                    <p className="eyebrow mb-1">Community favourites</p>
-                    <h3 className="font-display text-xl font-extrabold">Top Rated</h3>
-                  </div>
-                  <span className="icon-tile h-10 w-10 rounded-xl">
-                    <Trophy className="h-5 w-5" aria-hidden="true" />
-                  </span>
+            <div className="surface rounded-3xl p-5">
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <div>
+                  <p className="eyebrow mb-1">Most listed players</p>
+                  <h3 className="font-display text-xl font-extrabold">Most Played</h3>
                 </div>
-                <div className="space-y-2">
-                  {topRated.map((server, index) => (
-                    <ServerMiniCard key={server.id} server={server} rank={index + 1} metric="rating" />
-                  ))}
-                </div>
-                <Link href="/servers?sort=rating" className="btn btn-ghost btn-sm mt-3 w-full rounded-xl font-bold text-primary">
-                  See highest rated <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </div>
-
-              <div className="surface rounded-3xl p-5">
-                <div className="mb-4 flex items-center justify-between gap-3">
-                  <div>
-                    <p className="eyebrow mb-1">Most listed players</p>
-                    <h3 className="font-display text-xl font-extrabold">Most Played</h3>
-                  </div>
-                  <span className="icon-tile h-10 w-10 rounded-xl">
-                    <Flame className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                </div>
-                <div className="space-y-2">
-                  {mostPlayed.map((server, index) => (
-                    <ServerMiniCard key={server.id} server={server} rank={index + 1} metric="players" />
-                  ))}
-                </div>
-                <Link href="/servers/players" className="btn btn-ghost btn-sm mt-3 w-full rounded-xl font-bold text-primary">
-                  See most played <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </div>
-
-              <div className="surface relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary/18 via-base-100 to-[var(--brand-gold)]/12 p-5">
-                <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full border border-primary/25" />
-                <div className="pointer-events-none absolute -right-3 -top-3 h-20 w-20 rounded-full border border-[var(--brand-gold)]/30" />
-                <span className="icon-tile mb-3 h-10 w-10 rounded-xl">
-                  <Vote className="h-5 w-5" aria-hidden="true" />
+                <span className="icon-tile h-10 w-10 rounded-xl">
+                  <Flame className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <h3 className="font-display text-xl font-extrabold">Your vote shapes the list</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-base-content/65">
-                  Help the communities you love climb the monthly rankings. One vote every 24 hours is all it takes.
-                </p>
-                <Link href="/servers" className="btn btn-primary btn-sm mt-4 w-full rounded-xl font-bold">
-                  Find a server to vote for
-                </Link>
-                <div className="mt-3 flex items-center justify-center gap-4 text-[11px] font-semibold text-base-content/50">
-                  <Link href="/servers/random" className="hover:text-primary">Surprise me</Link>
-                  <span className="opacity-30">•</span>
-                  <Link href="/stats" className="hover:text-primary">Directory statistics</Link>
-                </div>
               </div>
-            </aside>
-          </div>
-        </div>
-      </section>
+              <div className="space-y-2">
+                {mostPlayed.map((server, index) => (
+                  <ServerMiniCard key={server.id} server={server} rank={index + 1} metric="players" />
+                ))}
+              </div>
+              <Link href="/servers/players" className="btn btn-ghost btn-sm mt-3 w-full rounded-xl font-bold text-primary">
+                See most played <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="surface relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary/18 via-base-100 to-[var(--brand-gold)]/12 p-5">
+              <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full border border-primary/25" />
+              <div className="pointer-events-none absolute -right-3 -top-3 h-20 w-20 rounded-full border border-[var(--brand-gold)]/30" />
+              <span className="icon-tile mb-3 h-10 w-10 rounded-xl">
+                <Vote className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <h3 className="font-display text-xl font-extrabold">Your vote shapes the list</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-base-content/65">
+                Help the communities you love climb the monthly rankings. One vote every 24 hours is all it takes.
+              </p>
+              <Link href="/servers" className="btn btn-primary btn-sm mt-4 w-full rounded-xl font-bold">
+                Find a server to vote for
+              </Link>
+              <div className="mt-3 flex items-center justify-center gap-4 text-[11px] font-semibold text-base-content/50">
+                <Link href="/servers/random" className="hover:text-primary">Surprise me</Link>
+                <span className="opacity-30">&bull;</span>
+                <Link href="/stats" className="hover:text-primary">Directory statistics</Link>
+              </div>
+            </div>
+          </>
+        }
+      />
 
       {/* ---------------------------------------------------------------- */}
       {/* Gamemodes                                                        */}

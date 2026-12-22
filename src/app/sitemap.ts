@@ -3,7 +3,7 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
 import { GAMEMODES, ALL_TAGS, VERSIONS } from "@/lib/constants";
 import { getSiteUrl, getSupabaseEnv } from "@/lib/supabase/env";
-import { versionToSlug } from "@/lib/utils";
+import { countryToSlug, versionToSlug } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -75,7 +75,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const posts = (postsRes.data ?? []) as { slug: string; updated_at: string }[];
 
     const countryRoutes: MetadataRoute.Sitemap = [...new Set(servers.map((s) => s.country_name))].map((name) => ({
-      url: `${base}/country/${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`,
+      url: `${base}/country/${countryToSlug(name)}`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.5,

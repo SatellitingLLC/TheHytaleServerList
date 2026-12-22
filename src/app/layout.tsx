@@ -7,7 +7,13 @@ import { SiteFooter } from "@/components/site-footer";
 import { ThemePicker } from "@/components/theme-picker";
 import { getSession } from "@/lib/auth";
 import { getSiteUrl } from "@/lib/supabase/env";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TAGLINE,
+  SYSTEM_THEME_MAP,
+  THEME_STORAGE_KEY,
+} from "@/lib/constants";
 
 const cinzel = Cinzel({
   subsets: ["latin"],
@@ -80,7 +86,12 @@ export const viewport: Viewport = {
   ],
 };
 
-const THEME_BOOTSTRAP = `(function(){try{var k='hytale-theme';var s=localStorage.getItem(k);var m=window.matchMedia('(prefers-color-scheme: dark)').matches;var t=(s&&s!=='system')?s:(m?'night':'cmyk');document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme',window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'night':'cmyk');}})();`;
+const THEME_STORAGE_KEY_JS = JSON.stringify(THEME_STORAGE_KEY);
+const DARK_THEME_JS = JSON.stringify(SYSTEM_THEME_MAP.dark);
+const LIGHT_THEME_JS = JSON.stringify(SYSTEM_THEME_MAP.light);
+
+// Runs before first paint so the stored or system theme is applied without a flash.
+const THEME_BOOTSTRAP = `(function(){function sys(){return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?${DARK_THEME_JS}:${LIGHT_THEME_JS};}try{var s=localStorage.getItem(${THEME_STORAGE_KEY_JS});var t=(s&&s!=='system')?s:sys();document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme',sys());}})();`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const session = await getSession();

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { SERVER_PAGE_SIZE, type ServerSort } from "@/lib/constants";
 import { sanitizeSearch } from "@/lib/utils";
@@ -10,6 +11,7 @@ import {
   type PostRow,
   type ProfileRow,
   type ReviewRow,
+  type ServerListResult,
   type ServerLite,
   type ServerPublic,
   type ServerRow,
@@ -24,14 +26,6 @@ export type ServerQuery = {
   sort?: ServerSort;
   page?: number;
   perPage?: number;
-};
-
-export type ServerListResult = {
-  servers: ServerPublic[];
-  count: number;
-  page: number;
-  perPage: number;
-  totalPages: number;
 };
 
 const SERVER_SORTS: Record<ServerSort, { column: string; ascending: boolean }[]> = {
@@ -109,12 +103,12 @@ export async function getAllServersLite(): Promise<ServerLite[]> {
   return (data ?? []) as ServerLite[];
 }
 
-export async function getServerBySlug(slug: string): Promise<ServerPublic | null> {
+export const getServerBySlug = cache(async (slug: string): Promise<ServerPublic | null> => {
   const supabase = await createClient();
   const { data, error } = await supabase.from("servers").select("*").eq("slug", slug).maybeSingle();
   if (error) throw new Error(`Could not load server: ${error.message}`);
   return data ? stripServerSecret(data as ServerRow) : null;
-}
+});
 
 export async function getAdminServerById(id: string): Promise<AdminServer | null> {
   const supabase = await createClient();
@@ -217,11 +211,12 @@ export async function getSimilarServers(server: ServerPublic, limit = 4): Promis
 
 export async function getServerRank(monthlyVotes: number): Promise<number> {
   const supabase = await createClient();
-  const { count } = await supabase
+  const { count, error } = await supabase
     .from("servers")
     .select("*", { count: "exact", head: true })
     .eq("published", true)
     .gt("monthly_votes", monthlyVotes);
+  if (error) throw new Error(`Could not load server rank: ${error.message}`);
   return (count ?? 0) + 1;
 }
 
@@ -357,7 +352,7 @@ export async function getPosts(opts: { page?: number; perPage?: number; category
   };
 }
 
-export async function getPostBySlug(slug: string): Promise<PostRow | null> {
+export const getPostBySlug = cache(async (slug: string): Promise<PostRow | null> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("posts")
@@ -367,7 +362,7 @@ export async function getPostBySlug(slug: string): Promise<PostRow | null> {
     .maybeSingle();
   if (error) throw new Error(`Could not load post: ${error.message}`);
   return (data as PostRow | null) ?? null;
-}
+});
 
 export async function getRelatedPosts(post: Pick<PostRow, "id" | "category">, limit = 3): Promise<PostRow[]> {
   const supabase = await createClient();
@@ -508,7 +503,7 @@ export async function getDashboardData(): Promise<DashboardData> {
 
 export type DirectoryStats = Awaited<ReturnType<typeof getDirectoryStats>>;
 
-export async function getDirectoryStats() {
+export const getDirectoryStats = cache(async () => {
   const servers = await getAllServersLite();
   const countryMap = new Map<string, { code: string; name: string; count: number; players: number }>();
   const versionMap = new Map<string, { version: string; count: number; players: number }>();
@@ -574,4 +569,4 @@ export async function getDirectoryStats() {
     topByVotes: [...servers].sort((a, b) => b.monthly_votes - a.monthly_votes).slice(0, 5),
     topByPlayers: [...servers].sort((a, b) => b.players_online - a.players_online).slice(0, 5),
   };
-}
+});

@@ -59,6 +59,7 @@ import {
   getInitials,
   serverAddress,
   timeAgo,
+  versionToSlug,
   youtubeEmbed,
 } from "@/lib/utils";
 
@@ -496,7 +497,7 @@ export default async function ServerDetailPage({ params }: { params: Params }) {
                   · {formatNumber(server.players_online)} / {formatNumber(server.max_players)}
                 </KeyValue>
                 <KeyValue label="Version">
-                  <Link href={`/version/${server.version.replaceAll(".", "_")}`} className="text-primary hover:underline">
+                  <Link href={`/version/${versionToSlug(server.version)}`} className="text-primary hover:underline">
                     Hytale {server.version}
                   </Link>
                 </KeyValue>

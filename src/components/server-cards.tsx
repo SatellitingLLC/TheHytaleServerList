@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { ArrowRight, Star, Users, Vote } from "lucide-react";
 import { CopyAddressField } from "@/components/copy-address-button";
-import { Flag, RatingStars, ServerBanner, ServerIcon, StatusBadge } from "@/components/ui";
+import { Flag, RatingStars, ServerBanner, ServerIcon } from "@/components/ui";
 import { tagLabel } from "@/lib/constants";
 import type { ServerLite, ServerPublic } from "@/lib/types";
-import { cn, formatCompact, formatNumber, medalClass, timeAgo } from "@/lib/utils";
+import { cn, formatCompact, formatNumber, medalClass } from "@/lib/utils";
 
 type MiniServer = Pick<
   ServerLite,
@@ -20,7 +20,6 @@ type MiniServer = Pick<
   | "players_online"
   | "max_players"
   | "monthly_votes"
-  | "status"
 >;
 
 export function ServerRankCard({
@@ -37,7 +36,7 @@ export function ServerRankCard({
 
   return (
     <article className={cn("@container surface card-lift group relative overflow-hidden rounded-3xl", className)}>
-      <div className="grid gap-x-5 gap-y-4 p-4 sm:p-5 @min-[800px]:grid-cols-[minmax(17rem,1.2fr)_minmax(0,1.42fr)_minmax(10rem,0.78fr)] @min-[800px]:items-center @min-[800px]:gap-x-6">
+      <div className="grid gap-4 p-4 @min-[800px]:grid-cols-[minmax(15.5rem,16rem)_minmax(0,468px)_minmax(7rem,1fr)] @min-[800px]:items-center">
         {/* Identity + copyable address */}
         <div className="flex min-w-0 flex-col gap-2.5 @min-[800px]:col-start-1 @min-[800px]:row-start-1">
           <div className="flex min-w-0 items-center gap-3">
@@ -56,14 +55,11 @@ export function ServerRankCard({
             </div>
 
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <Link href={`/server/${server.slug}`} className="min-w-0">
-                  <h3 className="font-display text-lg font-extrabold leading-tight tracking-tight transition-colors group-hover:text-primary sm:text-xl">
-                    {server.name}
-                  </h3>
-                </Link>
-                <StatusBadge status={server.status} />
-              </div>
+              <Link href={`/server/${server.slug}`} className="block min-w-0">
+                <h3 className="font-display text-lg font-extrabold leading-tight tracking-tight transition-colors group-hover:text-primary sm:text-xl">
+                  {server.name}
+                </h3>
+              </Link>
               <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-semibold text-base-content/55">
                 <Flag code={server.country_code} /> {server.country_name} · Hytale {server.version}
               </p>
@@ -81,8 +77,9 @@ export function ServerRankCard({
         >
           <ServerBanner
             server={server}
-            className="aspect-[468/110] w-full"
-            imgClassName="object-[50%_42%] group-hover:scale-100"
+            compact
+            className="aspect-[468/60] w-full"
+            imgClassName="object-center group-hover:scale-100"
           />
         </Link>
 
@@ -159,12 +156,21 @@ export function ServerMiniCard({
   return (
     <Link
       href={`/server/${server.slug}`}
-      className={cn("surface card-lift group flex items-center gap-3 rounded-2xl p-3", className)}
+      className={cn("surface card-lift group flex items-center gap-2.5 rounded-2xl p-3", className)}
     >
-      {typeof rank === "number" && (
-        <span className={cn("rank-medal !h-8 !w-8 !rounded-xl !text-xs", medalClass(rank))}>{rank}</span>
-      )}
-      <ServerIcon server={server} size={showTagline ? 58 : 50} className="rounded-xl" />
+      <div className="relative shrink-0">
+        <ServerIcon server={server} size={showTagline ? 56 : 46} className="rounded-xl" />
+        {typeof rank === "number" && (
+          <span
+            className={cn(
+              "rank-medal absolute -left-1.5 -top-1.5 !h-6 !w-6 !rounded-lg !text-[10px] shadow-lg",
+              medalClass(rank),
+            )}
+          >
+            {rank}
+          </span>
+        )}
+      </div>
       <div className="min-w-0 flex-1">
         <p className="truncate font-display text-[0.98rem] font-bold leading-tight transition-colors group-hover:text-primary">
           {server.name}
@@ -175,7 +181,7 @@ export function ServerMiniCard({
         {showTagline && (
           <p className="clamp-2 mt-1.5 text-xs leading-relaxed text-base-content/60">{server.tagline}</p>
         )}
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-base-content/65">
+        <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-base-content/65">
           {metric === "rating" && (
             <span className="inline-flex items-center gap-1.5">
               <RatingStars value={Number(server.rating_average)} size={12} />
@@ -198,39 +204,8 @@ export function ServerMiniCard({
               <b className="text-base-content/85">{formatNumber(server.monthly_votes)}</b> votes
             </span>
           )}
-          <span className={cn("inline-flex items-center gap-1", server.status === "online" ? "text-emerald-500" : "text-base-content/45")}>
-            <span className={cn("h-1.5 w-1.5 rounded-full", server.status === "online" ? "bg-emerald-500" : "bg-current")} />
-            {server.status === "online" ? "Online" : "Offline"}
-          </span>
         </div>
       </div>
     </Link>
   );
-}
-
-export function BlogMeta({
-  category,
-  date,
-  readMinutes,
-}: {
-  category: string;
-  date: string;
-  readMinutes?: number;
-}) {
-  return (
-    <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-base-content/55">
-      <span className="chip border-primary/30 bg-primary/10 text-primary">{category}</span>
-      <span>{date}</span>
-      {typeof readMinutes === "number" && (
-        <>
-          <span className="opacity-40">•</span>
-          <span>{readMinutes} min read</span>
-        </>
-      )}
-    </div>
-  );
-}
-
-export function UpdatedLabel({ date }: { date: string }) {
-  return <span className="text-[11px] text-base-content/45">Updated {timeAgo(date)}</span>;
 }

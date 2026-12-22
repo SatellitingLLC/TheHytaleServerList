@@ -23,7 +23,6 @@ export default async function MostPlayedPage({
       defaultSort="players"
       searchParams={sp}
       basePath="/servers/players"
-      showSort={false}
     />
   );
 }
