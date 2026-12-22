@@ -208,7 +208,7 @@ export default async function VotePage({ params }: { params: Params }) {
                   <Zap className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
                   Server owners: automate rewards with the{" "}
                   <Link href="/votifier-setup" className="font-bold text-primary hover:underline">
-                    Votifier API
+                    vote-rewards API
                   </Link>
                   .
                 </li>

@@ -5,7 +5,7 @@ import type { RawSearchParams } from "@/lib/search-params";
 export const metadata: Metadata = {
   title: "Most Played Hytale Servers",
   description:
-    "The most active Hytale servers right now, ranked by live player count. See where players are gathering and join them in Orbis.",
+    "The Hytale servers with the most listed players, ordered by the latest admin-maintained player-count snapshots. See where players are gathering and join them in Orbis.",
 };
 
 export default async function MostPlayedPage({
@@ -18,8 +18,8 @@ export default async function MostPlayedPage({
     <ServerBrowseView
       tab="players"
       title="Most Played Hytale Servers"
-      eyebrow="Busy right now"
-      description="These are the most active worlds in the directory, ordered by current player count. Player numbers are refreshed by server operators and our tracking checks."
+      eyebrow="Most listed players"
+      description="These worlds have the highest listed player counts in the directory, ordered by the latest admin-maintained snapshots. Player numbers are updated by the admin team and are not live tracking."
       defaultSort="players"
       searchParams={sp}
       basePath="/servers/players"

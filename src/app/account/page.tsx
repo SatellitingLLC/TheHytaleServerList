@@ -22,7 +22,7 @@ import { firstParam, type RawSearchParams } from "@/lib/search-params";
 
 export const metadata: Metadata = {
   title: "My Account",
-  description: "Manage your Hytale Server List profile, saved servers and reviews.",
+  description: "Manage your Hytale Server List profile, saved servers and reviews — write, delete or rewrite your reviews at any time.",
 };
 
 export default async function AccountPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
@@ -47,7 +47,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             Welcome back, <span className="text-gradient">{displayName.split(" ")[0]}</span>
           </>
         }
-        description="Manage your profile, revisit the worlds you saved and keep track of the reviews you have shared with the community."
+        description="Manage your profile, revisit the worlds you saved and write, delete or rewrite the reviews you have shared with the community."
         crumbs={[{ label: "Home", href: "/" }, { label: "Account" }]}
       />
 
@@ -192,6 +192,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                 <div className="mb-4">
                   <p className="eyebrow mb-1.5">Your voice</p>
                   <h2 className="font-display text-2xl font-extrabold">Your reviews</h2>
+                  <p className="mt-1 text-sm text-base-content/60">
+                    Write, delete and rewrite your reviews at any time.
+                  </p>
                 </div>
                 {reviews.length > 0 ? (
                   <div className="space-y-4">
@@ -225,7 +228,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                             <input type="hidden" name="review_id" value={review.id} />
                             <input type="hidden" name="slug" value={review.server?.slug ?? ""} />
                             <SubmitButton className="btn-ghost btn-xs rounded-lg text-error" pendingText="Deleting…">
-                              Delete
+                              Delete<span className="sr-only"> review{review.title ? ` “${review.title}”` : ""} for {review.server?.name ?? "a removed server"}</span>
                             </SubmitButton>
                           </form>
                         </div>

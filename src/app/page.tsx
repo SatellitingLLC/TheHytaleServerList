@@ -169,7 +169,10 @@ export default async function HomePage() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
+      />
 
       {/* ---------------------------------------------------------------- */}
       {/* Hero                                                             */}
@@ -182,7 +185,7 @@ export default async function HomePage() {
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Update 5 ready
               </span>
               <span className="chip">
-                <span className="live-dot" /> {formatNumber(stats.playersOnline)} players online now
+                <span className="live-dot" /> {formatNumber(stats.playersOnline)} players online in latest listings
               </span>
             </div>
 
@@ -209,7 +212,7 @@ export default async function HomePage() {
                 <input
                   type="search"
                   name="q"
-                  placeholder="Search servers, gamemodes or keywords…"
+                  placeholder="Search servers, worlds or keywords…"
                   className="h-11 w-full min-w-0 bg-transparent text-sm font-semibold outline-none placeholder:text-base-content/40"
                 />
               </label>
@@ -248,7 +251,7 @@ export default async function HomePage() {
             <dl className="mt-8 grid max-w-xl grid-cols-2 gap-x-6 gap-y-4 border-t border-base-content/10 pt-6 sm:grid-cols-4">
               {[
                 { icon: Globe2, label: "Worlds listed", value: formatNumber(stats.totalServers) },
-                { icon: Users, label: "Players online", value: formatNumber(stats.playersOnline) },
+                { icon: Users, label: "Listed players online", value: formatNumber(stats.playersOnline) },
                 { icon: Vote, label: "Votes this month", value: formatCompact(stats.monthlyVotes) },
                 { icon: MapPin, label: "Countries", value: formatNumber(stats.countries.length) },
               ].map((item) => (
@@ -286,7 +289,7 @@ export default async function HomePage() {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-emerald-500">
-                        <span className="live-dot" /> #1 live world
+                        <span className="live-dot" /> #1 world this month
                       </span>
                       <span className="text-[10px] font-bold text-base-content/45">Rank #1</span>
                     </div>
@@ -533,7 +536,7 @@ export default async function HomePage() {
               <div className="surface rounded-3xl p-5">
                 <div className="mb-4 flex items-center justify-between gap-3">
                   <div>
-                    <p className="eyebrow mb-1">Busy right now</p>
+                    <p className="eyebrow mb-1">Most listed players</p>
                     <h3 className="font-display text-xl font-extrabold">Most Played</h3>
                   </div>
                   <span className="icon-tile h-10 w-10 rounded-xl">

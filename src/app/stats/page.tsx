@@ -20,7 +20,7 @@ import { formatCompact, formatNumber, percentage, versionToSlug } from "@/lib/ut
 export const metadata: Metadata = {
   title: "Hytale Network Statistics",
   description:
-    "Live statistics for The Hytale Server List: server counts, online status, players, votes, top versions, countries, tags and most-played worlds.",
+    "Hytale directory statistics for The Hytale Server List, computed from the latest admin-maintained listing snapshots: server counts, status, listed players, votes, top versions, countries, tags and most-played worlds.",
 };
 
 export default async function StatsPage() {
@@ -31,7 +31,7 @@ export default async function StatsPage() {
 
   const statCards = [
     { icon: Server, label: "Servers tracked", value: formatNumber(stats.totalServers), hint: `${stats.online} online · ${stats.offline} offline` },
-    { icon: Users, label: "Players online now", value: formatNumber(totalPlayers), hint: `${percentage(totalPlayers, stats.maxPlayers)}% of ${formatCompact(stats.maxPlayers)} slots` },
+    { icon: Users, label: "Listed players online", value: formatNumber(totalPlayers), hint: `${percentage(totalPlayers, stats.maxPlayers)}% of ${formatCompact(stats.maxPlayers)} slots` },
     { icon: Vote, label: "Votes this month", value: formatNumber(stats.monthlyVotes), hint: `${formatNumber(stats.totalVotes)} votes all-time` },
     { icon: MessageSquare, label: "Player reviews", value: formatNumber(stats.ratingCount), hint: `Average ${stats.averageRating.toFixed(2)} / 5` },
     { icon: Globe2, label: "Countries & regions", value: formatNumber(stats.countries.length), hint: "Across every inhabited continent" },
@@ -41,9 +41,9 @@ export default async function StatsPage() {
   return (
     <>
       <PageHero
-        eyebrow="Live directory insights"
+        eyebrow="Directory insights"
         title="Hytale Network Statistics"
-        description="A transparent look at the Hytale multiplayer scene through the lens of our directory. Every number is computed live from current listings, votes and reviews in Supabase."
+        description="A transparent look at the Hytale multiplayer scene through the lens of our directory. Every number is computed from the latest admin-maintained listing snapshots, votes and reviews in Supabase — player counts and statuses are not automated pings."
         crumbs={[{ label: "Home", href: "/" }, { label: "Statistics" }]}
         aside={
           <div className="surface flex items-center gap-4 rounded-3xl p-4 pr-6">
@@ -52,7 +52,7 @@ export default async function StatsPage() {
             </span>
             <div>
               <p className="font-display text-3xl font-extrabold leading-none">{formatNumber(totalPlayers)}</p>
-              <p className="mt-1 text-xs font-bold uppercase tracking-wider text-base-content/50">Players online right now</p>
+              <p className="mt-1 text-xs font-bold uppercase tracking-wider text-base-content/50">Listed players online</p>
             </div>
           </div>
         }
@@ -206,8 +206,8 @@ export default async function StatsPage() {
           <div className="mt-14">
             <SectionHeading
               eyebrow="Leaderboards"
-              title="Who is leading right now?"
-              description="The top worlds by monthly votes and live player count."
+              title="Who is leading this month?"
+              description="The top worlds by monthly votes and most listed players (latest snapshot)."
               align="center"
             />
             <div className="grid gap-6 lg:grid-cols-2">
@@ -230,7 +230,7 @@ export default async function StatsPage() {
               <div className="surface rounded-3xl p-5 sm:p-6">
                 <div className="mb-4 flex items-center justify-between gap-3">
                   <div>
-                    <p className="eyebrow mb-0.5">Live activity</p>
+                    <p className="eyebrow mb-0.5">Latest snapshot</p>
                     <h3 className="font-display text-xl font-extrabold">Most played servers</h3>
                   </div>
                   <Link href="/servers/players" className="btn btn-ghost btn-xs rounded-lg font-bold text-primary">
@@ -247,8 +247,8 @@ export default async function StatsPage() {
           </div>
 
           <p className="mt-8 text-center text-xs text-base-content/45">
-            Statistics are calculated live from published listings in Supabase. Player counts and statuses
-            are updated by server operators and directory checks.
+            Statistics are calculated from the latest admin-maintained listing snapshots in Supabase;
+            player counts and statuses are not automated pings.
           </p>
         </div>
       </section>
