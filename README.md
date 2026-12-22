@@ -227,7 +227,7 @@ public/
 
 ## Design notes
 
-- Typography pairs **Cinzel** (display) with **Manrope** (UI), loaded via `next/font`.
+- Typography uses **Roboto Slab** 700 for headings and the main-nav site name, **Cinzel** for display accents and **Manrope** for UI text, loaded via `next/font`.
 - Original visual identity: astral-compass logo mark, portal hero with floating server cards, gradient borders, custom rank medals, theme-aware glass surfaces and subtle grid/aurora backgrounds.
 - Fully responsive: mobile navigation drawer, stacked cards, horizontal-scroll tables with progressive column disclosure and compact floating theme button.
 - Accessibility: semantic headings/landmarks, breadcrumbs, `aria` labels/pressed/expanded states, keyboard-operable dropdowns, lightbox Escape handling, reduced-motion support, visible focus outlines.

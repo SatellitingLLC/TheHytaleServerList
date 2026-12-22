@@ -84,7 +84,7 @@ export function SiteHeader({ session }: { session: SessionInfo | null }) {
 
       <div className="glass-nav">
         <div className="section-shell flex h-[4.25rem] items-center justify-between gap-3">
-          <BrandLogo compact onClick={closeMobile} />
+          <BrandLogo compact onClick={closeMobile} nameClassName="font-nav-brand" />
 
           {/* Desktop navigation */}
           <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main navigation">

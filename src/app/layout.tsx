@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Cinzel, Manrope } from "next/font/google";
+import { Cinzel, Manrope, Roboto_Slab } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -19,6 +19,13 @@ const cinzel = Cinzel({
 const manrope = Manrope({
   subsets: ["latin"],
   variable: "--font-manrope",
+  display: "swap",
+});
+
+const robotoSlab = Roboto_Slab({
+  subsets: ["latin"],
+  weight: "700",
+  variable: "--font-roboto-slab",
   display: "swap",
 });
 
@@ -82,7 +89,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       lang="en"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${cinzel.variable} ${manrope.variable}`}
+      className={`${cinzel.variable} ${manrope.variable} ${robotoSlab.variable}`}
     >
       <body className="font-sans">
         <a className="skip-link" href="#main-content">

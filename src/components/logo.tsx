@@ -52,10 +52,12 @@ export function BrandLogo({
   className,
   compact = false,
   onClick,
+  nameClassName,
 }: {
   className?: string;
   compact?: boolean;
   onClick?: () => void;
+  nameClassName?: string;
 }) {
   return (
     <Link
@@ -70,7 +72,12 @@ export function BrandLogo({
       />
       <span className="flex flex-col leading-none">
         {!compact && (
-          <span className="text-[0.6rem] font-extrabold uppercase tracking-[0.24em] text-base-content/55">
+          <span
+            className={cn(
+              "text-[0.6rem] font-extrabold uppercase tracking-[0.24em] text-base-content/55",
+              nameClassName,
+            )}
+          >
             The Hytale
           </span>
         )}
@@ -78,6 +85,7 @@ export function BrandLogo({
           className={cn(
             "font-display font-extrabold tracking-tight text-base-content",
             compact ? "text-[1.05rem]" : "text-[1.2rem]",
+            nameClassName,
           )}
         >
           Server List
