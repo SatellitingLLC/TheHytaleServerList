@@ -4,7 +4,7 @@ import { BrandLogo } from "@/components/logo";
 import { GAMEMODES, SITE_EMAIL, SUBMISSIONS_EMAIL } from "@/lib/constants";
 
 const exploreLinks = [
-  { href: "/servers", label: "Top Rated Servers" },
+  { href: "/servers", label: "Top Voted Servers" },
   { href: "/servers/players", label: "Most Played Servers" },
   { href: "/servers/latest", label: "Newest Servers" },
   { href: "/servers/updated", label: "Recently Updated" },
@@ -67,7 +67,7 @@ export function SiteFooter() {
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
             <div>
-              <h3 className="mb-3 text-xs font-extrabold uppercase tracking-[0.18em] text-base-content/50">Explore</h3>
+              <h3 className="mb-3 text-xs font-extrabold uppercase tracking-[0.18em] text-base-content/65">Explore</h3>
               <ul className="space-y-2">
                 {exploreLinks.map((link) => (
                   <li key={link.href}>
@@ -80,7 +80,7 @@ export function SiteFooter() {
             </div>
 
             <div>
-              <h3 className="mb-3 text-xs font-extrabold uppercase tracking-[0.18em] text-base-content/50">Gamemodes</h3>
+              <h3 className="mb-3 text-xs font-extrabold uppercase tracking-[0.18em] text-base-content/65">Gamemodes</h3>
               <ul className="space-y-2">
                 {GAMEMODES.slice(0, 8).map((mode) => (
                   <li key={mode.slug}>
@@ -98,7 +98,7 @@ export function SiteFooter() {
             </div>
 
             <div>
-              <h3 className="mb-3 text-xs font-extrabold uppercase tracking-[0.18em] text-base-content/50">Directory</h3>
+              <h3 className="mb-3 text-xs font-extrabold uppercase tracking-[0.18em] text-base-content/65">Directory</h3>
               <ul className="space-y-2">
                 {directoryLinks.map((link) => (
                   <li key={link.href}>
@@ -111,7 +111,7 @@ export function SiteFooter() {
             </div>
 
             <div>
-              <h3 className="mb-3 text-xs font-extrabold uppercase tracking-[0.18em] text-base-content/50">Resources</h3>
+              <h3 className="mb-3 text-xs font-extrabold uppercase tracking-[0.18em] text-base-content/65">Resources</h3>
               <ul className="space-y-2">
                 {resourceLinks.map((link) => (
                   <li key={link.href}>
@@ -137,7 +137,7 @@ export function SiteFooter() {
 
         <div className="divider-glow my-8" />
 
-        <div className="flex flex-col gap-4 text-xs leading-relaxed text-base-content/55 lg:flex-row lg:items-start lg:justify-between">
+        <div className="flex flex-col gap-4 text-xs leading-relaxed text-base-content/65 lg:flex-row lg:items-start lg:justify-between">
           <p className="max-w-3xl">
             Hytale and associated Hytale images are copyright of Hypixel Studios. The Hytale Server
             List is not an official Hytale service and is not approved by or associated with Hypixel

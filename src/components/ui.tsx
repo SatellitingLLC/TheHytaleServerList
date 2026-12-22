@@ -12,20 +12,23 @@ export type Crumb = { label: string; href?: string };
 export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: string }) {
   return (
     <nav aria-label="Breadcrumb" className={cn("flex flex-wrap items-center gap-1.5 text-xs font-semibold text-base-content/60", className)}>
-      {items.map((item, index) => (
-        <span key={`${item.label}-${index}`} className="inline-flex items-center gap-1.5">
-          {index > 0 && <ChevronRight className="h-3 w-3 opacity-45" aria-hidden="true" />}
-          {item.href ? (
-            <Link href={item.href} className="transition hover:text-primary">
-              {item.label}
-            </Link>
-          ) : (
-            <span className="text-base-content/85" aria-current="page">
-              {item.label}
-            </span>
-          )}
-        </span>
-      ))}
+      {items.map((item, index) => {
+        const isLast = index === items.length - 1;
+        return (
+          <span key={`${item.label}-${index}`} className="inline-flex items-center gap-1.5">
+            {index > 0 && <ChevronRight className="h-3 w-3 opacity-45" aria-hidden="true" />}
+            {item.href ? (
+              <Link href={item.href} className="transition hover:text-primary">
+                {item.label}
+              </Link>
+            ) : (
+              <span className={isLast ? "text-base-content/85" : undefined} aria-current={isLast ? "page" : undefined}>
+                {item.label}
+              </span>
+            )}
+          </span>
+        );
+      })}
     </nav>
   );
 }
@@ -246,7 +249,11 @@ export function Flag({ code, name, className }: { code: string; name?: string; c
 export function RatingStars({ value, className, size = 14 }: { value: number; className?: string; size?: number }) {
   const rounded = Math.round(value * 2) / 2;
   return (
-    <span className={cn("inline-flex items-center gap-0.5 text-[var(--brand-gold)]", className)} aria-label={`${value.toFixed(1)} out of 5 stars`}>
+    <span
+      role="img"
+      className={cn("inline-flex items-center gap-0.5 text-[var(--brand-gold)]", className)}
+      aria-label={`${value.toFixed(1)} out of 5 stars`}
+    >
       {[0, 1, 2, 3, 4].map((index) => {
         const fill = Math.max(0, Math.min(1, rounded - index));
         return (
@@ -302,9 +309,9 @@ export function InlineStat({
 }) {
   return (
     <div className={cn("flex items-center gap-2", className)}>
-      {icon && <span className="text-base-content/50">{icon}</span>}
+      {icon && <span className="text-base-content/65">{icon}</span>}
       <span className="text-sm">
-        {label && <span className="text-base-content/55">{label} </span>}
+        {label && <span className="text-base-content/65">{label} </span>}
         <span className="font-bold">{value}</span>
       </span>
     </div>
@@ -322,8 +329,8 @@ export function StatusBadge({ status, glass = false, className }: { status: stri
             ? "border-emerald-300/30 bg-[#071326]/70 text-emerald-300 backdrop-blur"
             : "border-white/15 bg-[#071326]/70 text-white/65 backdrop-blur"
           : online
-            ? "border-emerald-500/25 bg-emerald-500/12 text-emerald-600 dark:text-emerald-300"
-            : "border-base-content/10 bg-base-content/5 text-base-content/55",
+            ? "border-success/25 bg-success/12 text-success"
+            : "border-base-content/10 bg-base-content/5 text-base-content/65",
         className,
       )}
     >
@@ -344,7 +351,7 @@ export function KeyValue({
 }) {
   return (
     <div className={cn("flex items-start justify-between gap-4 py-2.5 text-sm", className)}>
-      <dt className="shrink-0 text-base-content/55">{label}</dt>
+      <dt className="shrink-0 text-base-content/65">{label}</dt>
       <dd className="min-w-0 text-right font-semibold">{children}</dd>
     </div>
   );

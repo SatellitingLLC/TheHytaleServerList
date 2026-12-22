@@ -21,9 +21,9 @@ export function AuthShell({
           <div className="eyebrow mb-4">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> The Hytale Server List
           </div>
-          <h2 className="max-w-xl font-display text-4xl font-extrabold leading-[1.08] tracking-tight xl:text-5xl">
+          <p className="max-w-xl font-display text-4xl font-extrabold leading-[1.08] tracking-tight xl:text-5xl">
             Your account is your <span className="text-gradient">passport to Orbis.</span>
-          </h2>
+          </p>
           <p className="mt-4 max-w-lg text-base leading-relaxed text-base-content/65">
             Save the worlds you love, share honest reviews with other players and keep track of every
             server you want to revisit. It is free, and voting never requires an account.
@@ -37,7 +37,7 @@ export function AuthShell({
                 <LogoMark size={64} />
                 <div>
                   <p className="font-display text-xl font-extrabold">One account, every world</p>
-                  <p className="mt-0.5 text-xs text-base-content/55">Powered by Supabase Auth</p>
+                  <p className="mt-0.5 text-xs text-base-content/65">Powered by Supabase Auth</p>
                 </div>
               </div>
               <ul className="mt-6 space-y-3.5 text-sm">
@@ -67,7 +67,7 @@ export function AuthShell({
             <p className="mt-3 text-sm leading-relaxed text-base-content/65">{description}</p>
             <div className="mt-7">{children}</div>
           </div>
-          <p className="mt-4 text-center text-[11px] leading-relaxed text-base-content/45">
+          <p className="mt-4 text-center text-[11px] leading-relaxed text-base-content/65">
             Protected by Supabase Auth. We never share your email or password with server owners.
           </p>
         </div>

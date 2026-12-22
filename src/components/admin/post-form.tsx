@@ -75,7 +75,7 @@ export function PostForm({ post, authorName }: { post?: PostRow | null; authorNa
               </span>
               <div>
                 <h2 className="font-display text-xl font-extrabold leading-tight">Article</h2>
-                <p className="mt-1 text-xs text-base-content/55">Write in Markdown. The excerpt appears on cards and in search results.</p>
+                <p className="mt-1 text-xs text-base-content/65">Write in Markdown. The excerpt appears on cards and in search results.</p>
               </div>
             </div>
 
@@ -112,7 +112,7 @@ export function PostForm({ post, authorName }: { post?: PostRow | null; authorNa
                   className="input input-bordered w-full rounded-xl font-mono text-sm"
                 />
               </label>
-              <p className="pb-1 font-mono text-xs text-base-content/45">/blog/{slug || "your-article"}</p>
+              <p className="pb-1 font-mono text-xs text-base-content/65">/blog/{slug || "your-article"}</p>
             </div>
 
             <label className="form-control mt-4 block">
@@ -128,16 +128,20 @@ export function PostForm({ post, authorName }: { post?: PostRow | null; authorNa
                 placeholder="A one or two sentence summary shown on blog cards and social shares."
                 className="textarea textarea-bordered w-full rounded-2xl text-sm leading-relaxed"
               />
-              <span className="mt-1.5 text-right text-[11px] text-base-content/45">{excerpt.length}/320</span>
+              <span className="mt-1.5 text-right text-[11px] text-base-content/65">{excerpt.length}/320</span>
             </label>
 
             <div className="mt-4">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <span className="text-sm font-bold">Content <span className="text-error">*</span></span>
-                <div className="join surface-soft overflow-hidden rounded-xl">
+                <label htmlFor="post-content" className="text-sm font-bold">
+                  Content <span className="text-error" aria-hidden="true">*</span>
+                  <span className="sr-only"> (required)</span>
+                </label>
+                <div role="group" aria-label="Content editor mode" className="join surface-soft overflow-hidden rounded-xl">
                   <button
                     type="button"
                     onClick={() => setPreview(false)}
+                    aria-pressed={!preview}
                     className={cn("btn join-item btn-xs rounded-none border-0 gap-1 font-bold", !preview ? "btn-primary" : "btn-ghost")}
                   >
                     <PenLine className="h-3.5 w-3.5" aria-hidden="true" /> Write
@@ -145,6 +149,7 @@ export function PostForm({ post, authorName }: { post?: PostRow | null; authorNa
                   <button
                     type="button"
                     onClick={() => setPreview(true)}
+                    aria-pressed={preview}
                     className={cn("btn join-item btn-xs rounded-none border-0 gap-1 font-bold", preview ? "btn-primary" : "btn-ghost")}
                   >
                     <Eye className="h-3.5 w-3.5" aria-hidden="true" /> Preview
@@ -153,29 +158,35 @@ export function PostForm({ post, authorName }: { post?: PostRow | null; authorNa
               </div>
 
               <textarea
+                id="post-content"
                 name="content"
                 required
                 minLength={100}
                 rows={22}
                 value={content}
                 onChange={(event) => setContent(event.target.value)}
+                aria-describedby="post-content-help"
                 placeholder={"## Section heading\n\nWrite your article here. Use **bold**, lists, [links](/servers) and > quotes."}
                 className={cn("textarea textarea-bordered w-full rounded-2xl font-mono text-xs leading-relaxed", preview && "hidden")}
               />
 
               {preview && (
-                <div className="min-h-[24rem] rounded-2xl border border-base-content/10 bg-base-200/35 p-5">
+                <div
+                  role="region"
+                  aria-label="Article preview"
+                  className="min-h-[24rem] rounded-2xl border border-base-content/10 bg-base-200/35 p-5"
+                >
                   {content.trim() ? (
                     <div className="prose-orbis">
                       <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
                     </div>
                   ) : (
-                    <p className="py-16 text-center text-sm text-base-content/45">Nothing to preview yet — write some Markdown first.</p>
+                    <p className="py-16 text-center text-sm text-base-content/65">Nothing to preview yet — write some Markdown first.</p>
                   )}
                 </div>
               )}
 
-              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-base-content/45">
+              <div id="post-content-help" className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-base-content/65">
                 <span>{content.trim() ? `${content.trim().split(/\s+/).length} words` : "0 words"}</span>
                 <span>Estimated read: {estimateReadMinutes(content || " ")} min</span>
                 <span>Markdown with GFM tables supported</span>
@@ -195,7 +206,7 @@ export function PostForm({ post, authorName }: { post?: PostRow | null; authorNa
               <label className="flex cursor-pointer items-start justify-between gap-3 rounded-2xl border border-base-content/10 p-3.5 has-[:checked]:border-primary/45 has-[:checked]:bg-primary/8">
                 <span>
                   <span className="block text-sm font-extrabold">Published</span>
-                  <span className="mt-0.5 block text-[11px] leading-relaxed text-base-content/50">Visible on the public blog when on.</span>
+                  <span className="mt-0.5 block text-[11px] leading-relaxed text-base-content/65">Visible on the public blog when on.</span>
                 </span>
                 <input type="checkbox" name="published" defaultChecked={post ? post.published : true} className="toggle toggle-primary toggle-sm shrink-0" />
               </label>
@@ -221,7 +232,7 @@ export function PostForm({ post, authorName }: { post?: PostRow | null; authorNa
                   defaultValue={toDateTimeLocal(post?.published_at)}
                   className="input input-bordered w-full rounded-xl text-sm"
                 />
-                <span className="mt-1.5 block text-[11px] text-base-content/45">Leave blank to use the current date &amp; time.</span>
+                <span className="mt-1.5 block text-[11px] text-base-content/65">Leave blank to use the current date &amp; time.</span>
               </label>
 
               <label className="form-control block">
@@ -268,7 +279,7 @@ export function PostForm({ post, authorName }: { post?: PostRow | null; authorNa
                   accounts cannot create or edit blog posts — enforced by database row-level security.
                 </p>
                 {post && (
-                  <p className="mt-2 text-[11px] text-base-content/45">
+                  <p className="mt-2 text-[11px] text-base-content/65">
                     Originally by {post.author_name} · created {formatDateTime(post.created_at)}
                   </p>
                 )}

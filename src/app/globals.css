@@ -48,6 +48,33 @@ body {
   outline-offset: 2px;
 }
 
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  transform: translateY(-200%);
+  padding: 0.65rem 1rem;
+  border-radius: 0.75rem;
+  border: 2px solid var(--color-primary);
+  background: var(--color-base-100);
+  color: var(--color-base-content);
+  font-size: 0.875rem;
+  font-weight: 800;
+  box-shadow: 0 12px 24px rgb(0 0 0 / 0.3);
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+main:focus {
+  outline: none;
+}
+
 .font-display {
   font-family: var(--font-display);
   letter-spacing: -0.012em;

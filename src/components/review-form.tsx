@@ -1,13 +1,13 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useId, useState } from "react";
 import Link from "next/link";
 import { MessageSquarePlus, PenLine, Star, Trash2 } from "lucide-react";
 import { deleteReviewAction, submitReviewAction, type ReviewState } from "@/app/actions/servers";
 import { SubmitButton } from "@/components/submit-button";
 import { RatingStars } from "@/components/ui";
 import type { ReviewRow } from "@/lib/types";
-import { formatDate } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 
 const initialState: ReviewState = {};
 const RATING_LABELS = ["", "Poor", "Fair", "Good", "Great", "Excellent"];
@@ -26,8 +26,8 @@ export function ReviewForm({
   existingReview: ReviewRow | null;
 }) {
   const [state, formAction] = useActionState(submitReviewAction, initialState);
-  const [rating, setRating] = useState(5);
-  const [hover, setHover] = useState(0);
+  const [rating, setRating] = useState<number | null>(null);
+  const ratingId = useId();
 
   if (!loggedIn) {
     return (
@@ -38,7 +38,7 @@ export function ReviewForm({
         <h3 className="font-display text-xl font-bold">Played on {serverName}?</h3>
         <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-base-content/65">
           Sign in to rate your experience and help other players choose their next world. Reviews
-          can be edited or removed at any time.
+          can be removed and rewritten at any time.
         </p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
           <Link href={`/login?next=${encodeURIComponent(`/server/${slug}#reviews`)}`} className="btn btn-primary btn-sm rounded-xl font-bold">
@@ -67,6 +67,7 @@ export function ReviewForm({
             <input type="hidden" name="slug" value={slug} />
             <SubmitButton className="btn-ghost btn-sm rounded-xl text-error" pendingText="Removing…">
               <Trash2 className="h-4 w-4" aria-hidden="true" /> Delete review
+              <span className="sr-only"> for {serverName}</span>
             </SubmitButton>
           </form>
         </div>
@@ -77,7 +78,7 @@ export function ReviewForm({
           <span>{formatDate(existingReview.created_at)}</span>
         </div>
         <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-base-content/75">{existingReview.body}</p>
-        <p className="mt-4 text-xs text-base-content/50">
+        <p className="mt-4 text-xs text-base-content/65">
           You have already reviewed this server. Delete your review if you would like to write a new one.
         </p>
       </div>
@@ -112,38 +113,50 @@ export function ReviewForm({
       <form action={formAction} className="space-y-4">
         <input type="hidden" name="server_id" value={serverId} />
         <input type="hidden" name="slug" value={slug} />
-        <input type="hidden" name="rating" value={rating} />
 
-        <div>
-          <span className="mb-2 block text-sm font-bold">Your rating</span>
+        <fieldset>
+          <legend className="mb-2 block text-sm font-bold">Your rating</legend>
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-1" role="radiogroup" aria-label="Rating">
+            <div className="flex items-center gap-1">
               {[1, 2, 3, 4, 5].map((value) => {
-                const active = value <= (hover || rating);
+                const active = rating !== null && value <= rating;
                 return (
-                  <button
-                    key={value}
-                    type="button"
-                    role="radio"
-                    aria-checked={rating === value}
-                    aria-label={`${value} star${value === 1 ? "" : "s"} — ${RATING_LABELS[value]}`}
-                    onClick={() => setRating(value)}
-                    onMouseEnter={() => setHover(value)}
-                    onMouseLeave={() => setHover(0)}
-                    className="rounded-lg p-1 text-[var(--brand-gold)] transition-transform hover:scale-110"
-                  >
-                    <Star className="h-7 w-7" fill={active ? "currentColor" : "none"} strokeWidth={1.8} aria-hidden="true" />
-                  </button>
+                  <div key={value}>
+                    <input
+                      type="radio"
+                      id={`${ratingId}-${value}`}
+                      name="rating"
+                      value={value}
+                      required
+                      checked={rating === value}
+                      onChange={() => setRating(value)}
+                      className="peer sr-only"
+                    />
+                    <label
+                      htmlFor={`${ratingId}-${value}`}
+                      className={cn(
+                        "flex cursor-pointer items-center justify-center rounded-lg p-1 transition-colors hover:text-[var(--brand-gold)] peer-checked:text-[var(--brand-gold)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--color-primary)]",
+                        active ? "text-[var(--brand-gold)]" : "text-base-content/40",
+                      )}
+                    >
+                      <Star className="h-7 w-7" fill={active ? "currentColor" : "none"} strokeWidth={1.8} aria-hidden="true" />
+                      <span className="sr-only">
+                        {value} star{value === 1 ? "" : "s"} — {RATING_LABELS[value]}
+                      </span>
+                    </label>
+                  </div>
                 );
               })}
             </div>
-            <span className="text-sm font-bold text-base-content/70">{RATING_LABELS[hover || rating]}</span>
+            <span className="text-sm font-bold text-base-content/70" aria-live="polite">
+              {rating ? `${rating}/5 — ${RATING_LABELS[rating]}` : "Select a rating"}
+            </span>
           </div>
-        </div>
+        </fieldset>
 
         <label className="form-control block">
           <span className="mb-2 block text-sm font-bold">
-            Review title <span className="font-normal text-base-content/45">(optional)</span>
+            Review title <span className="font-normal text-base-content/65">(optional)</span>
           </span>
           <input
             type="text"
@@ -170,7 +183,7 @@ export function ReviewForm({
         </label>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-base-content/50">Be honest and respectful. Reviews are public.</p>
+          <p className="text-xs text-base-content/65">Be honest and respectful. Reviews are public.</p>
           <SubmitButton className="btn-primary rounded-xl px-6 font-bold" pendingText="Publishing…">
             Publish review
           </SubmitButton>

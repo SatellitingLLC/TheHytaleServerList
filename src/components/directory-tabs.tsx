@@ -3,7 +3,7 @@ import { Clock, Flame, Shuffle, SlidersHorizontal, Sparkles, Star } from "lucide
 import { cn } from "@/lib/utils";
 
 const TABS = [
-  { href: "/servers", label: "Top Rated", icon: Star, key: "top" },
+  { href: "/servers", label: "Top Voted", icon: Star, key: "top" },
   { href: "/servers/players", label: "Most Played", icon: Flame, key: "players" },
   { href: "/servers/latest", label: "Newest", icon: Sparkles, key: "latest" },
   { href: "/servers/updated", label: "Recently Updated", icon: Clock, key: "updated" },
