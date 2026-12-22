@@ -342,7 +342,7 @@ export function ServerForm({ server }: { server?: AdminServer | null }) {
       </FormSection>
 
       {server && (
-        <FormSection icon={<KeyRound className="h-5 w-5" aria-hidden="true" />} title="Server API key" description="Used by Votifier-compatible plugins to claim votes and fetch voter lists from the public API.">
+        <FormSection icon={<KeyRound className="h-5 w-5" aria-hidden="true" />} title="Server API key" description="Used by vote-rewards scripts or bridges to claim votes and fetch voter lists from the public API.">
           {server.api_key ? (
             <>
               <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-base-content/10 bg-base-200/50 p-3">
