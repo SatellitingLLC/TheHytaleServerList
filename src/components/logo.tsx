@@ -39,16 +39,14 @@ export function BrandLogo({
         className="text-base-content transition-transform duration-500 group-hover:rotate-45"
       />
       <span className="flex flex-col leading-none">
-        {!compact && (
-          <span
-            className={cn(
-              "text-[0.6rem] font-extrabold uppercase tracking-[0.24em] text-base-content/55",
-              nameClassName,
-            )}
-          >
-            The Hytale
-          </span>
-        )}
+        <span
+          className={cn(
+            "text-[0.6rem] font-extrabold uppercase tracking-[0.24em] text-base-content/55",
+            nameClassName,
+          )}
+        >
+          The Hytale
+        </span>
         <span
           className={cn(
             "font-display font-extrabold tracking-tight text-base-content",
