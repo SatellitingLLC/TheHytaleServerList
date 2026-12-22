@@ -26,7 +26,7 @@ import { cn, getInitials } from "@/lib/utils";
 
 const SERVER_LINKS = [
   { href: "/servers", label: "Top Voted Servers", hint: "Ranked by monthly votes" },
-  { href: "/servers/players", label: "Most Played", hint: "Live player counts" },
+  { href: "/servers/players", label: "Most Played", hint: "Most listed players" },
   { href: "/servers/latest", label: "Newest Servers", hint: "Freshly added worlds" },
   { href: "/servers/updated", label: "Recently Updated", hint: "Latest listing changes" },
   { href: "/servers/random", label: "Random Server", hint: "Let fate pick for you" },
@@ -39,7 +39,7 @@ const SERVER_LINKS = [
 const COMMUNITY_LINKS = [
   { href: "/blog", label: "Blog & News", hint: "Patch notes and guides" },
   { href: "/media", label: "Media Kit", hint: "Banners, icons and wallpapers" },
-  { href: "/stats", label: "Network Statistics", hint: "Live directory insights" },
+  { href: "/stats", label: "Network Statistics", hint: "Directory snapshots and totals" },
   { href: "/partners", label: "Partners", hint: "Communities we work with" },
   { href: "/about", label: "About Us", hint: "How the list works" },
 ];
