@@ -35,7 +35,7 @@ const REASONS = [
   {
     icon: Gift,
     title: "Unlock possible rewards",
-    text: "Many servers run a Votifier listener and grant in-game perks for each verified vote.",
+    text: "Many servers grant in-game perks for verified votes; owners check and claim votes through our HTTP vote-rewards API.",
   },
 ];
 
