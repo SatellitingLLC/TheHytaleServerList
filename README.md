@@ -28,7 +28,7 @@ NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:55321
 NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon key from `supabase status`>
 SUPABASE_SERVICE_ROLE_KEY=<service_role key from `supabase status`>
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
-# Optional server-only vote fingerprint pepper:
+# Optional server-only network-address vote fingerprint pepper:
 # VOTE_HASH_PEPPER=<long random secret>
 ```
 
@@ -66,10 +66,14 @@ Mailpit captures local email at `http://127.0.0.1:55324` (confirm the URL with `
 | `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase project URL (browser + server clients) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | Supabase anon/publishable key (browser + server clients) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Yes for trusted voting + `/api/v1` (optional only if you do not use voting or the public API) | Server-only key used by trusted voting/claim actions and the public `/api/v1` vote-rewards API to reach private vote records and `server_api_keys`. Never expose publicly. |
-| `VOTE_HASH_PEPPER` | No (recommended for production) | Server-only secret used to HMAC vote fingerprints. If absent, the service role key (or a local development fallback) is used. Never expose publicly. |
+| `VOTE_HASH_PEPPER` | No (recommended for production) | Long random server-only secret used to HMAC network-address vote fingerprints. If absent, the service role key (or a local development fallback) is used. Never expose publicly. |
 | `NEXT_PUBLIC_SITE_URL` | No (set for production) | Canonical public URL used in metadata, auth email redirects, sitemap/robots and API docs. Defaults to `http://localhost:3000`; use your public HTTPS origin in production. |
 
 Missing core Supabase env vars raise a clear configuration error instead of silently falling back to fake data. A missing service-role key disables trusted voting and the public API as described above; it does not fall back to an unsafe client-side write path.
+
+### Client IP headers and trusted proxies
+
+Vote cooldown enforcement fingerprints the client network address using an HMAC keyed by `VOTE_HASH_PEPPER` (with the service-role key or a local development fallback if unset). The app derives the address from `x-real-ip` first, then the right-most hop in `x-forwarded-for`, then `"local"` if neither is present. These headers are trusted and **must be set or overwritten by a properly configured reverse proxy** before requests reach the Next.js server; the app does not verify whether a proxy is present. Directly exposing the Next.js server to clients that can spoof `x-real-ip` or `x-forwarded-for` lets them bypass the 24-hour per-network vote limit. Set `VOTE_HASH_PEPPER` to a long random server-only secret in production and never expose it to the browser.
 
 ---
 
@@ -131,10 +135,11 @@ Validation and response contract:
 
 - `username` is trimmed, must be 2–32 characters, and is matched case-insensitively and exactly. `identifier` is an optional passthrough value up to 200 characters; when supplied, the response is JSON and echoes it. Invalid or missing parameters return `400`.
 - Check and claim only consider votes from the last 24 hours. Claims are atomic and permanent: one unclaimed vote is consumed per successful claim, and older votes cannot be claimed.
-- `month=current|previous` uses UTC calendar months; any other value returns `400`. On reporting endpoints `format` is `json` or `html` (empty defaults to `json`), and on check/claim use `format=json` for JSON (otherwise responses are plain numeric text); invalid values return `400`.
+- `month=current|previous` uses UTC calendar months; any other value returns `400`. `format=json|html` is honored by the voters and votes reporting lists (empty defaults to `json`); server detail always returns JSON (it accepts `format` empty, `json` or `html`, but `html` does not change the JSON response); on check/claim use `format=json` for JSON (otherwise responses are plain numeric text); invalid values return `400`.
 - `limit` is a positive integer from 1 to 1,000 (default 100). Non-integer or sub-1 values return `400`; values above 1,000 are clamped to 1,000. Voters responses are capped at the top 1,000 voters; votes responses return at most the last 1,000 votes.
 - `nickname` on the votes list is optional, trimmed, 2–32 characters, and matched literally and case-insensitively (no wildcard semantics). Invalid values return `400`.
-- Errors are always JSON `{ "error": "..." }`: `400` for invalid parameters, malformed/non-object JSON bodies or unsupported object/element combinations; `401` for a missing or invalid key; `415` for unsupported POST body content types; `500` for unexpected server errors; and `503` (generic `{ "error": "The public API is temporarily unavailable." }`) when the service is unavailable.
+- `rank=nickname` is accepted as a compatibility parameter (any other `rank` value returns `400`); it does not change ordering.
+- Route-generated and handled errors are JSON `{ "error": "..." }`: `400` for invalid parameters, malformed/non-object JSON bodies or unsupported object/element combinations; `401` for a missing or invalid key; `415` for unsupported POST body content types; `500` for unexpected server errors; and `503` (generic `{ "error": "The public API is temporarily unavailable." }`) when the service is unavailable. Unsupported HTTP methods receive the framework's default `405` response (the route exports `GET`, `POST` and `OPTIONS`), not this JSON error shape.
 - Reporting responses (server detail, voters and votes) send `Cache-Control: public, max-age=180`, so results may be up to 3 minutes old and callers may cache them for up to 3 minutes. Claim checks, claim updates and errors send `Cache-Control: no-store`.
 
 See `/help/api` and `/votifier-setup` for parameter tables, examples, a poller configuration and troubleshooting.
@@ -152,8 +157,8 @@ See `/help/api` and `/votifier-setup` for parameter tables, examples, a poller c
 Migrations live in `supabase/migrations/`:
 
 1. `20261221000000_init.sql` — initial tables (`profiles`, `servers`, `reviews`, `favorites`, `votes`, `posts`, `media_assets`), indexes, triggers (`handle_new_user`, counters, rating refresh, role guard), baseline RPCs (`cast_vote`, `increment_server_view`, `record_server_join`, `increment_media_download`, `reset_monthly_votes`, `is_admin`), initial RLS policies, table grants and the public `media` Storage bucket + policies.
-2. `20261221000001_vote_rpc.sql` — `get_top_voters(uuid, int)` security-definer aggregate so the public leaderboard works without exposing the private `votes` table (which stores hashed network fingerprints). It uses UTC month boundaries and published servers only.
-3. Follow-up security/API migrations in the same folder add the private `server_api_keys` table (with existing server keys migrated/regenerated once), service-role-only trusted voting and atomic claim functions, stricter API validation/error handling, and the `pg_cron` UTC monthly reset job.
+2. `20261221000001_vote_rpc.sql` — adds the initial `get_top_voters(uuid, int)` security-definer aggregate so the public leaderboard works without exposing the private `votes` table (which stores hashed network-address fingerprints).
+3. `20261221000002_security_hardening.sql` — replaces `get_top_voters` with UTC month boundaries and published-server-only filtering; adds the private `server_api_keys` table (regenerating existing server keys once and removing the legacy `api_key` column), service-role-only trusted voting, atomic claim and reset functions, stricter API validation/error handling, and the `pg_cron` monthly reset job `reset-monthly-votes` at `0 0 1 * *` UTC.
 
 ### Monthly vote reset
 
@@ -195,7 +200,7 @@ supabase/
   seed.sql                     Fresh-project admin bootstrap + starter content
 src/
   app/
-    actions/                   Server actions: auth, trusted voting/claims, servers/reviews, blog, media, profile
+    actions/                   Server actions: auth, trusted voting, servers/reviews, blog, media, profile
     api/v1/route.ts            Public HTTP vote-rewards (pull/claim) API (alias at /api)
     admin/                     Admin layout + overview, servers, blog, media, users
     auth/callback, confirm/    Supabase Auth PKCE/token-hash callback routes
@@ -242,7 +247,7 @@ npm run build
 Against a freshly reset local Supabase project with `.env.local` configured (including `SUPABASE_SERVICE_ROLE_KEY`), manually verify:
 
 - Registration, sign-in/out, profile update, forgot-password email in Mailpit (`http://127.0.0.1:55324`) → callback → password reset → signed-in session. Local confirmations are disabled, so registration should sign in immediately.
-- Vote casting updates counters and a second vote from the same network/browser within 24 hours is rejected; with the service-role key removed, voting shows a friendly unavailable message instead of writing directly.
+- Vote casting updates counters and a second vote from the same network address within 24 hours is rejected; with the service-role key removed, voting shows a friendly unavailable message instead of writing directly.
 - Favourite toggle; review creation is limited to one review per server per signed-in member, authors can delete their own review and write a new one (no in-place edit), and administrators can remove reviews.
 - Direct REST attempts as a regular user to publish a post, promote themselves or read `server_api_keys` are rejected by RLS/triggers; trusted voting/claim functions are service-role-only.
 - Admin create/edit server with real Storage uploads for banner & icon; the new listing is visible publicly; the admin edit page shows the server's private API key and there is no rotation button.

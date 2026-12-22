@@ -57,7 +57,7 @@ const SECTIONS = [
       },
       {
         q: "How often can I vote?",
-        a: "Once every 24 hours per server. You only need to enter your Hytale username on the vote page — there is no account requirement. Votes are limited using a hashed fingerprint of your network address and browser user-agent; abuse may result in votes being reset.",
+        a: "Once every 24 hours per server. You only need to enter your Hytale username on the vote page — there is no account requirement. Votes are limited using an HMAC fingerprint of your network address; abuse may result in votes being reset.",
       },
       {
         q: "Do servers reward votes?",

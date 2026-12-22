@@ -27,7 +27,7 @@ Most accounts are **members**. Members can vote, save favourites, write one revi
 
 ## 4. Voting rules
 
-Votes are intended to reflect genuine player support. You agree not to use bots, scripts, multiple network identities, automated voting, incentive manipulation or any other method to inflate votes. Votes are limited to one per server per network/browser per 24 hours. Monthly vote totals reset at 00:00 UTC on the first of each calendar month; all-time totals are retained. We may adjust, reset or remove votes and withhold voting access where we detect abuse.
+Votes are intended to reflect genuine player support. You agree not to use bots, scripts, multiple network identities, automated voting, incentive manipulation or any other method to inflate votes. Votes are limited to one per server per network address per 24 hours. Monthly vote totals reset at 00:00 UTC on the first of each calendar month; all-time totals are retained. We may adjust, reset or remove votes and withhold voting access where we detect abuse.
 
 ## 5. Reviews and user content
 

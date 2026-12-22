@@ -244,6 +244,11 @@ export default function ApiDocsPage() {
                 nickname. Usernames are grouped case-insensitively. Use this for monthly leaderboards and
                 top-voter rewards; each response returns at most the top 1,000 voters.
               </p>
+              <p className="mt-3 text-xs leading-relaxed text-base-content/55">
+                Compatibility note: the optional <code>rank</code> parameter is accepted only with the value{" "}
+                <code>nickname</code>; any other value returns 400. It is retained for older clients and does
+                not change ordering (votes, then nickname).
+              </p>
               <div className="mt-4">
                 <Code>{`GET ${base}?object=servers&element=voters&key={ServerKey}&month=current&format=json&limit=100`}</Code>
               </div>
@@ -310,6 +315,11 @@ export default function ApiDocsPage() {
               </p>
               <div className="mt-4">
                 <Code>{`GET ${base}?object=servers&element=detail&key={ServerKey}`}</Code>
+                <p className="mt-2 text-xs leading-relaxed text-base-content/55">
+                  This endpoint always returns JSON. For compatibility, <code>format</code> accepts an empty
+                  value, <code>json</code> or <code>html</code> (any other value returns 400), but{" "}
+                  <code>html</code> does not change the JSON response.
+                </p>
               </div>
               <div className="mt-4">
                 <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-base-content/50">Example response</p>
@@ -344,13 +354,19 @@ export default function ApiDocsPage() {
               <h2 className="font-display text-2xl font-extrabold">Errors, limits &amp; tips</h2>
 
               <p className="mt-3 text-sm leading-relaxed text-base-content/65">
-                Error responses are always JSON with an{" "}
+                Route-generated and handled error responses are JSON with an{" "}
                 <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">error</code> message
                 and use <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">Cache-Control: no-store</code>.
                 Use only the documented parameters and formats; invalid or malformed requests are rejected with a{" "}
                 <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">400</code> JSON error.
                 POST requests with unsupported body content types receive{" "}
-                <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">415</code>.
+                <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">415</code>. This
+                route exports <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">GET</code>,{" "}
+                <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">POST</code> and{" "}
+                <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">OPTIONS</code>;
+                requests with unsupported HTTP methods receive the framework&apos;s default{" "}
+                <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">405</code> response
+                rather than this JSON error shape.
               </p>
 
               <div className="surface-soft mt-4 overflow-x-auto rounded-2xl">
@@ -408,7 +424,7 @@ export default function ApiDocsPage() {
                 {[
                   "A missing or unknown key returns HTTP 401 with JSON { \"error\": \"…\" }.",
                   "A missing or invalid parameter returns HTTP 400 with JSON { \"error\": \"…\" }. Check usernames are trimmed and 2–32 characters; identifiers are at most 200 characters.",
-                  "Votes are recorded against a hashed network fingerprint. Only one vote per server per 24 hours is accepted from the same network and browser.",
+                  "Votes are recorded against a hashed network-address fingerprint (IP-based HMAC). Only one vote per server per 24 hours is accepted from the same network address.",
                   "Vote claims only apply to votes from the last 24 hours. Older votes can no longer be claimed, but remain visible in reporting endpoints. Claims are atomic and permanent.",
                   "If you poll for claims, use a sensible interval (10–30 seconds) and only claim after delivering the reward to avoid double rewards.",
                   "Reporting endpoints are cached by the API for 3 minutes (Cache-Control: public, max-age=180), so cached responses may be up to 3 minutes old. Do not cache claim checks or claims.",

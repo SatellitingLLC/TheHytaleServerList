@@ -26,7 +26,7 @@ If you create an account, authentication is handled by **Supabase Auth**. We sto
 When you write a review, we store the review text, rating, your profile reference and timestamps. When you save a favourite server, we store the link between your account and that server. Reviews are public; favourites are visible only to you and administrators.
 
 ### Votes
-Voting does not require an account. When you vote, we store the Hytale username you enter, the server you voted for, the time of the vote and a one-way cryptographic hash derived from your network address and browser user-agent string. We use this hash solely to enforce the once-per-24-hours voting limit and to detect abuse. We do not store your raw IP address in the application database.
+Voting does not require an account. When you vote, we store the Hytale username you enter, the server you voted for, the time of the vote and a one-way HMAC fingerprint derived from your network address (IP address) using a server-side secret pepper. We use this fingerprint solely to enforce the once-per-24-hours per-server voting limit and to detect abuse. We do not store your raw IP address in the application database.
 
 ### Server listings
 If you submit a server for listing, we process the details you send us (server name, address, description, links, artwork and contact email) to evaluate and publish the listing. Listings are managed by site administrators.
@@ -53,7 +53,7 @@ We may disclose information if required by law or to protect the rights, safety 
 
 ## 6. Retention
 
-Account data is kept while your account exists. Reviews are kept until you or an administrator delete them. Vote records (including the hashed network fingerprint) are retained for ranking, reporting and abuse-prevention purposes. Listing submissions are kept for as long as needed to manage the listing. You may ask us to delete your account and associated personal data by emailing [${SITE_EMAIL}](mailto:${SITE_EMAIL}).
+Account data is kept while your account exists. Reviews are kept until you or an administrator delete them. Vote records (including the hashed network-address fingerprint) are retained for ranking, reporting and abuse-prevention purposes. Listing submissions are kept for as long as needed to manage the listing. You may ask us to delete your account and associated personal data by emailing [${SITE_EMAIL}](mailto:${SITE_EMAIL}).
 
 ## 7. Your rights
 
