@@ -10,9 +10,15 @@ import {
   resetPasswordAction,
 } from "@/app/actions/auth";
 import { SubmitButton } from "@/components/submit-button";
+import { TurnstileCaptcha } from "@/components/turnstile-captcha";
 import type { ActionState } from "@/lib/types";
 
 const initialState: ActionState = {};
+
+type AuthFormProps = {
+  next?: string;
+  turnstileSiteKey?: string | null;
+};
 
 function PasswordField({
   name,
@@ -68,8 +74,10 @@ function PasswordField({
   );
 }
 
-export function LoginForm({ next = "/account" }: { next?: string }) {
+export function LoginForm({ next = "/account", turnstileSiteKey = null }: AuthFormProps) {
   const [state, formAction] = useActionState(loginAction, initialState);
+  const [captchaReady, setCaptchaReady] = useState(false);
+  const captchaRequired = Boolean(turnstileSiteKey);
 
   return (
     <form action={formAction} className="space-y-4">
@@ -99,7 +107,17 @@ export function LoginForm({ next = "/account" }: { next?: string }) {
           Forgot your password?
         </Link>
       </div>
-      <SubmitButton className="btn-primary btn-block rounded-xl font-bold" pendingText="Signing in…">
+      <TurnstileCaptcha
+        siteKey={turnstileSiteKey}
+        action="login"
+        resetSignal={state}
+        onReadyChange={setCaptchaReady}
+      />
+      <SubmitButton
+        className="btn-primary btn-block rounded-xl font-bold"
+        pendingText="Signing in…"
+        disabled={captchaRequired && !captchaReady}
+      >
         <KeyRound className="h-4 w-4" aria-hidden="true" /> Sign in
       </SubmitButton>
       <p className="text-center text-sm text-base-content/60">
@@ -112,8 +130,10 @@ export function LoginForm({ next = "/account" }: { next?: string }) {
   );
 }
 
-export function RegisterForm({ next = "/account" }: { next?: string }) {
+export function RegisterForm({ next = "/account", turnstileSiteKey = null }: AuthFormProps) {
   const [state, formAction] = useActionState(registerAction, initialState);
+  const [captchaReady, setCaptchaReady] = useState(false);
+  const captchaRequired = Boolean(turnstileSiteKey);
 
   if (state.ok && state.message) {
     return (
@@ -190,7 +210,17 @@ export function RegisterForm({ next = "/account" }: { next?: string }) {
           .
         </span>
       </label>
-      <SubmitButton className="btn-primary btn-block rounded-xl font-bold" pendingText="Creating account…">
+      <TurnstileCaptcha
+        siteKey={turnstileSiteKey}
+        action="register"
+        resetSignal={state}
+        onReadyChange={setCaptchaReady}
+      />
+      <SubmitButton
+        className="btn-primary btn-block rounded-xl font-bold"
+        pendingText="Creating account…"
+        disabled={captchaRequired && !captchaReady}
+      >
         Create account
       </SubmitButton>
       <p className="text-center text-sm text-base-content/60">
@@ -203,8 +233,10 @@ export function RegisterForm({ next = "/account" }: { next?: string }) {
   );
 }
 
-export function ForgotPasswordForm() {
+export function ForgotPasswordForm({ turnstileSiteKey = null }: Pick<AuthFormProps, "turnstileSiteKey">) {
   const [state, formAction] = useActionState(forgotPasswordAction, initialState);
+  const [captchaReady, setCaptchaReady] = useState(false);
+  const captchaRequired = Boolean(turnstileSiteKey);
 
   return (
     <form action={formAction} className="space-y-4">
@@ -232,7 +264,17 @@ export function ForgotPasswordForm() {
           />
         </span>
       </label>
-      <SubmitButton className="btn-primary btn-block rounded-xl font-bold" pendingText="Sending reset link…">
+      <TurnstileCaptcha
+        siteKey={turnstileSiteKey}
+        action="forgot_password"
+        resetSignal={state}
+        onReadyChange={setCaptchaReady}
+      />
+      <SubmitButton
+        className="btn-primary btn-block rounded-xl font-bold"
+        pendingText="Sending reset link…"
+        disabled={captchaRequired && !captchaReady}
+      >
         Send password reset link
       </SubmitButton>
       <p className="text-center text-sm text-base-content/60">

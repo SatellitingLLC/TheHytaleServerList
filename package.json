@@ -16,6 +16,7 @@
     "db:status": "supabase status"
   },
   "dependencies": {
+    "@marsidev/react-turnstile": "^1.7.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",
     "clsx": "^2.1.1",

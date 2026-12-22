@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AuthShell } from "@/components/auth-shell";
 import { ForgotPasswordForm } from "@/components/auth-forms";
+import { getTurnstileSiteKey } from "@/lib/supabase/env";
 
 export const metadata: Metadata = {
   title: "Forgot password",
@@ -14,7 +15,7 @@ export default function ForgotPasswordPage() {
       title="Forgot your password?"
       description="Enter the email address linked to your account and we will send you a secure link to choose a new password."
     >
-      <ForgotPasswordForm />
+      <ForgotPasswordForm turnstileSiteKey={getTurnstileSiteKey()} />
     </AuthShell>
   );
 }

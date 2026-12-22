@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth-shell";
 import { RegisterForm } from "@/components/auth-forms";
 import { getSession } from "@/lib/auth";
+import { getTurnstileSiteKey } from "@/lib/supabase/env";
 import { firstParam, type RawSearchParams } from "@/lib/search-params";
 import { safeNextPath } from "@/lib/utils";
 
@@ -23,7 +24,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
       title="Create your free account"
       description="Save worlds for later and share reviews with other players. Voting for servers never requires an account."
     >
-      <RegisterForm next={next} />
+      <RegisterForm next={next} turnstileSiteKey={getTurnstileSiteKey()} />
     </AuthShell>
   );
 }

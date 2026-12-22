@@ -21,16 +21,21 @@ npm run db:start
 npm run db:status
 ```
 
-Create `.env.local` (start from `.env.example`; it is gitignored) using the values printed by `supabase status`:
+Create `.env` from `.env.example`, using the values printed by `supabase status` plus your Cloudflare Turnstile keys (the Supabase CLI only reads this root `.env`, not `.env.local`; Next.js loads both):
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:55321
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<PUBLISHABLE_KEY from `supabase status`>
 SUPABASE_SECRET_KEY=<SECRET_KEY from `supabase status`>
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
+NEXT_PUBLIC_TURNSTILE_SITE_KEY=<Cloudflare Turnstile site key>
+# Local Supabase CLI only (read from the root .env for supabase/config.jsonc):
+TURNSTILE_SECRET_KEY=<Cloudflare Turnstile secret key>
 # Optional server-only network-address vote fingerprint pepper:
 # VOTE_HASH_PEPPER=<long random secret>
 ```
+
+Local Supabase auth has CAPTCHA protection enabled with Cloudflare Turnstile (`supabase/config.jsonc`), so `TURNSTILE_SECRET_KEY` must be present in the root `.env` before running `npm run db:start`. The Next.js app itself never reads or needs the Turnstile secret.
 
 > The project is already configured for local ports `55321` (API), `55322` (DB), `55323` (Studio), `55324` (Mailpit) and `55327` (Analytics). See `supabase/config.jsonc`.
 
@@ -69,8 +74,18 @@ Mailpit captures local email at `http://127.0.0.1:55324` (confirm the URL with `
 | `VOTE_HASH_PEPPER` | No (recommended for production) | Long random server-only secret used to HMAC network-address vote fingerprints. If absent, the secret key (or a local development fallback) is used. Never expose publicly. |
 | `VOTIFIER_ALLOW_PRIVATE_HOSTS` | No (local testing only; leave unset in production) | Test-only escape hatch for throwaway mock-listener scripts. It is honored only when set to `true`, `NODE_ENV !== "production"` **and** the sender is called with the internal `allowPrivateHosts: true` option; production vote delivery never passes that option, so loopback/private targets and ports below 1024 stay blocked. Never enable this in production. |
 | `NEXT_PUBLIC_SITE_URL` | No (set for production) | Canonical public URL used in metadata, auth email redirects, sitemap/robots and API docs. Defaults to `http://localhost:3000`; use your public HTTPS origin in production. |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | No (required for auth CAPTCHA) | Public Cloudflare Turnstile site key. Renders the CAPTCHA widget on `/login`, `/register` and `/forgot-password` and is forwarded to Supabase Auth as `captchaToken`. Safe to expose to the browser; leave unset only when Supabase Auth CAPTCHA protection is disabled. |
+| `TURNSTILE_SECRET_KEY` | Local Supabase CLI only | Cloudflare Turnstile secret read by `supabase/config.jsonc` from the root `.env`. Never add it to hosted app environment variables or expose it publicly; on hosted Supabase, paste it into Authentication → Bot and Abuse Protection instead. |
 
 Missing core Supabase env vars raise a clear configuration error instead of silently falling back to fake data. A missing secret key disables trusted voting, Votifier push delivery/logging and the public API as described above; it does not fall back to an unsafe client-side write path. For migration compatibility, legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` env names are still accepted as fallbacks when the new names are not set. Native Votifier push has no new required env vars; it requires the **Node.js runtime** (Node built-ins `node:net`, `node:crypto` and `node:dns`, not Edge) and outbound TCP from the Next.js server to server listeners.
+
+### Auth CAPTCHA (Cloudflare Turnstile)
+
+Supabase Auth verifies Turnstile tokens server-side for login, registration and password-reset requests; the app only renders the widget (`src/components/turnstile-captcha.tsx`) and passes the token through the auth server actions (`src/app/actions/auth.ts`). The session callback/confirm routes and the authenticated password-update form are not CAPTCHA-gated.
+
+- **Local:** add `TURNSTILE_SECRET_KEY` to the root `.env`, then restart Supabase (`npm run db:stop` then `npm run db:start`). `supabase/config.jsonc` enables `auth.captcha` with provider `turnstile`.
+- **Hosted:** deploy with `NEXT_PUBLIC_TURNSTILE_SITE_KEY` set, then paste the Turnstile secret in **Supabase Dashboard → Authentication → Bot and Abuse Protection** and enable CAPTCHA for Cloudflare Turnstile. Add the production hostname(s) to the Turnstile widget's hostname allowlist; use a separate widget or Cloudflare test keys for local development.
+- Tokens are single-use and expire after 300 seconds, so the widget resets and clears the token after every failed submission attempt. CAPTCHA protection applies to Supabase Auth endpoints only; voting, reviews and `/api/v1` are unaffected.
 
 ### Client IP headers and trusted proxies
 

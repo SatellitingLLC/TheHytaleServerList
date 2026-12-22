@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth-shell";
 import { LoginForm } from "@/components/auth-forms";
 import { getSession } from "@/lib/auth";
+import { getTurnstileSiteKey } from "@/lib/supabase/env";
 import { firstParam, type RawSearchParams } from "@/lib/search-params";
 import { safeNextPath } from "@/lib/utils";
 
@@ -30,7 +31,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <span>{errorParam}</span>
         </div>
       )}
-      <LoginForm next={next} />
+      <LoginForm next={next} turnstileSiteKey={getTurnstileSiteKey()} />
     </AuthShell>
   );
 }

@@ -60,8 +60,8 @@ export function AuthShell({
         </div>
 
         {/* Form side */}
-        <div className="mx-auto w-full max-w-lg">
-          <div className="surface-strong animate-rise rounded-[2rem] p-6 sm:p-8 lg:p-9">
+        <div className="mx-auto w-full min-w-0 max-w-lg">
+          <div className="surface-strong animate-rise rounded-[2rem] p-5 sm:p-8 lg:p-9">
             <p className="eyebrow mb-2.5">{eyebrow}</p>
             <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">{title}</h1>
             <p className="mt-3 text-sm leading-relaxed text-base-content/65">{description}</p>
