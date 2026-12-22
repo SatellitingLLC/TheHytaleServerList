@@ -1183,10 +1183,10 @@ values
   array['wallpaper', 'desktop', 'dusk', 'ember'], true, 183, 'a0000000-0000-4000-8000-000000000001', now() - interval '22 days'
 ),
 (
-  'Astral Compass — Square Icon',
-  '512×512 square icon with the astral compass mark. Use it for server listings, Discord server icons or community badges.',
-  'icon', '/media/icon-astral-compass.svg', '/media/icon-astral-compass.svg', 512, 512,
-  array['icon', 'compass', 'square', 'badge'], false, 95, 'a0000000-0000-4000-8000-000000000001', now() - interval '20 days'
+  'Golden Compass Gem — Official Logo',
+  '1254×1254 official logo for The Hytale Server List. Used across the website, favicon and social sharing metadata; usable for server listings, Discord server icons or community badges.',
+  'icon', '/logo.png', '/logo.png', 1254, 1254,
+  array['logo', 'icon', 'compass', 'gem', 'square', 'badge'], false, 95, 'a0000000-0000-4000-8000-000000000001', now() - interval '20 days'
 ),
 (
   'Pixel Crown — Square Icon',
@@ -1195,10 +1195,10 @@ values
   array['icon', 'crown', 'pixel', 'square'], false, 61, 'a0000000-0000-4000-8000-000000000001', now() - interval '18 days'
 ),
 (
-  'Discover The List — Launch Promo',
-  '1200×630 social share card introducing The Hytale Server List. Sized for Open Graph, X and Discord embeds.',
-  'promo', '/media/promo-launch.svg', '/media/promo-launch.svg', 1200, 630,
-  array['promo', 'social', 'launch', 'og'], true, 52, 'a0000000-0000-4000-8000-000000000001', now() - interval '15 days'
+  'Golden Compass Gem — Social Share Image',
+  '1254×1254 official logo used for Open Graph, X/Twitter and Discord embeds.',
+  'promo', '/logo.png', '/logo.png', 1254, 1254,
+  array['logo', 'promo', 'social', 'og', 'compass', 'gem'], true, 52, 'a0000000-0000-4000-8000-000000000001', now() - interval '15 days'
 ),
 (
   'Every Vote Counts — Vote Promo',

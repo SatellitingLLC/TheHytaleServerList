@@ -1,50 +1,17 @@
+import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 export function LogoMark({ className, size = 40 }: { className?: string; size?: number }) {
   return (
-    <svg
-      viewBox="0 0 64 64"
+    <Image
+      src="/logo.png"
       width={size}
       height={size}
-      className={cn("shrink-0", className)}
+      alt=""
       aria-hidden="true"
-      fill="none"
-    >
-      <rect x="1" y="1" width="62" height="62" rx="17" fill="var(--logo-bg, #0d1d44)" />
-      <rect
-        x="1.75"
-        y="1.75"
-        width="60.5"
-        height="60.5"
-        rx="16.25"
-        stroke="currentColor"
-        strokeOpacity="0.28"
-        strokeWidth="1.5"
-      />
-      <circle cx="32" cy="32" r="21" stroke="var(--brand-teal, #57e2cd)" strokeOpacity="0.55" strokeWidth="2" />
-      <circle
-        cx="32"
-        cy="32"
-        r="16"
-        stroke="var(--brand-gold, #f6c667)"
-        strokeWidth="1.5"
-        strokeDasharray="2.5 4.5"
-        strokeOpacity="0.85"
-      />
-      <path
-        d="M32 14.5L37.4 26.6L49.5 32L37.4 37.4L32 49.5L26.6 37.4L14.5 32L26.6 26.6L32 14.5Z"
-        fill="var(--brand-gold, #f6c667)"
-      />
-      <path d="M32 14.5L32 49.5L26.6 37.4L14.5 32L26.6 26.6L32 14.5Z" fill="#fff3d0" fillOpacity="0.5" />
-      <path
-        d="M32 24.5L39.5 32L32 39.5L24.5 32L32 24.5Z"
-        fill="#0d1d44"
-        stroke="var(--brand-teal, #57e2cd)"
-        strokeWidth="2"
-      />
-      <circle cx="32" cy="32" r="2.6" fill="var(--brand-teal, #57e2cd)" />
-    </svg>
+      className={cn("shrink-0 object-contain", className)}
+    />
   );
 }
 

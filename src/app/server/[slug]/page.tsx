@@ -76,7 +76,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     openGraph: {
       title,
       description,
-      images: [{ url: server.banner_url || server.icon_url || "/media/promo-launch.svg" }],
+      images: [{ url: server.banner_url || server.icon_url || "/logo.png" }],
     },
   };
 }

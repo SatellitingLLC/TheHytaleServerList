@@ -56,17 +56,18 @@ export const metadata: Metadata = {
     title: `${SITE_NAME} — ${SITE_TAGLINE}`,
     description: SITE_DESCRIPTION,
     url: "/",
-    images: [{ url: "/media/promo-launch.svg", width: 1200, height: 630, alt: SITE_NAME }],
+    images: [{ url: "/logo.png", width: 1254, height: 1254, alt: SITE_NAME, type: "image/png" }],
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_NAME,
     description: SITE_DESCRIPTION,
-    images: ["/media/promo-launch.svg"],
+    images: ["/logo.png"],
   },
   icons: {
-    icon: "/icon.svg",
-    apple: "/icon.svg",
+    icon: [{ url: "/logo.png", type: "image/png", sizes: "1254x1254" }],
+    shortcut: [{ url: "/logo.png", type: "image/png" }],
+    apple: [{ url: "/logo.png", type: "image/png", sizes: "1254x1254" }],
   },
 };
 
