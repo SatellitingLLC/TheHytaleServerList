@@ -9,10 +9,10 @@ import { getSupabaseEnv } from "@/lib/supabase/env";
  * role checks (profiles.role === "admin") happen in the admin layouts too.
  */
 export async function proxy(request: NextRequest) {
-  const { url, anonKey } = getSupabaseEnv();
+  const { url, publishableKey } = getSupabaseEnv();
   let response = NextResponse.next({ request });
 
-  const supabase = createServerClient<Database>(url, anonKey, {
+  const supabase = createServerClient<Database>(url, publishableKey, {
     cookies: {
       getAll() {
         return request.cookies.getAll();

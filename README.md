@@ -25,8 +25,8 @@ Create `.env.local` (start from `.env.example`; it is gitignored) using the valu
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:55321
-NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon key from `supabase status`>
-SUPABASE_SERVICE_ROLE_KEY=<service_role key from `supabase status`>
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<PUBLISHABLE_KEY from `supabase status`>
+SUPABASE_SECRET_KEY=<SECRET_KEY from `supabase status`>
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 # Optional server-only network-address vote fingerprint pepper:
 # VOTE_HASH_PEPPER=<long random secret>
@@ -34,7 +34,7 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
 
 > The project is already configured for local ports `55321` (API), `55322` (DB), `55323` (Studio), `55324` (Mailpit) and `55327` (Analytics). See `supabase/config.jsonc`.
 
-`SUPABASE_SERVICE_ROLE_KEY` is required for trusted voting and the public `/api/v1` vote-rewards API. If it is missing, voting shows a friendly unavailable error and `/api/v1` returns `503` with a generic error. Never commit `.env.local` or expose the service-role key or `VOTE_HASH_PEPPER` to the browser.
+`SUPABASE_SECRET_KEY` is required for trusted voting and the public `/api/v1` vote-rewards API. If it is missing, voting shows a friendly unavailable error and `/api/v1` returns `503` with a generic error. Never commit `.env` or `.env.local` or expose the secret key or `VOTE_HASH_PEPPER` to the browser.
 
 Apply the schema and seed content (30 servers, ~2,800 votes, 120 reviews, 8 articles, 8 media assets, admin account):
 
@@ -64,16 +64,16 @@ Mailpit captures local email at `http://127.0.0.1:55324` (confirm the URL with `
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase project URL (browser + server clients) |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | Supabase anon/publishable key (browser + server clients) |
-| `SUPABASE_SERVICE_ROLE_KEY` | Yes for trusted voting + `/api/v1` (optional only if you do not use voting or the public API) | Server-only key used by trusted voting/claim actions and the public `/api/v1` vote-rewards API to reach private vote records and `server_api_keys`. Never expose publicly. |
-| `VOTE_HASH_PEPPER` | No (recommended for production) | Long random server-only secret used to HMAC network-address vote fingerprints. If absent, the service role key (or a local development fallback) is used. Never expose publicly. |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes | Supabase publishable key (`sb_publishable_...`) for browser + server clients; replaces the legacy anon key. |
+| `SUPABASE_SECRET_KEY` | Yes for trusted voting + `/api/v1` (optional only if you do not use voting or the public API) | Server-only secret key (`sb_secret_...`) used by trusted voting/claim actions and the public `/api/v1` vote-rewards API to reach private vote records and `server_api_keys`; replaces the legacy service-role key. Never expose publicly. |
+| `VOTE_HASH_PEPPER` | No (recommended for production) | Long random server-only secret used to HMAC network-address vote fingerprints. If absent, the secret key (or a local development fallback) is used. Never expose publicly. |
 | `NEXT_PUBLIC_SITE_URL` | No (set for production) | Canonical public URL used in metadata, auth email redirects, sitemap/robots and API docs. Defaults to `http://localhost:3000`; use your public HTTPS origin in production. |
 
-Missing core Supabase env vars raise a clear configuration error instead of silently falling back to fake data. A missing service-role key disables trusted voting and the public API as described above; it does not fall back to an unsafe client-side write path.
+Missing core Supabase env vars raise a clear configuration error instead of silently falling back to fake data. A missing secret key disables trusted voting and the public API as described above; it does not fall back to an unsafe client-side write path. For migration compatibility, legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` env names are still accepted as fallbacks when the new names are not set.
 
 ### Client IP headers and trusted proxies
 
-Vote cooldown enforcement fingerprints the client network address using an HMAC keyed by `VOTE_HASH_PEPPER` (with the service-role key or a local development fallback if unset). The app derives the address from `x-real-ip` first, then the right-most hop in `x-forwarded-for`, then `"local"` if neither is present. These headers are trusted and **must be set or overwritten by a properly configured reverse proxy** before requests reach the Next.js server; the app does not verify whether a proxy is present. Directly exposing the Next.js server to clients that can spoof `x-real-ip` or `x-forwarded-for` lets them bypass the 24-hour per-network vote limit. Set `VOTE_HASH_PEPPER` to a long random server-only secret in production and never expose it to the browser.
+Vote cooldown enforcement fingerprints the client network address using an HMAC keyed by `VOTE_HASH_PEPPER` (with the secret key or a local development fallback if unset). The app derives the address from `x-real-ip` first, then the right-most hop in `x-forwarded-for`, then `"local"` if neither is present. These headers are trusted and **must be set or overwritten by a properly configured reverse proxy** before requests reach the Next.js server; the app does not verify whether a proxy is present. Directly exposing the Next.js server to clients that can spoof `x-real-ip` or `x-forwarded-for` lets them bypass the 24-hour per-network vote limit. Set `VOTE_HASH_PEPPER` to a long random server-only secret in production and never expose it to the browser.
 
 ---
 
@@ -121,7 +121,7 @@ Base URL: `${NEXT_PUBLIC_SITE_URL}/api/v1` (also aliased at `/api`). Authenticat
 
 > **Protocol note:** this is an HTTP pull/claim vote-rewards API modeled on classic server-list claim workflows. It is **not** the standard Votifier/Votifier 2 push protocol; standard Votifier listeners cannot connect to it directly and need a small poller or bridge that calls the check endpoint, grants the reward, then calls the claim endpoint.
 
-Server API keys are generated per server and stored in the private `server_api_keys` table; only administrators and trusted server-side code can read them. Admins see the key at **Admin → Servers → [server] → Server API key**. Server owners should ask the admin team for their key; keys are never exposed publicly. The API requires `SUPABASE_SERVICE_ROLE_KEY` on the server: if it is missing or unavailable, `/api/v1` returns `503` with `{ "error": "The public API is temporarily unavailable." }` and voting shows a friendly unavailable error. CORS is enabled.
+Server API keys are generated per server and stored in the private `server_api_keys` table; only administrators and trusted server-side code can read them. Admins see the key at **Admin → Servers → [server] → Server API key**. Server owners should ask the admin team for their key; keys are never exposed publicly. The API requires `SUPABASE_SECRET_KEY` on the server: if it is missing or unavailable, `/api/v1` returns `503` with `{ "error": "The public API is temporarily unavailable." }` and voting shows a friendly unavailable error. CORS is enabled.
 
 | Purpose | Request |
 | --- | --- |
@@ -171,7 +171,7 @@ The monthly reset is run by the `pg_cron` job `reset-monthly-votes` at `0 0 1 * 
 1. Create a project at [supabase.com](https://supabase.com).
 2. Link and push the migrations: `npx supabase link --project-ref <ref>` then `npx supabase db push` (or `npm run db:push` when the global CLI is on `PATH`). Confirm the `reset-monthly-votes` job exists under Database → Cron Jobs.
 3. Starter content is optional. For a fresh project, run `supabase/seed.sql` once in the SQL editor (or via `psql`) if you want the seeded admin and sample content. The seed creates `admin@hytaleserverlist.gg` / `Admin123!` as a **local bootstrap only**: change its password and email in Supabase Auth before exposing the site (or create your own admin, promote it and demote/remove the seeded account). If you skip the seed, register your first account through `/register` with a real email (or create the user in Supabase Dashboard → Authentication → Users), then promote its profile in the SQL editor: `update public.profiles set role = 'admin' where username = '<your-username>';` (the `handle_new_user` trigger creates the profile on sign-up), and sign in at `/admin` to verify.
-4. Copy the Project URL, anon key and service role key into `.env.local` (or your host's env settings). Set `NEXT_PUBLIC_SITE_URL` to your public HTTPS origin — it is used in metadata, auth email redirects, sitemap/robots and API docs. Optionally set `VOTE_HASH_PEPPER` to a long random server-only secret. Never expose the service role key or pepper to the browser. Without the service role key, trusted voting is unavailable and `/api/v1` returns `503`.
+4. Copy the Project URL, publishable key and secret key into `.env.local` (or your host's env settings; `supabase status` prints these as `PUBLISHABLE_KEY` and `SECRET_KEY`). Set `NEXT_PUBLIC_SITE_URL` to your public HTTPS origin — it is used in metadata, auth email redirects, sitemap/robots and API docs. Optionally set `VOTE_HASH_PEPPER` to a long random server-only secret. Never expose the secret key or pepper to the browser. Without the secret key, trusted voting is unavailable and `/api/v1` returns `503`.
 5. In **Authentication → URL Configuration**, add `https://your-domain.com/**` (at minimum `/auth/callback`) to the redirect allow-list. Configure custom SMTP / a verified sender for reliable password-reset delivery; hosted default email limits are not suitable for production.
 6. The `media` Storage bucket is created by the migration. If bucket creation is restricted in your plan, create a public bucket named `media` and re-run the storage policy section.
 7. To give a server owner their key, copy **Server API key** from Admin → Servers → [server]. Keys live in the private `server_api_keys` table. If a key is exposed, replace it directly in the Supabase dashboard/SQL as an admin-side database operation (there is no rotation button in the admin UI), then notify the owner; the old key stops working immediately.
@@ -244,15 +244,15 @@ npm run typecheck
 npm run build
 ```
 
-Against a freshly reset local Supabase project with `.env.local` configured (including `SUPABASE_SERVICE_ROLE_KEY`), manually verify:
+Against a freshly reset local Supabase project with `.env.local` configured (including `SUPABASE_SECRET_KEY`), manually verify:
 
 - Registration, sign-in/out, profile update, forgot-password email in Mailpit (`http://127.0.0.1:55324`) → callback → password reset → signed-in session. Local confirmations are disabled, so registration should sign in immediately.
-- Vote casting updates counters and a second vote from the same network address within 24 hours is rejected; with the service-role key removed, voting shows a friendly unavailable message instead of writing directly.
+- Vote casting updates counters and a second vote from the same network address within 24 hours is rejected; with `SUPABASE_SECRET_KEY` removed, voting shows a friendly unavailable message instead of writing directly.
 - Favourite toggle; review creation is limited to one review per server per signed-in member, authors can delete their own review and write a new one (no in-place edit), and administrators can remove reviews.
 - Direct REST attempts as a regular user to publish a post, promote themselves or read `server_api_keys` are rejected by RLS/triggers; trusted voting/claim functions are service-role-only.
 - Admin create/edit server with real Storage uploads for banner & icon; the new listing is visible publicly; the admin edit page shows the server's private API key and there is no rotation button.
 - Admin create a blog article with required excerpt and Markdown preview; public article renders; admin add a media asset; public gallery filter/lightbox/download and download counter work.
-- Public API: invalid key returns `401`; check status flows `0 → 1 → 2`; claim POST returns `1`; GET with `action=post` still works; voters/votes lists return JSON and HTML; server detail JSON includes all documented fields; malformed parameters return `400`; reporting responses send `Cache-Control: public, max-age=180`; claims and errors send `no-store`; with the service-role key missing, `/api/v1` returns `503` with `{ "error": "The public API is temporarily unavailable." }`.
+- Public API: invalid key returns `401`; check status flows `0 → 1 → 2`; claim POST returns `1`; GET with `action=post` still works; voters/votes lists return JSON and HTML; server detail JSON includes all documented fields; malformed parameters return `400`; reporting responses send `Cache-Control: public, max-age=180`; claims and errors send `no-store`; with `SUPABASE_SECRET_KEY` missing, `/api/v1` returns `503` with `{ "error": "The public API is temporarily unavailable." }`.
 - Monthly reset: set a server's `monthly_votes` and `total_votes`, invoke `reset_monthly_votes_service()` in a test context or wait for the `pg_cron` job, and confirm only `monthly_votes` is zeroed while `total_votes` and the `votes` rows remain.
 - Theme picker: all 35 themes listed, switching applies instantly, persists across reload, and “Follow system” clears storage and returns to Fantasy/Business; `npm run lint`, `npm run typecheck` and `npm run build` all pass.
 

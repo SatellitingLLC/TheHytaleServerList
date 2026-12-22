@@ -61,8 +61,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   try {
-    const { url, anonKey } = getSupabaseEnv();
-    const supabase = createSupabaseClient<Database>(url, anonKey, {
+    const { url, publishableKey } = getSupabaseEnv();
+    const supabase = createSupabaseClient<Database>(url, publishableKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 

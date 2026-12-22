@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { createAdminClient, hasServiceRoleKey } from "@/lib/supabase/admin";
+import { createAdminClient, hasSecretKey } from "@/lib/supabase/admin";
 import { getSession, requireAdmin } from "@/lib/auth";
 import {
   COUNTRY_BY_CODE,
@@ -43,8 +43,8 @@ export async function castVoteAction(_prev: VoteState, formData: FormData): Prom
     return { ok: false, error: "Enter a valid Hytale username (2–32 characters)." };
   }
 
-  if (!hasServiceRoleKey()) {
-    console.error("Voting unavailable: SUPABASE_SERVICE_ROLE_KEY is not configured.");
+  if (!hasSecretKey()) {
+    console.error("Voting unavailable: SUPABASE_SECRET_KEY is not configured.");
     return { ok: false, error: "Voting is temporarily unavailable." };
   }
 
@@ -55,14 +55,18 @@ export async function castVoteAction(_prev: VoteState, formData: FormData): Prom
     ? forwardedFor.split(",").map((hop) => hop.trim()).filter(Boolean)
     : [];
   const clientIp = realIp || forwardedHops[forwardedHops.length - 1] || "local";
-  const pepper = process.env.VOTE_HASH_PEPPER || process.env.SUPABASE_SERVICE_ROLE_KEY || "hytale-list-vote";
+  const pepper =
+    process.env.VOTE_HASH_PEPPER ||
+    process.env.SUPABASE_SECRET_KEY ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    "hytale-list-vote";
   const ipHash = createHmac("sha256", pepper).update(clientIp).digest("hex");
 
   let supabase: ReturnType<typeof createAdminClient>;
   try {
     supabase = createAdminClient();
   } catch (error) {
-    console.error("Voting unavailable: could not initialise the service-role client.", error);
+    console.error("Voting unavailable: could not initialise the secret-key client.", error);
     return { ok: false, error: "Voting is temporarily unavailable." };
   }
 

@@ -1,22 +1,31 @@
 /**
  * Centralised environment access. The app intentionally has no demo or
  * in-memory fallback: it requires a configured Supabase project.
+ *
+ * Supabase's current key names are publishable/secret. Legacy anon and
+ * service-role key names remain accepted as fallbacks for existing deployments.
  */
 export function getSupabaseEnv() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const publishableKey =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  if (!url || !anonKey) {
+  if (!url || !publishableKey) {
     throw new Error(
-      "Supabase is not configured. Copy .env.example to .env.local and set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY (run `npm run db:start` + `npm run db:status` for local values).",
+      "Supabase is not configured. Copy .env.example to .env.local and set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (run `npm run db:start` + `npm run db:status` for local values).",
     );
   }
 
-  return { url, anonKey };
+  return { url, publishableKey };
 }
 
-export function getServiceRoleKey() {
-  return process.env.SUPABASE_SERVICE_ROLE_KEY ?? null;
+export function getSecretKey() {
+  return (
+    process.env.SUPABASE_SECRET_KEY ??
+    process.env.SUPABASE_SERVICE_ROLE_KEY ??
+    null
+  );
 }
 
 export function getSiteUrl() {

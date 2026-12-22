@@ -1,25 +1,25 @@
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
-import { getServiceRoleKey, getSupabaseEnv } from "./env";
+import { getSecretKey, getSupabaseEnv } from "./env";
 
 /**
- * Service-role client. Only ever import this from server-side code that must
+ * Secret-key client. Only ever import this from server-side code that must
  * bypass RLS (currently the vote API and sitemap). Never pass it to a client
  * component or expose the key with a NEXT_PUBLIC_ prefix.
  */
 export function createAdminClient() {
   const { url } = getSupabaseEnv();
-  const serviceKey = getServiceRoleKey();
+  const secretKey = getSecretKey();
 
-  if (!serviceKey) {
-    throw new Error("SUPABASE_SERVICE_ROLE_KEY is not configured.");
+  if (!secretKey) {
+    throw new Error("SUPABASE_SECRET_KEY is not configured.");
   }
 
-  return createSupabaseClient<Database>(url, serviceKey, {
+  return createSupabaseClient<Database>(url, secretKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 }
 
-export function hasServiceRoleKey() {
-  return Boolean(getServiceRoleKey());
+export function hasSecretKey() {
+  return Boolean(getSecretKey());
 }

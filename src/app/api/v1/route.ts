@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createAdminClient, hasServiceRoleKey } from "@/lib/supabase/admin";
+import { createAdminClient, hasSecretKey } from "@/lib/supabase/admin";
 import { serverAddress } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -135,8 +135,8 @@ async function handleRequest(request: NextRequest) {
     const bodyError = await mergePostBody(request, params);
     if (bodyError) return bodyError;
 
-    if (!hasServiceRoleKey()) {
-      console.error("Public API unavailable: SUPABASE_SERVICE_ROLE_KEY is not configured.");
+    if (!hasSecretKey()) {
+      console.error("Public API unavailable: SUPABASE_SECRET_KEY is not configured.");
       return jsonResponse({ error: "The public API is temporarily unavailable." }, 503);
     }
 
