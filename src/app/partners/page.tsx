@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 const BENEFITS = [
-  { icon: Star, title: "Editorial spotlight", text: "Standout communities can be selected by our admins for the home page spotlight and featured badge." },
+  { icon: Star, title: "Editorial spotlight", text: "Standout communities can be selected by our admins for the community spotlight and featured badge." },
   { icon: ImageIcon, title: "Co-branded promotion", text: "We can help promote featured worlds with banners and social cards from our media kit." },
   { icon: Vote, title: "Voting & rewards support", text: "Get set up with the vote API and a walkthrough for rewarding your players." },
   { icon: BarChart3, title: "Listing check-ins", text: "Need to update artwork, version or tags? Our admin team keeps featured listings fresh." },

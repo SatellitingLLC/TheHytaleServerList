@@ -15,31 +15,20 @@ import {
   MapPin,
   MessageSquareText,
   Search,
-  ShieldCheck,
   Sparkles,
-  Star,
   Swords,
   Trophy,
   Users,
   Vote,
   Zap,
 } from "lucide-react";
-import { CopyAddressButton } from "@/components/copy-address-button";
 import { LogoMark } from "@/components/logo";
 import { PostCard } from "@/components/post-card";
 import { ServerMiniCard, ServerRankCard } from "@/components/server-cards";
 import { TagIcon } from "@/components/tag-icon";
-import {
-  Flag,
-  RatingStars,
-  SectionHeading,
-  ServerBanner,
-  ServerIcon,
-  StatusBadge,
-} from "@/components/ui";
+import { Flag, SectionHeading } from "@/components/ui";
 import {
   getDirectoryStats,
-  getFeaturedServers,
   getMostPlayedServers,
   getPosts,
   getServers,
@@ -139,21 +128,15 @@ const FEATURES = [
 ];
 
 export default async function HomePage() {
-  const [topResult, stats, topRated, mostPlayed, featured, latestPosts] = await Promise.all([
+  const [topResult, stats, topRated, mostPlayed, latestPosts] = await Promise.all([
     getServers({ sort: "votes", perPage: 8 }),
     getDirectoryStats(),
     getTopRatedServers(4),
     getMostPlayedServers(4),
-    getFeaturedServers(3),
     getPosts({ perPage: 3 }),
   ]);
 
   const topServers = topResult.servers;
-  const heroTop = topServers[0] ?? null;
-  const heroSecond = topServers[1] ?? null;
-  const heroRated = topRated[0] ?? null;
-  const spotlight = featured[0] ?? null;
-  const featuredTags = featured.slice(1, 3);
   const tagCounts = new Map(stats.tags.map((t) => [t.tag, t.count]));
   const popularModes = ["survival", "mmorpg", "pvp", "skyblock", "modded", "anarchy"];
   const topCountries = stats.countries.slice(0, 8);
@@ -178,7 +161,7 @@ export default async function HomePage() {
       {/* Hero                                                             */}
       {/* ---------------------------------------------------------------- */}
       <section className="hero-shell relative">
-        <div className="section-shell relative grid items-center gap-10 pb-14 pt-10 lg:grid-cols-[1.04fr_0.96fr] lg:gap-8 lg:pb-20 lg:pt-16">
+        <div className="section-shell relative grid items-center gap-10 pb-10 pt-6 lg:grid-cols-[1.04fr_0.96fr] lg:gap-8 lg:pb-14 lg:pt-8">
           <div className="relative z-10">
             <div className="mb-5 flex flex-wrap items-center gap-2">
               <span className="chip border-[var(--brand-gold)]/35 bg-[var(--brand-gold)]/10 text-[var(--brand-gold)]">
@@ -265,212 +248,28 @@ export default async function HomePage() {
             </dl>
           </div>
 
-          {/* Portal visual */}
-          <div className="relative z-0">
-            {heroTop ? (
-              <div className="portal-stage">
-                <div className="portal-glow" aria-hidden="true" />
-                <div className="portal-ring portal-ring-outer" aria-hidden="true" />
-                <div className="portal-ring portal-ring-mid" aria-hidden="true" />
-                <div className="portal-ring portal-ring-inner" aria-hidden="true" />
-                <div className="portal-rune" aria-hidden="true">
-                  <LogoMark size={126} className="drop-shadow-[0_18px_30px_rgba(0,0,0,0.55)]" />
-                </div>
-
-                <span className="chip chip-glass absolute left-1/2 top-[2%] z-20 -translate-x-1/2">
-                  <Sparkles className="h-3.5 w-3.5 text-[var(--brand-gold)]" aria-hidden="true" /> Orbis is calling
+          {/* Brand panel */}
+          <div className="relative z-0 hidden lg:block">
+            <div className="surface-strong relative mx-auto flex max-w-md flex-col items-center overflow-hidden rounded-[2rem] px-8 py-10 text-center">
+              <div className="pointer-events-none absolute inset-0 dot-grid opacity-40" aria-hidden="true" />
+              <div className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full border border-primary/20" aria-hidden="true" />
+              <div className="pointer-events-none absolute -bottom-16 -left-16 h-40 w-40 rounded-full border border-[var(--brand-gold)]/25" aria-hidden="true" />
+              <div className="relative flex flex-col items-center">
+                <span className="grid h-24 w-24 place-items-center rounded-[1.6rem] border border-primary/20 bg-base-100/70 shadow-[0_22px_44px_-26px_var(--color-primary)]">
+                  <LogoMark size={68} />
                 </span>
-
-                {/* Live server card */}
-                <div className="absolute left-0 top-[15%] z-20 w-[13.5rem] -rotate-2 sm:w-[15.5rem]">
-                  <Link
-                    href={`/server/${heroTop.slug}`}
-                    className="surface-strong float-card animate-float block rounded-2xl bg-base-100/95 p-3.5 transition hover:border-primary/45"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-emerald-500">
-                        <span className="live-dot" /> #1 world this month
-                      </span>
-                      <span className="text-[10px] font-bold text-base-content/45">Rank #1</span>
-                    </div>
-                    <div className="mt-3 flex items-center gap-2.5">
-                      <ServerIcon server={heroTop} size={44} className="rounded-xl" />
-                      <div className="min-w-0">
-                        <p className="truncate font-display text-base font-extrabold leading-tight">{heroTop.name}</p>
-                        <p className="mt-0.5 truncate text-[11px] text-base-content/55">
-                          {formatNumber(heroTop.players_online)}/{formatCompact(heroTop.max_players)} playing
-                        </p>
-                      </div>
-                    </div>
-                    <div className="mt-3 flex items-center justify-between rounded-xl bg-base-content/5 px-2.5 py-1.5 text-[11px] font-bold">
-                      <span className="inline-flex items-center gap-1 text-primary">
-                        <Vote className="h-3.5 w-3.5" aria-hidden="true" /> {formatNumber(heroTop.monthly_votes)} votes
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-base-content/60">
-                        <Star className="h-3 w-3 text-[var(--brand-gold)]" fill="currentColor" aria-hidden="true" />
-                        {Number(heroTop.rating_average).toFixed(1)}
-                      </span>
-                    </div>
-                  </Link>
-                </div>
-
-                {/* Second server card */}
-                {heroSecond && (
-                  <div className="absolute bottom-[6%] right-0 z-20 w-[14.5rem] rotate-2 sm:w-[16.5rem]">
-                    <Link
-                      href={`/server/${heroSecond.slug}`}
-                      className="surface-strong float-card animate-float-delayed block overflow-hidden rounded-2xl bg-base-100/95 transition hover:border-primary/45"
-                    >
-                      <div className="relative h-20">
-                        <ServerBanner server={heroSecond} className="absolute inset-0 h-full w-full" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                        <span className="absolute left-2.5 top-2.5 chip chip-glass">#2 this month</span>
-                      </div>
-                      <div className="flex items-center gap-2.5 p-3">
-                        <ServerIcon server={heroSecond} size={40} className="-mt-7 rounded-xl ring-2 ring-base-100" />
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate font-display text-sm font-extrabold">{heroSecond.name}</p>
-                          <p className="truncate text-[11px] text-base-content/55">
-                            {formatNumber(heroSecond.monthly_votes)} votes · {tagLabel(heroSecond.tags[0] ?? "survival")}
-                          </p>
-                        </div>
-                        <ArrowUpRight className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                      </div>
-                    </Link>
-                  </div>
-                )}
-
-                {/* Top rated floating chip */}
-                {heroRated && (
-                  <Link
-                    href={`/server/${heroRated.slug}`}
-                    className="surface-strong float-card absolute bottom-[8%] left-[2%] z-20 hidden items-center gap-2.5 rounded-2xl bg-base-100/95 px-3 py-2.5 transition hover:border-primary/45 sm:flex"
-                  >
-                    <ServerIcon server={heroRated} size={34} rounded="rounded-lg" />
-                    <span>
-                      <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-base-content/45">
-                        Top rated
-                      </span>
-                      <span className="flex items-center gap-1.5 text-xs font-bold">
-                        {heroRated.name}
-                        <RatingStars value={Number(heroRated.rating_average)} size={11} />
-                      </span>
-                    </span>
-                  </Link>
-                )}
-
-                <div className="absolute right-[4%] top-[9%] z-20 hidden rotate-3 rounded-2xl border border-white/15 bg-[#071326]/80 px-3 py-2 text-[11px] font-bold text-white shadow-xl backdrop-blur sm:block">
-                  <span className="flex items-center gap-1.5">
-                    <ShieldCheck className="h-3.5 w-3.5 text-[var(--brand-teal)]" aria-hidden="true" /> Admin-curated listings
-                  </span>
-                </div>
+                <p className="eyebrow mt-5">Built by the community</p>
+                <h2 className="mt-2 font-display text-2xl font-extrabold leading-tight tracking-tight xl:text-[1.85rem]">
+                  One home for every Hytale world.
+                </h2>
+                <p className="mt-3 max-w-xs text-sm leading-relaxed text-base-content/65">
+                  Vote for your favourites, discover new communities and help great servers climb the list.
+                </p>
               </div>
-            ) : (
-              <div className="surface rounded-3xl p-8 text-center">
-                <LogoMark size={90} className="mx-auto" />
-                <h2 className="mt-4 font-display text-2xl font-bold">The portal is warming up</h2>
-                <p className="mt-2 text-sm text-base-content/60">Servers will appear here as soon as they are published.</p>
-              </div>
-            )}
+            </div>
           </div>
         </div>
       </section>
-
-      {/* ---------------------------------------------------------------- */}
-      {/* Featured spotlight                                               */}
-      {/* ---------------------------------------------------------------- */}
-      {spotlight && (
-        <section className="section-shell -mt-2 pt-6">
-          <div className="surface-strong relative overflow-hidden rounded-[1.75rem]">
-            <div className="grid lg:grid-cols-[1.08fr_0.92fr]">
-              <Link href={`/server/${spotlight.slug}`} className="group relative block min-h-[15rem] overflow-hidden lg:min-h-[21rem]">
-                <ServerBanner server={spotlight} className="absolute inset-0 h-full w-full" />
-                <div className="absolute inset-0 bg-gradient-to-r from-black/10 via-transparent to-base-100/10 lg:bg-gradient-to-r lg:from-transparent lg:to-base-100/20" />
-                <span className="chip chip-glass absolute left-4 top-4">
-                  <Sparkles className="h-3.5 w-3.5 text-[var(--brand-gold)]" aria-hidden="true" /> Editor&apos;s spotlight
-                </span>
-                {spotlight.sponsored && <span className="badge badge-secondary absolute bottom-4 left-4 font-bold">Sponsored</span>}
-              </Link>
-
-              <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-9">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="eyebrow">Featured world</span>
-                  <StatusBadge status={spotlight.status} />
-                </div>
-                <div className="mt-4 flex items-center gap-3.5">
-                  <ServerIcon server={spotlight} size={68} className="rounded-2xl" />
-                  <div className="min-w-0">
-                    <Link href={`/server/${spotlight.slug}`}>
-                      <h2 className="font-display text-2xl font-extrabold leading-tight tracking-tight transition-colors hover:text-primary sm:text-3xl">
-                        {spotlight.name}
-                      </h2>
-                    </Link>
-                    <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-base-content/55">
-                      <Flag code={spotlight.country_code} /> {spotlight.country_name} · Hytale {spotlight.version}
-                    </p>
-                  </div>
-                </div>
-                <p className="mt-4 text-sm leading-relaxed text-base-content/70 sm:text-[0.95rem]">{spotlight.tagline}</p>
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {spotlight.tags.slice(0, 6).map((tag) => (
-                    <Link key={tag} href={`/tag/${tag}`} className="chip">
-                      {tagLabel(tag)}
-                    </Link>
-                  ))}
-                </div>
-                <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-base-content/60">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Users className="h-3.5 w-3.5" aria-hidden="true" />
-                    <b className="text-base-content/85">
-                      {formatNumber(spotlight.players_online)}/{formatCompact(spotlight.max_players)}
-                    </b>{" "}
-                    online
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Star className="h-3.5 w-3.5 text-[var(--brand-gold)]" aria-hidden="true" />
-                    <b className="text-base-content/85">{Number(spotlight.rating_average).toFixed(1)}</b> ({formatNumber(spotlight.rating_count)} reviews)
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Vote className="h-3.5 w-3.5" aria-hidden="true" />
-                    <b className="text-base-content/85">{formatNumber(spotlight.monthly_votes)}</b> votes this month
-                  </span>
-                </div>
-                <div className="mt-6 flex flex-wrap gap-2">
-                  <Link href={`/server/${spotlight.slug}/vote`} className="btn btn-primary rounded-xl gap-2 font-bold">
-                    <Vote className="h-4 w-4" aria-hidden="true" /> Vote for {spotlight.name.split(" ")[0]}
-                  </Link>
-                  <CopyAddressButton server={spotlight} variant="outline" size="md" className="rounded-xl" />
-                  <Link href={`/server/${spotlight.slug}`} className="btn btn-ghost rounded-xl gap-1.5 font-bold">
-                    View details <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {featuredTags.length > 0 && (
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              {featuredTags.map((server) => (
-                <Link
-                  key={server.id}
-                  href={`/server/${server.slug}`}
-                  className="surface card-lift group flex items-center gap-4 overflow-hidden rounded-2xl p-3 pr-4"
-                >
-                  <ServerBanner server={server} className="hidden h-20 w-36 shrink-0 rounded-xl sm:block" />
-                  <ServerIcon server={server} size={46} className="rounded-xl" />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-display text-base font-extrabold transition-colors group-hover:text-primary">{server.name}</p>
-                    <p className="clamp-2 mt-0.5 text-xs leading-relaxed text-base-content/60">{server.tagline}</p>
-                  </div>
-                  <span className="hidden shrink-0 items-center gap-1 rounded-full bg-[var(--brand-gold)]/12 px-2.5 py-1 text-[11px] font-extrabold text-[var(--brand-gold)] md:inline-flex">
-                    <Vote className="h-3.5 w-3.5" aria-hidden="true" /> {formatNumber(server.monthly_votes)}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
 
       {/* ---------------------------------------------------------------- */}
       {/* Top servers + sidebar                                            */}
@@ -512,7 +311,7 @@ export default async function HomePage() {
             </div>
 
             {/* Sidebar */}
-            <aside className="space-y-5 lg:sticky lg:top-28">
+            <aside className="space-y-5">
               <div className="surface rounded-3xl p-5">
                 <div className="mb-4 flex items-center justify-between gap-3">
                   <div>

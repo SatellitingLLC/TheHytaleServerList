@@ -327,7 +327,7 @@ export function ServerForm({ server }: { server?: AdminServer | null }) {
         <div className="grid gap-3 sm:grid-cols-3">
           {[
             { name: "published", label: "Published", hint: "Visible to everyone in the directory", checked: server ? server.published : true },
-            { name: "featured", label: "Featured", hint: "Eligible for the home page spotlight", checked: server?.featured ?? false },
+            { name: "featured", label: "Featured", hint: "Eligible for the community spotlight on the partners page", checked: server?.featured ?? false },
             { name: "sponsored", label: "Sponsored", hint: "Shows a clearly labelled Sponsored badge", checked: server?.sponsored ?? false },
           ].map((flag) => (
             <label key={flag.name} className="flex cursor-pointer items-start justify-between gap-3 rounded-2xl border border-base-content/10 p-4 has-[:checked]:border-primary/45 has-[:checked]:bg-primary/8">

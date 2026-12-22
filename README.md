@@ -81,7 +81,7 @@ Vote cooldown enforcement fingerprints the client network address using an HMAC 
 
 ### Public directory
 
-- **Home** (`/`) — portal hero, directory stats computed from current Supabase rows (status and player counts are admin-maintained listing snapshots), editor's spotlight, top-voted servers, top-rated & most-played sidebars, gamemode and country grids, how-to-join steps, latest articles, FAQ and CTA.
+- **Home** (`/`) — portal hero, directory stats computed from current Supabase rows (status and player counts are admin-maintained listing snapshots), top-voted servers, top-rated & most-played sidebars, gamemode and country grids, how-to-join steps, latest articles, FAQ and CTA.
 - **Server lists** — `/servers` (sortable, searchable, paginated, 15 per page), `/servers/players`, `/servers/latest`, `/servers/updated`, `/servers/random`, `/servers/list/[page]`, `/most-played-hytale-servers`. All `/servers/*` views share a tabbed directory; most-played ordering uses listed snapshot player counts.
 - **Advanced search** (`/find`) — keyword search, multi-select gamemode/tag checkboxes, country, Hytale version, online/offline status and sort order. `/search` redirects here with the query preserved.
 - **Server detail** (`/server/[slug]`) — wide **banner** + square **icon** (with branded fallbacks), tags, admin-maintained listing snapshots, Markdown description, optional YouTube gameplay embed, community reviews & rating breakdown, FAQ, top voters, connect card, share tools, similar servers, view tracking and an address-copy counter. `/server/[slug]/vote` handles 24-hour-cooldown voting.

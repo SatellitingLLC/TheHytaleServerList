@@ -462,7 +462,7 @@ export default async function ServerDetailPage({ params }: { params: Params }) {
           </div>
 
           {/* Sidebar */}
-          <aside className="space-y-5 lg:sticky lg:top-28">
+          <aside className="space-y-5">
             <div className="surface rounded-3xl p-5 sm:p-6">
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div>

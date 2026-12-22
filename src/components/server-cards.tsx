@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Star, Users, Vote } from "lucide-react";
-import { CopyAddressButton } from "@/components/copy-address-button";
+import { CopyAddressField } from "@/components/copy-address-button";
 import { Flag, RatingStars, ServerBanner, ServerIcon, StatusBadge } from "@/components/ui";
 import { tagLabel } from "@/lib/constants";
 import type { ServerLite, ServerPublic } from "@/lib/types";
@@ -36,94 +36,103 @@ export function ServerRankCard({
   const extraTags = server.tags.length - shownTags.length;
 
   return (
-    <article className={cn("surface card-lift group relative overflow-hidden rounded-3xl", className)}>
-      <div className="flex flex-col sm:flex-row">
-        <Link
-          href={`/server/${server.slug}`}
-          className="relative block h-40 shrink-0 overflow-hidden sm:h-auto sm:min-h-[13.5rem] sm:w-52 lg:w-60"
-          aria-label={`View ${server.name}`}
-        >
-          <ServerBanner server={server} className="absolute inset-0 h-full w-full" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/5 to-black/15" />
-          <span className={cn("rank-medal absolute left-3 top-3 z-10", medalClass(rank))}>{rank}</span>
-          <span className="absolute right-3 top-3 z-10">
-            <StatusBadge status={server.status} glass />
-          </span>
-          <span className="absolute bottom-2.5 left-3 z-10 flex items-center gap-1.5 text-[11px] font-bold text-white/95 drop-shadow">
-            <Flag code={server.country_code} /> {server.country_name} · v{server.version}
-          </span>
-        </Link>
+    <article className={cn("@container surface card-lift group relative overflow-hidden rounded-3xl", className)}>
+      <div className="grid gap-x-5 gap-y-4 p-4 sm:p-5 @min-[800px]:grid-cols-[minmax(17rem,1.2fr)_minmax(0,1.42fr)_minmax(10rem,0.78fr)] @min-[800px]:items-center @min-[800px]:gap-x-6">
+        {/* Identity + copyable address */}
+        <div className="flex min-w-0 flex-col gap-2.5 @min-[800px]:col-start-1 @min-[800px]:row-start-1">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="relative shrink-0">
+              <Link href={`/server/${server.slug}`} className="block" tabIndex={-1} aria-hidden="true">
+                <ServerIcon server={server} size={56} className="rounded-2xl" />
+              </Link>
+              <span
+                className={cn(
+                  "rank-medal absolute -left-2 -top-2 !h-7 !w-7 !rounded-lg !text-[11px] shadow-lg",
+                  medalClass(rank),
+                )}
+              >
+                {rank}
+              </span>
+            </div>
 
-        <div className="flex min-w-0 flex-1 flex-col p-4 pt-0 sm:p-5">
-          <div className="-mt-9 flex items-start justify-between gap-3 sm:mt-0">
-            <Link href={`/server/${server.slug}`} className="relative z-10 shrink-0" tabIndex={-1}>
-              <ServerIcon
-                server={server}
-                size={64}
-                className="rounded-2xl ring-4 ring-base-100 transition-transform duration-300 group-hover:-translate-y-0.5"
-              />
-            </Link>
-            <div className="flex flex-wrap items-center justify-end gap-1.5 pt-2 sm:pt-0">
-              {server.sponsored && <span className="badge badge-secondary badge-sm font-bold">Sponsored</span>}
-              {server.featured && (
-                <span className="chip border-[var(--brand-gold)]/45 text-[var(--brand-gold)]">
-                  <Star className="h-3 w-3" fill="currentColor" aria-hidden="true" /> Featured
-                </span>
-              )}
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <Link href={`/server/${server.slug}`} className="min-w-0">
+                  <h3 className="font-display text-lg font-extrabold leading-tight tracking-tight transition-colors group-hover:text-primary sm:text-xl">
+                    {server.name}
+                  </h3>
+                </Link>
+                <StatusBadge status={server.status} />
+              </div>
+              <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-semibold text-base-content/55">
+                <Flag code={server.country_code} /> {server.country_name} · Hytale {server.version}
+              </p>
             </div>
           </div>
 
-          <div className="mt-2.5">
-            <Link href={`/server/${server.slug}`} className="inline-block">
-              <h3 className="font-display text-xl font-extrabold leading-tight tracking-tight transition-colors group-hover:text-primary sm:text-[1.35rem]">
-                {server.name}
-              </h3>
-            </Link>
-            <p className="clamp-2 mt-1.5 text-sm leading-relaxed text-base-content/65">{server.tagline}</p>
+          <CopyAddressField server={server} />
+        </div>
+
+        {/* Centered horizontal banner strip */}
+        <Link
+          href={`/server/${server.slug}`}
+          aria-label={`View ${server.name}`}
+          className="mx-auto block w-full max-w-[468px] overflow-hidden rounded-lg ring-1 ring-base-content/10 @min-[800px]:col-start-2 @min-[800px]:row-start-1"
+        >
+          <ServerBanner
+            server={server}
+            className="aspect-[468/110] w-full"
+            imgClassName="object-[50%_42%] group-hover:scale-100"
+          />
+        </Link>
+
+        {/* Stats */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-base-content/8 pt-3 text-xs text-base-content/60 @min-[800px]:col-start-3 @min-[800px]:row-start-1 @min-[800px]:flex-col @min-[800px]:items-stretch @min-[800px]:gap-0 @min-[800px]:divide-y @min-[800px]:divide-base-content/8 @min-[800px]:border-t-0 @min-[800px]:pt-0">
+          <span className="inline-flex items-center gap-1.5 @min-[800px]:py-2 @min-[800px]:first:pt-0 @min-[800px]:last:pb-0">
+            <Users className="h-3.5 w-3.5 shrink-0 text-base-content/45" aria-hidden="true" />
+            <span>
+              <b className="text-base-content/85">
+                {formatNumber(server.players_online)}/{formatCompact(server.max_players)}
+              </b>{" "}
+              online
+            </span>
+          </span>
+          <span className="inline-flex items-center gap-1.5 @min-[800px]:py-2 @min-[800px]:first:pt-0 @min-[800px]:last:pb-0">
+            <Star className="h-3.5 w-3.5 shrink-0 text-[var(--brand-gold)]" aria-hidden="true" />
+            <span>
+              <b className="text-base-content/85">{Number(server.rating_average).toFixed(1)}</b> (
+              {formatNumber(server.rating_count)})
+            </span>
+          </span>
+          <span className="inline-flex items-center gap-1.5 @min-[800px]:py-2 @min-[800px]:first:pt-0 @min-[800px]:last:pb-0">
+            <Vote className="h-3.5 w-3.5 shrink-0 text-base-content/45" aria-hidden="true" />
+            <span>
+              <b className="text-base-content/85">{formatNumber(server.monthly_votes)}</b> votes this month
+            </span>
+          </span>
+        </div>
+
+        {/* Tagline, tags & actions */}
+        <div className="flex flex-col gap-3 border-t border-base-content/8 pt-3.5 @min-[800px]:col-span-3 @min-[800px]:row-start-2 @min-[800px]:flex-row @min-[800px]:items-center @min-[800px]:justify-between @min-[800px]:gap-6">
+          <div className="min-w-0 flex-1">
+            <p className="clamp-2 text-sm leading-relaxed text-base-content/65">{server.tagline}</p>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {shownTags.map((tag) => (
+                <Link key={tag} href={`/tag/${tag}`} className="chip">
+                  {tagLabel(tag)}
+                </Link>
+              ))}
+              {extraTags > 0 && <span className="chip">+{extraTags}</span>}
+            </div>
           </div>
 
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {shownTags.map((tag) => (
-              <Link key={tag} href={`/tag/${tag}`} className="chip">
-                {tagLabel(tag)}
-              </Link>
-            ))}
-            {extraTags > 0 && <span className="chip">+{extraTags}</span>}
-          </div>
-
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-base-content/8 pt-3 text-xs text-base-content/60">
-            <span className="inline-flex items-center gap-1.5">
-              <Users className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>
-                <b className="text-base-content/85">
-                  {formatNumber(server.players_online)}/{formatCompact(server.max_players)}
-                </b>{" "}
-                online
-              </span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Star className="h-3.5 w-3.5 text-[var(--brand-gold)]" aria-hidden="true" />
-              <span>
-                <b className="text-base-content/85">{Number(server.rating_average).toFixed(1)}</b> (
-                {formatNumber(server.rating_count)})
-              </span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Vote className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>
-                <b className="text-base-content/85">{formatNumber(server.monthly_votes)}</b> votes this month
-              </span>
-            </span>
-          </div>
-
-          <div className="mt-3.5 flex flex-wrap items-center gap-2">
-            <CopyAddressButton server={server} variant="outline" size="sm" />
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
             <Link href={`/server/${server.slug}/vote`} className="btn btn-primary btn-sm gap-1.5 rounded-xl font-bold">
               <Vote className="h-4 w-4" aria-hidden="true" /> Vote
             </Link>
             <Link
               href={`/server/${server.slug}`}
-              className="btn btn-ghost btn-sm ml-auto gap-1 rounded-xl font-bold text-base-content/70 hover:text-base-content"
+              className="btn btn-ghost btn-sm gap-1 rounded-xl font-bold text-base-content/70 hover:text-base-content"
             >
               Details <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
