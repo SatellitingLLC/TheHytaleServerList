@@ -23,15 +23,15 @@ You may browse and vote without an account. Some features — saving favourites,
 
 ## 3. Roles and permissions
 
-Most accounts are **members**. Members can vote, save favourites, write one review per server and edit their own profile and reviews. **Administrators** are appointed by the site team and can manage server listings, author and publish blog posts, manage the media library and promote or demote other users. You must not attempt to access administrator features without authorisation or to bypass database security policies.
+Most accounts are **members**. Members can vote, save favourites, write one review per server, edit their own profile and delete or rewrite their own reviews (reviews cannot be edited in place). **Administrators** are appointed by the site team and can manage server listings, author and publish blog posts, manage the media library and promote or demote other users. You must not attempt to access administrator features without authorisation or to bypass database security policies.
 
 ## 4. Voting rules
 
-Votes are intended to reflect genuine player support. You agree not to use bots, scripts, multiple network identities, automated voting, incentive manipulation or any other method to inflate votes. Votes are limited to one per server per network/browser per 24 hours. Monthly vote totals reset at the start of each calendar month; all-time totals are retained. We may adjust, reset or remove votes and withhold voting access where we detect abuse.
+Votes are intended to reflect genuine player support. You agree not to use bots, scripts, multiple network identities, automated voting, incentive manipulation or any other method to inflate votes. Votes are limited to one per server per network address per 24 hours. Monthly vote totals reset at 00:00 UTC on the first of each calendar month; all-time totals are retained. We may adjust, reset or remove votes and withhold voting access where we detect abuse.
 
 ## 5. Reviews and user content
 
-You retain ownership of the reviews and profile content you submit. By posting content, you grant us a non-exclusive, worldwide, royalty-free licence to host, display and distribute that content as part of the Service. You agree that your content is accurate, lawful, respectful and free of spam, harassment, hate speech, sexual content, malware, personal data of others or commercial solicitation. We may remove content that violates these Terms. You can delete your own reviews from your account or the server page.
+You retain ownership of the reviews and profile content you submit. By posting content, you grant us a non-exclusive, worldwide, royalty-free licence to host, display and distribute that content as part of the Service. You agree that your content is accurate, lawful, respectful and free of spam, harassment, hate speech, sexual content, malware, personal data of others or commercial solicitation. We may remove content that violates these Terms. You can delete your own reviews from your account or the server page. Reviews cannot be edited in place; delete your review if you would like to submit a new one.
 
 ## 6. Server listings
 

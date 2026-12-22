@@ -27,7 +27,7 @@ const VALUES = [
   {
     icon: Scale,
     title: "Players decide the ranking",
-    text: "The main directory is ordered by votes cast by real players during the current month — never by who pays the most. Sponsored placements are always labelled and never change the organic order.",
+    text: "The main directory is ordered by votes cast by real players during the current month — never by who pays the most. A scheduled job resets monthly vote totals at 00:00 UTC on the first of each month while all-time votes remain. Sponsored placements are always labelled and never change the organic order.",
   },
   {
     icon: ShieldCheck,
@@ -114,8 +114,8 @@ export default function AboutPage() {
 
             <div className="space-y-4">
               {[
-                { icon: Vote, title: "How rankings work", text: "The default order is monthly votes. Ties fall back to all-time votes. You can also sort by rating, live players, all-time votes, newest or recently updated. Votes reset at the start of each calendar month; all-time votes remain." },
-                { icon: ShieldCheck, title: "How listings are managed", text: "Adding, editing and removing server listings is restricted to site administrators. Player accounts can vote, save favourites and write reviews, but cannot modify server pages, the blog or the media library." },
+                { icon: Vote, title: "How rankings work", text: "The default order is monthly votes. Ties fall back to all-time votes. You can also sort by rating, listed player snapshots, all-time votes, newest or recently updated. Monthly totals reset by scheduled job at 00:00 UTC on the first of each calendar month; all-time votes remain." },
+                { icon: ShieldCheck, title: "How listings are managed", text: "Adding, editing and removing server listings is restricted to site administrators. Listing details such as status, player counts, version and uptime are admin-maintained snapshots from listing updates — not automated live server pings or query-plugin checks. Player accounts can vote, save favourites and write reviews, but cannot modify server pages, the blog or the media library." },
                 { icon: Scale, title: "Sponsored placements", text: "We may offer clearly labelled sponsored or featured placements to support hosting costs. Sponsored listings carry a visible badge and do not affect the organic monthly vote ranking." },
               ].map((item) => (
                 <div key={item.title} className="surface flex items-start gap-4 rounded-2xl p-5">

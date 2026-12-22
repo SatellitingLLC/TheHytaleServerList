@@ -23,11 +23,11 @@ import { SITE_EMAIL, SUBMISSIONS_EMAIL } from "@/lib/constants";
 export const metadata: Metadata = {
   title: "List Your Hytale Server",
   description:
-    "Get your Hytale server listed on The Hytale Server List. Free listings, reviewed and published by our admin team, with voting, reviews and a Votifier-compatible API.",
+    "Get your Hytale server listed on The Hytale Server List. Free listings, reviewed and published by our admin team, with voting, reviews and an HTTP vote-rewards (pull/claim) API.",
 };
 
 const REQUIREMENTS = [
-  "A live Hytale server with a valid hostname or IP address (and port if needed)",
+  "An active Hytale server with a valid hostname or IP address (and port if needed)",
   "Server name, short tagline and a description of what makes your world unique",
   "A wide banner (16:5) and square icon to make your listing stand out",
   "Your Hytale version, country/region and the gamemodes or features you offer",
@@ -37,7 +37,7 @@ const REQUIREMENTS = [
 const STEPS = [
   { n: "01", title: "Send us your details", text: `Email ${SUBMISSIONS_EMAIL} with your server name, address, tagline, description, tags, version, region and artwork.`, icon: Mail },
   { n: "02", title: "Admin review", text: "Our admin team checks that the server is online, details are accurate and artwork is suitable for the directory.", icon: ShieldCheck },
-  { n: "03", title: "Listing goes live", text: "We publish your page and generate a private API key for vote rewards. Players can vote, review and favourite your world.", icon: Sparkles },
+  { n: "03", title: "Listing goes live", text: "We publish your page and generate a private API key for vote rewards. Ask the admin team for your key when you are ready to connect a poller. Players can vote, review and favourite your world.", icon: Sparkles },
 ];
 
 export default async function YourServerPage() {
@@ -97,7 +97,7 @@ export default async function YourServerPage() {
                   "Free listing, fair visibility — rankings come from player votes",
                   "Dedicated page with banner, icon, description, FAQ and social links",
                   "Player reviews and favourites plus monthly and all-time vote counts",
-                  "Private API key for Votifier-compatible vote rewards",
+                  "Private API key for our HTTP vote-rewards (pull/claim) API, provided by the admin team",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2.5 text-base-content/72">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
@@ -128,7 +128,7 @@ export default async function YourServerPage() {
               </div>
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 {[
-                  { icon: Vote, title: "Vote rewards", text: "Wire up Votifier so every vote can grant in-game perks." },
+                  { icon: Vote, title: "Vote rewards", text: "Ask the admin team for your key, then connect a poller to our HTTP vote-rewards API so verified votes can grant in-game perks." },
                   { icon: MessageSquareText, title: "Reviews", text: "Collect honest feedback from players on your listing." },
                   { icon: ImageIcon, title: "Media kit", text: "Use our banners and icons to promote your world." },
                   { icon: KeyRound, title: "Public API", text: "Fetch voters, votes and server details programmatically." },
