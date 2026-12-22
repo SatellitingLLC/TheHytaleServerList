@@ -70,6 +70,7 @@ export function ServerDirectory({
         action={basePath}
         resetHref={basePath}
         locked={locked}
+        defaultSort={defaultSort}
         variant={filtersPosition === "above" ? "panel" : "sidebar"}
       />
     );
@@ -85,7 +86,10 @@ export function ServerDirectory({
         <div
           className={cn(
             "grid items-start gap-6",
-            hasSidebarColumn && "lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-y-5",
+            hasSidebarColumn &&
+              (hasSidebarFilters
+                ? "lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-y-5"
+                : "lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-y-5"),
           )}
         >
           {hasSidebarFilters && filters && (
