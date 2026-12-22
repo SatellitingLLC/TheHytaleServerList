@@ -56,7 +56,7 @@ export function PostForm({ post, authorName }: { post?: PostRow | null; authorNa
         </Link>
         <div className="flex items-center gap-2">
           {post && post.published && (
-            <Link href={`/blog/${post.slug}`} target="_blank" className="btn btn-outline btn-sm gap-1.5 rounded-xl font-bold">
+            <Link href={`/blog/${post.post_number}/${post.slug}`} target="_blank" className="btn btn-outline btn-sm gap-1.5 rounded-xl font-bold">
               <Eye className="h-4 w-4" aria-hidden="true" /> View live
             </Link>
           )}
@@ -112,7 +112,7 @@ export function PostForm({ post, authorName }: { post?: PostRow | null; authorNa
                   className="input input-bordered w-full rounded-xl font-mono text-sm"
                 />
               </label>
-              <p className="pb-1 font-mono text-xs text-base-content/65">/blog/{slug || "your-article"}</p>
+              <p className="pb-1 font-mono text-xs text-base-content/65">/blog/{post?.post_number ?? "auto"}/{slug || "your-article"}</p>
             </div>
 
             <label className="form-control mt-4 block">

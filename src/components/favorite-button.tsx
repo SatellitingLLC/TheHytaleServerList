@@ -1,27 +1,27 @@
 import Link from "next/link";
 import { Heart } from "lucide-react";
 import { toggleFavoriteAction } from "@/app/actions/servers";
-import { cn } from "@/lib/utils";
+import { cn, serverPath } from "@/lib/utils";
 
 export function FavoriteButton({
-  serverId,
-  slug,
+  server,
   favorited,
   count,
   loggedIn,
   className,
 }: {
-  serverId: string;
-  slug: string;
+  server: { id: string; slug: string; server_number: number };
   favorited: boolean;
   count: number;
   loggedIn: boolean;
   className?: string;
 }) {
+  const path = serverPath(server);
+
   if (!loggedIn) {
     return (
       <Link
-        href={`/login?next=${encodeURIComponent(`/server/${slug}`)}`}
+        href={`/login?next=${encodeURIComponent(path)}`}
         className={cn("btn btn-outline rounded-xl gap-2 font-bold", className)}
         title="Sign in to save this server"
       >
@@ -32,8 +32,8 @@ export function FavoriteButton({
 
   return (
     <form action={toggleFavoriteAction} className={cn("contents", className)}>
-      <input type="hidden" name="server_id" value={serverId} />
-      <input type="hidden" name="slug" value={slug} />
+      <input type="hidden" name="server_id" value={server.id} />
+      <input type="hidden" name="path" value={path} />
       <button
         type="submit"
         className={cn(

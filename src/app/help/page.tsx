@@ -17,7 +17,7 @@ import { SITE_EMAIL, SUBMISSIONS_EMAIL } from "@/lib/constants";
 export const metadata: Metadata = {
   title: "Help & FAQ",
   description:
-    "Help centre for The Hytale Server List: joining servers, voting, reviews, listing snapshots, HTTP vote-rewards API and account support.",
+    "Help centre for The Hytale Server List: joining servers, voting, reviews, listing snapshots, Votifier vote rewards, the optional HTTP vote-rewards API and account support.",
 };
 
 const SECTIONS = [
@@ -61,7 +61,11 @@ const SECTIONS = [
       },
       {
         q: "Do servers reward votes?",
-        a: "Many do. Server owners can use our HTTP vote-rewards (pull/claim) API to check whether a username has voted in the last 24 hours and mark the vote as claimed after granting in-game items, currency or perks. This is not the standard Votifier push protocol; owners need a small poller or bridge. See the setup guide for details.",
+        a: "Many do. Native Votifier push is the standard reward path: the site pushes each successful vote to the server's Votifier-compatible listener (V2 token/HMAC recommended, V1 RSA legacy), configured by admins under Admin → Servers → [server] → Votifier vote push. For hosts that cannot open a listener port, an optional HTTP pull/claim API lets owners check whether a username voted in the last 24 hours and mark the vote as claimed after granting the reward. Owners should use only one reward path per server to avoid double rewards. See the Votifier setup guide for details.",
+      },
+      {
+        q: "How does Votifier vote rewards setup work?",
+        a: "Install a Votifier-compatible listener mod on your Hytale server, open its TCP port (default 8192), then ask the admin team to enable Votifier vote push for your listing with your listener hostname/IP, port and protocol. V2 is recommended: generate a token in Admin, add it under the key \"The Hytale Server List\" in your listener config, and the site signs each vote with HMAC-SHA256. V1 legacy uses the RSA public key from your listener's rsa/public.key. Votes are pushed once and never block the vote itself; see the Votifier setup guide for the full walkthrough.",
       },
       {
         q: "Who can write reviews?",
@@ -101,7 +105,7 @@ const SECTIONS = [
       },
       {
         q: "I need to get or change my server's API key.",
-        a: "API keys are generated per server and stored in a private table readable only by administrators and trusted server-side code. Administrators see each key under Admin → Servers → [server] → Server API key. Server owners should ask the admin team for their key. If a key is exposed or abused, contact the admin team; replacing it is an admin-side database operation rather than a self-service screen.",
+        a: "API keys are generated per server and stored in a private table readable only by administrators and trusted server-side code. They are used by the optional HTTP pull/claim API (checking/claiming votes and fetching voter lists/reports); native Votifier push uses the Votifier settings in Admin instead and does not need the API key. Administrators see each key under Admin → Servers → [server] → Server API key. Server owners should ask the admin team for their key. If a key is exposed or abused, contact the admin team; replacing it is an admin-side database operation rather than a self-service screen.",
       },
     ],
   },

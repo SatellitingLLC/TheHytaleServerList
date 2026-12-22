@@ -11,7 +11,16 @@ export default async function SearchAliasPage({
   searchParams: Promise<RawSearchParams>;
 }) {
   const sp = await searchParams;
+  const next: RawSearchParams = { ...sp };
   const q = firstParam(sp.q) || firstParam(sp.query);
-  const tag = firstParam(sp.tag);
-  redirect(`/find${buildQuery({ q: q || undefined, tags: tag || undefined })}`);
+  const tags = sp.tags ?? sp.tag;
+
+  delete next.query;
+  delete next.tag;
+  if (q) next.q = q;
+  else delete next.q;
+  if (tags) next.tags = tags;
+  else delete next.tags;
+
+  redirect(`/servers${buildQuery(next)}`);
 }

@@ -33,7 +33,7 @@ export default async function GamemodesPage() {
               return (
                 <Link
                   key={mode.slug}
-                  href={`/gamemode/${mode.slug}`}
+                  href={`/servers?tags=${mode.slug}`}
                   className={`surface card-lift group relative overflow-hidden rounded-3xl bg-gradient-to-br ${mode.gradient} p-5`}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -63,12 +63,12 @@ export default async function GamemodesPage() {
               <h2 className="font-display text-2xl font-extrabold sm:text-3xl">Mix and match your perfect world</h2>
               <p className="mt-3 text-sm leading-relaxed text-base-content/65">
                 Many communities combine several gamemodes — an MMORPG with factions and an economy, or a
-                survival server with Skyblock and minigames. Use our advanced search to combine tags,
+                survival server with Skyblock and minigames. Use the server directory to combine tags,
                 filter by region or version, and sort by rating, votes or live player count.
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
-                <Link href="/find" className="btn btn-primary btn-sm rounded-xl font-bold">
-                  <Search className="h-4 w-4" aria-hidden="true" /> Open advanced search
+                <Link href="/servers" className="btn btn-primary btn-sm rounded-xl font-bold">
+                  <Search className="h-4 w-4" aria-hidden="true" /> Search &amp; filter servers
                 </Link>
                 <Link href="/tags" className="btn btn-outline btn-sm rounded-xl font-bold">
                   Browse every tag

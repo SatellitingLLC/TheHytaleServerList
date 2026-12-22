@@ -1,21 +1,13 @@
-import { cn } from "@/lib/utils";
-
-function FilterPanelSkeleton({ variant }: { variant: "panel" | "sidebar" }) {
-  const isPanel = variant === "panel";
+function FilterPanelSkeleton() {
   return (
-    <div className={cn("@container surface rounded-3xl", isPanel ? "p-4 sm:p-6" : "p-5 lg:p-4")}>
+    <div className="@container surface rounded-3xl p-4 sm:p-6">
       <div className="skeleton-shimmer h-3 w-20 rounded-full" />
       <div className="skeleton-shimmer mt-2 h-6 w-40 rounded-lg" />
       <div className="mt-4 flex gap-2">
         <div className="skeleton-shimmer h-10 flex-1 rounded-xl" />
         <div className="skeleton-shimmer h-10 w-28 shrink-0 rounded-xl" />
       </div>
-      <div
-        className={cn(
-          "mt-3 grid gap-3",
-          isPanel ? "grid-cols-2 @min-[760px]:grid-cols-4" : "grid-cols-2 lg:grid-cols-1",
-        )}
-      >
+      <div className="mt-3 grid grid-cols-2 gap-3 @min-[760px]:grid-cols-4">
         {[0, 1, 2, 3].map((index) => (
           <div key={index} className="space-y-2">
             <div className="skeleton-shimmer h-2.5 w-16 rounded-full" />
@@ -62,8 +54,7 @@ function ServerCardSkeleton() {
  * Shared loading skeleton for directory routes so filter and page navigations
  * stream a clean surface placeholder instead of a blank screen.
  */
-export function DirectoryLoading({ variant = "panel" }: { variant?: "panel" | "sidebar" }) {
-  const isSidebar = variant === "sidebar";
+export function DirectoryLoading() {
   const cards = [0, 1, 2, 3].map((index) => <ServerCardSkeleton key={index} />);
 
   return (
@@ -79,19 +70,10 @@ export function DirectoryLoading({ variant = "panel" }: { variant?: "panel" | "s
       </section>
       <section className="section-pad !pt-8">
         <div className="section-shell">
-          {isSidebar ? (
-            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-y-5">
-              <aside className="min-w-0 lg:col-start-2 lg:row-start-1">
-                <FilterPanelSkeleton variant="sidebar" />
-              </aside>
-              <div className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-1">{cards}</div>
-            </div>
-          ) : (
-            <div className="space-y-6">
-              <FilterPanelSkeleton variant="panel" />
-              <div className="space-y-4">{cards}</div>
-            </div>
-          )}
+          <div className="space-y-6">
+            <FilterPanelSkeleton />
+            <div className="space-y-4">{cards}</div>
+          </div>
         </div>
       </section>
     </div>

@@ -7,7 +7,7 @@ import { getSiteUrl } from "@/lib/supabase/env";
 export const metadata: Metadata = {
   title: "API Documentation",
   description:
-    "Public HTTP API for The Hytale Server List: check vote status, claim votes, list voters and votes, and fetch server details using your server API key.",
+    "Optional HTTP pull/claim API for The Hytale Server List: check vote status, claim votes, list voters and votes, and fetch server details using your server API key. Native Votifier push is the standard reward path.",
 };
 
 function Code({ children }: { children: string }) {
@@ -61,7 +61,7 @@ export default function ApiDocsPage() {
       <PageHero
         eyebrow="Developer docs"
         title="Server List API"
-        description="An HTTP pull/claim API for Hytale server owners. Check whether a player voted, mark votes as claimed for rewards, pull voter lists for leaderboards and fetch your server's listing details."
+        description="An optional HTTP pull/claim API and reporting interface for Hytale server owners. Check whether a player voted, mark votes as claimed for rewards, pull voter lists for leaderboards and fetch your server's listing details. For the standard reward path, use native Votifier push."
         crumbs={[{ label: "Home", href: "/" }, { label: "Help & FAQ", href: "/help" }, { label: "API Documentation" }]}
         aside={
           <div className="surface flex items-center gap-4 rounded-3xl p-4 pr-6">
@@ -96,13 +96,18 @@ export default function ApiDocsPage() {
 
               <div className="mt-4 rounded-2xl border border-warning/35 bg-warning/10 p-4" role="note">
                 <p className="text-xs font-extrabold uppercase tracking-wider text-base-content/60">
-                  HTTP pull/claim API — not Votifier push
+                  HTTP pull/claim API (optional alternative to Votifier push)
                 </p>
                 <p className="mt-1.5 text-sm leading-relaxed text-base-content/72">
-                  This API is modeled on classic server-list claim workflows. It is{" "}
-                  <b>not</b> the standard Votifier or Votifier 2 push protocol, and standard Votifier
-                  listeners cannot connect to it directly. You need a small poller or bridge that calls
-                  the check endpoint, delivers the reward exactly once, then calls the claim endpoint.
+                  Native Votifier push (V2 token/HMAC recommended, V1 RSA legacy) is the standard reward
+                  path for Hytale servers — see the{" "}
+                  <Link href="/votifier-setup" className="font-bold text-primary hover:underline">
+                    Votifier setup guide
+                  </Link>
+                  . This API is an optional alternative for hosts or plugins that cannot open a listener
+                  port, or that need reporting and an explicit claim step. Pick one reward path per server:
+                  do not enable Votifier push and poll/claim for the same server, or players may be
+                  rewarded twice.
                 </p>
               </div>
 
@@ -143,7 +148,7 @@ export default function ApiDocsPage() {
               <p className="eyebrow mb-2">02 · Votes</p>
               <h2 className="font-display text-2xl font-extrabold">Check if a player has voted</h2>
               <p className="mt-3 text-sm leading-relaxed text-base-content/65">
-                Use this endpoint from your poller, plugin or bridge. It checks whether the given Hytale
+                Use this endpoint from your poller, script or plugin. It checks whether the given Hytale
                 username has voted for your server in the last 24 hours and whether that vote has already
                 been claimed. Usernames are trimmed, must be 2–32 characters, and are matched
                 case-insensitively.
@@ -325,6 +330,7 @@ export default function ApiDocsPage() {
                 <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-base-content/50">Example response</p>
                 <Code>{`{
   "id": "…",
+  "server_number": 1,
   "slug": "histatu-network",
   "name": "Histatu Network",
   "address": "play.histatu.net:5520",
@@ -344,7 +350,7 @@ export default function ApiDocsPage() {
   "sponsored": false,
   "created_at": "2026-03-07T…",
   "updated_at": "2026-12-21T…",
-  "url": "https://your-domain.com/server/histatu-network"
+  "url": "https://your-domain.com/server/1/histatu-network"
 }`}</Code>
               </div>
             </section>
@@ -422,6 +428,7 @@ export default function ApiDocsPage() {
 
               <ul className="mt-4 space-y-3 text-sm leading-relaxed text-base-content/68">
                 {[
+                  "Native Votifier push is the standard reward path; use this pull/claim API only as an alternative for the same server. Enabling both paths can reward players twice.",
                   "A missing or unknown key returns HTTP 401 with JSON { \"error\": \"…\" }.",
                   "A missing or invalid parameter returns HTTP 400 with JSON { \"error\": \"…\" }. Check usernames are trimmed and 2–32 characters; identifiers are at most 200 characters.",
                   "Votes are recorded against a hashed network-address fingerprint (IP-based HMAC). Only one vote per server per 24 hours is accepted from the same network address.",

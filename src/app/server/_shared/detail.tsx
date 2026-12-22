@@ -1,6 +1,4 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import {
   ArrowRight,
   AtSign,
@@ -19,7 +17,7 @@ import {
   Vote,
   Youtube,
 } from "lucide-react";
-import { CopyAddressButton } from "@/components/copy-address-button";
+import { CopyAddressField } from "@/components/copy-address-button";
 import { CopyTextButton } from "@/components/copy-text-button";
 import { FavoriteButton } from "@/components/favorite-button";
 import { Markdown } from "@/components/markdown";
@@ -41,7 +39,6 @@ import { ViewTracker } from "@/components/view-tracker";
 import { deleteReviewAction } from "@/app/actions/servers";
 import { getSession } from "@/lib/auth";
 import {
-  getServerBySlug,
   getServerRank,
   getServerReviews,
   getServerVoteSummary,
@@ -50,59 +47,44 @@ import {
   getUserFavorite,
 } from "@/lib/data";
 import { tagLabel } from "@/lib/constants";
+import { buildServerFaqs } from "@/lib/server-faq";
 import { getSiteUrl } from "@/lib/supabase/env";
+import type { ServerPublic } from "@/lib/types";
 import {
   formatCompact,
   formatDate,
   formatDateTime,
   formatNumber,
   getInitials,
-  serverAddress,
+  serverPath,
+  serverVotePath,
   timeAgo,
-  versionToSlug,
   youtubeEmbed,
 } from "@/lib/utils";
 
-type Params = Promise<{ slug: string }>;
-
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { slug } = await params;
-  const server = await getServerBySlug(slug);
-  if (!server) return { title: "Server not found" };
-  const title = `${server.name} — Hytale Server`;
-  const description = `${server.tagline} Connect at ${serverAddress(server)}. ${formatNumber(server.monthly_votes)} votes this month, ${Number(server.rating_average).toFixed(1)}/5 from ${formatNumber(server.rating_count)} reviews.`;
-  return {
-    title,
-    description,
-    openGraph: {
-      title,
-      description,
-      images: [{ url: server.banner_url || server.icon_url || "/logo.png" }],
-    },
-  };
-}
-
-export default async function ServerDetailPage({ params }: { params: Params }) {
-  const { slug } = await params;
-  const server = await getServerBySlug(slug);
-  if (!server) notFound();
-
+export async function ServerDetailView({ server }: { server: ServerPublic }) {
   const session = await getSession();
   const [reviews, topVoters, similar, voteSummary, rank, favorited] = await Promise.all([
     getServerReviews(server.id),
     getTopVoters(server.id),
     getSimilarServers(server, 4),
     getServerVoteSummary(server.id),
-    getServerRank(server.monthly_votes),
+    server.monthly_votes > 0 ? getServerRank(server.monthly_votes) : Promise.resolve(null),
     session ? getUserFavorite(session.user.id, server.id) : Promise.resolve(false),
   ]);
 
   const existingReview = session ? (reviews.find((review) => review.user_id === session.user.id) ?? null) : null;
-  const primaryTag = server.tags[0] ?? "survival";
+  const primaryTag = server.tags[0];
   const embed = youtubeEmbed(server.video_url);
-  const shareUrl = `${getSiteUrl()}/server/${server.slug}`;
-  const address = serverAddress(server);
+  const canonicalPath = serverPath(server);
+  const shareUrl = `${getSiteUrl()}${canonicalPath}`;
 
+  const hasMonthlyVotes = voteSummary.month > 0;
+  const ranked = hasMonthlyVotes && typeof rank === "number";
+  const rankValue = ranked ? `#${rank}` : "—";
+  const rankMeta = ranked ? `Monthly rank #${rank}` : "Unranked this month";
+
+  const hasRatings = server.rating_count > 0 && Number(server.rating_average) > 0;
   const breakdown = [5, 4, 3, 2, 1].map((stars) => ({
     stars,
     count: reviews.filter((review) => review.rating === stars).length,
@@ -116,181 +98,184 @@ export default async function ServerDetailPage({ params }: { params: Params }) {
     server.twitter_url ? { href: server.twitter_url, label: "X / Twitter", icon: AtSign } : null,
   ].filter(Boolean) as { href: string; label: string; icon: typeof Globe }[];
 
-  const faqs = [
-    {
-      q: `What is the server IP for ${server.name}?`,
-      a: `The server address for ${server.name} is ${address}. Copy it from this page and paste it into Hytale's Add Server dialog. The server is currently ${server.status} with ${formatNumber(server.players_online)} of ${formatNumber(server.max_players)} slots filled.`,
-    },
-    {
-      q: `How do I play on ${server.name}?`,
-      a: `Open Hytale, go to the Servers tab, click Add Server and enter "${server.name}" as the name and "${address}" as the address. Save the entry, select ${server.name} and press Join. Make sure your game client is on version ${server.version}.`,
-    },
-    {
-      q: `Which Hytale version does ${server.name} support?`,
-      a: `${server.name} is listed for Hytale ${server.version}. If you cannot connect, check that your client is on the same version. You can browse other worlds for your version on our version directory.`,
-    },
-    {
-      q: `Which gamemodes and features does ${server.name} offer?`,
-      a: `${server.name} is tagged with ${server.tags.map((tag) => tagLabel(tag)).join(", ")}. Read the description above for a full overview of its worlds, progression and community.`,
-    },
-    {
-      q: `Is ${server.name} free to play on?`,
-      a: `Yes — joining ${server.name} is free; you only need to own Hytale. If the server offers optional perks, they are not required to play.`,
-    },
-    {
-      q: `How do I vote for ${server.name}?`,
-      a: `Visit the vote page for ${server.name}, enter your Hytale username and submit. You can vote once every 24 hours. Votes help the server climb the monthly rankings and may unlock in-game rewards.`,
-    },
-  ];
-
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((item) => ({
-      "@type": "Question",
-      name: item.q,
-      acceptedAnswer: { "@type": "Answer", text: item.a },
-    })),
-  };
+  const faqs = server.faq_enabled ? buildServerFaqs(server) : [];
+  const faqJsonLd = faqs.length > 0
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: { "@type": "Answer", text: item.a },
+        })),
+      }
+    : null;
 
   return (
     <>
       <ViewTracker slug={server.slug} />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
-      />
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
+        />
+      )}
 
       <section className="hero-shell border-b border-base-content/10">
         <div className="section-shell pb-10 pt-7">
           <Breadcrumbs
             items={[
               { label: "Home", href: "/" },
-              { label: "Gamemodes", href: "/gamemode" },
-              { label: tagLabel(primaryTag), href: `/gamemode/${primaryTag}` },
+              { label: "Servers", href: "/servers" },
+              ...(primaryTag ? [{ label: tagLabel(primaryTag), href: `/servers?tags=${encodeURIComponent(primaryTag)}` }] : []),
               { label: server.name },
             ]}
           />
 
-          <div className="surface-strong relative mt-5 overflow-hidden rounded-[2rem]">
-            <div className="relative h-52 sm:h-72 lg:h-80">
-              <ServerBanner server={server} className="absolute inset-0 h-full w-full" priority imgClassName="group-hover:scale-100" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/15" />
-              <div className="absolute left-4 top-4 flex flex-wrap items-center gap-2">
-                <StatusBadge status={server.status} glass />
-                {server.featured && (
-                  <span className="chip chip-glass border-[var(--brand-gold)]/40 text-[var(--brand-gold-soft)]">
-                    <Star className="h-3 w-3" fill="currentColor" aria-hidden="true" /> Featured
-                  </span>
-                )}
-                {server.sponsored && <span className="badge badge-secondary badge-sm font-bold">Sponsored</span>}
-                <span className="chip chip-glass">
-                  <Flag code={server.country_code} /> {server.country_name}
-                </span>
-                <span className="chip chip-glass">Hytale {server.version}</span>
-              </div>
-              {socials.length > 0 && (
-                <div className="absolute bottom-4 right-4 hidden flex-wrap gap-2 sm:flex">
-                  {socials.map((social) => (
-                    <a
-                      key={social.label}
-                      href={social.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn btn-sm btn-circle border border-white/20 bg-black/45 text-white backdrop-blur hover:border-white/50 hover:bg-black/65"
-                      aria-label={`${server.name} ${social.label}`}
-                      title={social.label}
-                    >
-                      <social.icon className="h-4 w-4" aria-hidden="true" />
-                    </a>
-                  ))}
-                </div>
-              )}
-            </div>
+          <div className="surface-strong mt-5 rounded-[2rem] p-5 sm:p-7">
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,468px)] lg:items-start lg:gap-8">
+              <div className="min-w-0">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+                  <ServerIcon server={server} size={88} className="rounded-2xl" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <StatusBadge status={server.status} />
+                      {server.featured && (
+                        <span className="chip border-[var(--brand-gold)]/40 text-[var(--brand-gold-soft)]">
+                          <Star className="h-3 w-3" fill="currentColor" aria-hidden="true" /> Featured
+                        </span>
+                      )}
+                      {server.sponsored && <span className="badge badge-secondary badge-sm font-bold">Sponsored</span>}
+                      <span className="chip">
+                        <Flag code={server.country_code} /> {server.country_name}
+                      </span>
+                      <span className="chip">Hytale {server.version}</span>
+                    </div>
 
-            <div className="relative px-5 pb-6 sm:px-8 sm:pb-7">
-              <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-                <div className="flex items-end gap-4">
-                  <ServerIcon
-                    server={server}
-                    size={104}
-                    className="relative z-10 -mt-14 rounded-3xl ring-4 ring-base-100 sm:-mt-20"
-                  />
-                  <div className="min-w-0 pb-1">
-                    <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+                    <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
                       {server.name}
                     </h1>
-                    <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-base-content/55">
-                      <span>Monthly rank #{rank}</span>
+                    <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-base-content/55">
+                      <span>{rankMeta}</span>
                       <span className="opacity-40">•</span>
                       <span>{server.country_name}</span>
                       <span className="opacity-40">•</span>
                       <span>Hytale {server.version}</span>
                     </p>
+
+                    <p className="mt-4 max-w-2xl text-[0.98rem] leading-relaxed text-base-content/70">{server.tagline}</p>
+
+                    {server.tags.length > 0 && (
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {server.tags.map((tag) => (
+                          <Link key={tag} href={`/servers?tags=${encodeURIComponent(tag)}`} className="chip">
+                            {tagLabel(tag)}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+
+                    {socials.length > 0 && (
+                      <div className="mt-4 flex flex-wrap items-center gap-2">
+                        {socials.map((social) => (
+                          <a
+                            key={social.label}
+                            href={social.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn btn-outline btn-sm btn-circle"
+                            aria-label={`${server.name} ${social.label}`}
+                            title={social.label}
+                          >
+                            <social.icon className="h-4 w-4" aria-hidden="true" />
+                          </a>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
+              </div>
 
-                <div className="flex flex-wrap items-center gap-2 pb-0.5">
-                  <Link href={`/server/${server.slug}/vote`} className="btn btn-primary rounded-xl gap-2 font-bold shadow-[0_14px_28px_-14px_var(--color-primary)]">
+              <div className="flex w-full flex-col gap-4 lg:items-end">
+                <div className="w-full max-w-[468px] overflow-hidden rounded-lg ring-1 ring-base-content/10">
+                  <ServerBanner
+                    server={server}
+                    compact
+                    priority
+                    className="aspect-[468/60] w-full"
+                    imgClassName="object-center"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+                  <Link
+                    href={serverVotePath(server)}
+                    className="btn btn-primary rounded-xl gap-2 font-bold shadow-[0_14px_28px_-14px_var(--color-primary)]"
+                  >
                     <Vote className="h-4 w-4" aria-hidden="true" /> Vote for {server.name}
                   </Link>
                   <FavoriteButton
-                    serverId={server.id}
-                    slug={server.slug}
+                    server={server}
                     favorited={favorited}
                     count={server.favorite_count}
                     loggedIn={Boolean(session)}
                     className="btn-sm sm:btn-md"
                   />
-                  <CopyAddressButton server={server} variant="outline" size="md" showAddress className="rounded-xl max-w-full" />
+                  {session?.isAdmin && (
+                    <Link
+                      href={`/admin/servers/${server.id}`}
+                      className="btn btn-outline btn-sm gap-1.5 rounded-xl font-bold"
+                    >
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit listing
+                    </Link>
+                  )}
                 </div>
               </div>
+            </div>
 
-              <p className="mt-5 max-w-3xl text-[0.98rem] leading-relaxed text-base-content/70">{server.tagline}</p>
-
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {server.tags.map((tag) => (
-                  <Link key={tag} href={`/tag/${tag}`} className="chip">
-                    {tagLabel(tag)}
-                  </Link>
-                ))}
+            <div className="mt-6 grid grid-cols-2 gap-3 border-t border-base-content/10 pt-5 lg:grid-cols-4">
+              <div className="surface-soft rounded-2xl px-4 py-3">
+                <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-base-content/50">
+                  <Users className="h-3.5 w-3.5" aria-hidden="true" /> Players online
+                </p>
+                <p className="mt-1 font-display text-2xl font-extrabold leading-none">
+                  {formatNumber(server.players_online)}
+                  <span className="text-sm font-semibold text-base-content/45"> / {formatCompact(server.max_players)}</span>
+                </p>
               </div>
-
-              <div className="mt-6 grid grid-cols-2 gap-3 border-t border-base-content/10 pt-5 lg:grid-cols-4">
-                <div className="surface-soft rounded-2xl px-4 py-3">
-                  <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-base-content/50">
-                    <Users className="h-3.5 w-3.5" aria-hidden="true" /> Players online
-                  </p>
-                  <p className="mt-1 font-display text-2xl font-extrabold leading-none">
-                    {formatNumber(server.players_online)}
-                    <span className="text-sm font-semibold text-base-content/45"> / {formatCompact(server.max_players)}</span>
-                  </p>
-                </div>
-                <div className="surface-soft rounded-2xl px-4 py-3">
-                  <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-base-content/50">
-                    <Trophy className="h-3.5 w-3.5" aria-hidden="true" /> Monthly rank
-                  </p>
-                  <p className="mt-1 font-display text-2xl font-extrabold leading-none">#{rank}</p>
-                </div>
-                <div className="surface-soft rounded-2xl px-4 py-3">
-                  <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-base-content/50">
-                    <Star className="h-3.5 w-3.5" aria-hidden="true" /> Community rating
-                  </p>
+              <div className="surface-soft rounded-2xl px-4 py-3">
+                <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-base-content/50">
+                  <Trophy className="h-3.5 w-3.5" aria-hidden="true" /> Monthly rank
+                </p>
+                <p className="mt-1 font-display text-2xl font-extrabold leading-none">
+                  {rankValue}
+                  {!ranked && <span className="ml-1.5 text-xs font-semibold text-base-content/45">Unranked</span>}
+                </p>
+              </div>
+              <div className="surface-soft rounded-2xl px-4 py-3">
+                <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-base-content/50">
+                  <Star className="h-3.5 w-3.5" aria-hidden="true" /> Community rating
+                </p>
+                {hasRatings ? (
                   <p className="mt-1 flex flex-wrap items-center gap-2 font-display text-2xl font-extrabold leading-none">
                     {Number(server.rating_average).toFixed(1)}
                     <RatingStars value={Number(server.rating_average)} size={14} />
                     <span className="text-xs font-semibold text-base-content/45">({formatNumber(server.rating_count)})</span>
                   </p>
-                </div>
-                <div className="surface-soft rounded-2xl px-4 py-3">
-                  <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-base-content/50">
-                    <Vote className="h-3.5 w-3.5" aria-hidden="true" /> Votes this month
-                  </p>
+                ) : (
                   <p className="mt-1 font-display text-2xl font-extrabold leading-none">
-                    {formatNumber(voteSummary.month)}
-                    <span className="ml-1.5 text-xs font-semibold text-base-content/45">{formatCompact(voteSummary.total)} all-time</span>
+                    — <span className="text-xs font-semibold text-base-content/45">No ratings yet</span>
                   </p>
-                </div>
+                )}
+              </div>
+              <div className="surface-soft rounded-2xl px-4 py-3">
+                <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-base-content/50">
+                  <Vote className="h-3.5 w-3.5" aria-hidden="true" /> Votes this month
+                </p>
+                <p className="mt-1 font-display text-2xl font-extrabold leading-none">
+                  {formatNumber(voteSummary.month)}
+                  <span className="ml-1.5 text-xs font-semibold text-base-content/45">{formatCompact(voteSummary.total)} all-time</span>
+                </p>
               </div>
             </div>
           </div>
@@ -303,16 +288,9 @@ export default async function ServerDetailPage({ params }: { params: Params }) {
           <div className="min-w-0 space-y-8">
             {server.description && (
               <div className="surface rounded-3xl p-6 sm:p-8">
-                <div className="mb-2 flex items-center justify-between gap-4">
-                  <div>
-                    <p className="eyebrow mb-1.5">About this world</p>
-                    <h2 className="font-display text-2xl font-extrabold sm:text-3xl">About {server.name}</h2>
-                  </div>
-                  {session?.isAdmin && (
-                    <Link href={`/admin/servers/${server.id}`} className="btn btn-outline btn-sm shrink-0 gap-1.5 rounded-xl font-bold">
-                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit listing
-                    </Link>
-                  )}
+                <div className="mb-2">
+                  <p className="eyebrow mb-1.5">About this world</p>
+                  <h2 className="font-display text-2xl font-extrabold sm:text-3xl">About {server.name}</h2>
                 </div>
                 <Markdown content={server.description} className="mt-5" />
               </div>
@@ -356,38 +334,53 @@ export default async function ServerDetailPage({ params }: { params: Params }) {
                 </span>
               </div>
 
-              <div className="surface grid gap-6 rounded-3xl p-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:p-7">
-                <div className="flex flex-col items-center justify-center rounded-2xl bg-base-200/50 px-7 py-5 text-center sm:min-w-[10.5rem]">
-                  <p className="font-display text-5xl font-extrabold leading-none">
-                    {Number(server.rating_average).toFixed(1)}
-                  </p>
-                  <RatingStars value={Number(server.rating_average)} size={18} className="mt-2" />
-                  <p className="mt-2 text-xs font-semibold text-base-content/55">
-                    {formatNumber(server.rating_count)} {server.rating_count === 1 ? "review" : "reviews"}
-                  </p>
-                  <p className="mt-1 text-[11px] text-base-content/45">out of 5 stars</p>
-                </div>
-                <div className="space-y-2">
-                  <p className="mb-3 text-xs font-extrabold uppercase tracking-wider text-base-content/50">Rating breakdown</p>
-                  {breakdown.map((row) => (
-                    <div key={row.stars} className="flex items-center gap-3 text-xs font-semibold">
-                      <span className="flex w-9 shrink-0 items-center gap-1 text-base-content/65">
-                        {row.stars} <Star className="h-3 w-3 text-[var(--brand-gold)]" fill="currentColor" aria-hidden="true" />
-                      </span>
-                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-base-content/8">
-                        <div
-                          className="h-full rounded-full bg-gradient-to-r from-[var(--brand-gold)] to-[var(--brand-teal)]"
-                          style={{ width: `${Math.round((row.count / maxBreakdown) * 100)}%` }}
-                        />
+              {hasRatings ? (
+                <div className="surface grid gap-6 rounded-3xl p-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:p-7">
+                  <div className="flex flex-col items-center justify-center rounded-2xl bg-base-200/50 px-7 py-5 text-center sm:min-w-[10.5rem]">
+                    <p className="font-display text-5xl font-extrabold leading-none">
+                      {Number(server.rating_average).toFixed(1)}
+                    </p>
+                    <RatingStars value={Number(server.rating_average)} size={18} className="mt-2" />
+                    <p className="mt-2 text-xs font-semibold text-base-content/55">
+                      {formatNumber(server.rating_count)} {server.rating_count === 1 ? "review" : "reviews"}
+                    </p>
+                    <p className="mt-1 text-[11px] text-base-content/45">out of 5 stars</p>
+                  </div>
+                  <div className="space-y-2">
+                    <p className="mb-3 text-xs font-extrabold uppercase tracking-wider text-base-content/50">Rating breakdown</p>
+                    {breakdown.map((row) => (
+                      <div key={row.stars} className="flex items-center gap-3 text-xs font-semibold">
+                        <span className="flex w-9 shrink-0 items-center gap-1 text-base-content/65">
+                          {row.stars} <Star className="h-3 w-3 text-[var(--brand-gold)]" fill="currentColor" aria-hidden="true" />
+                        </span>
+                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-base-content/8">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-[var(--brand-gold)] to-[var(--brand-teal)]"
+                            style={{ width: `${Math.round((row.count / maxBreakdown) * 100)}%` }}
+                          />
+                        </div>
+                        <span className="w-8 shrink-0 text-right text-base-content/55">{row.count}</span>
                       </div>
-                      <span className="w-8 shrink-0 text-right text-base-content/55">{row.count}</span>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="surface flex flex-col items-center gap-4 rounded-3xl px-6 py-7 text-center sm:flex-row sm:text-left">
+                  <span className="icon-tile h-12 w-12 shrink-0 rounded-2xl">
+                    <Star className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="font-display text-xl font-extrabold">Not rated yet</p>
+                    <p className="mt-1 text-sm leading-relaxed text-base-content/60">
+                      Be the first to review {server.name} — share what the community, progression and staff are like.
+                    </p>
+                  </div>
+                </div>
+              )}
 
               <ReviewForm
                 serverId={server.id}
+                serverNumber={server.server_number}
                 slug={server.slug}
                 serverName={server.name}
                 loggedIn={Boolean(session)}
@@ -421,7 +414,7 @@ export default async function ServerDetailPage({ params }: { params: Params }) {
                           {canDelete && (
                             <form action={deleteReviewAction}>
                               <input type="hidden" name="review_id" value={review.id} />
-                              <input type="hidden" name="slug" value={server.slug} />
+                              <input type="hidden" name="path" value={canonicalPath} />
                               <SubmitButton className="btn-ghost btn-xs rounded-lg text-error" pendingText="Deleting…">
                                 Delete<span className="sr-only"> review{review.title ? ` “${review.title}”` : ""} by {review.author_name}</span>
                               </SubmitButton>
@@ -443,23 +436,25 @@ export default async function ServerDetailPage({ params }: { params: Params }) {
             </section>
 
             {/* FAQ */}
-            <section>
-              <SectionHeading
-                eyebrow="Server FAQ"
-                title={`Frequently asked questions about ${server.name}`}
-                className="!mb-5"
-              />
-              <div className="space-y-3">
-                {faqs.map((faq, index) => (
-                  <details key={faq.q} className="collapse collapse-plus surface rounded-2xl" open={index === 0}>
-                    <summary className="collapse-title pr-10 text-sm font-bold sm:text-base">{faq.q}</summary>
-                    <div className="collapse-content">
-                      <p className="text-sm leading-relaxed text-base-content/65">{faq.a}</p>
-                    </div>
-                  </details>
-                ))}
-              </div>
-            </section>
+            {faqs.length > 0 && (
+              <section>
+                <SectionHeading
+                  eyebrow="Server FAQ"
+                  title={`Frequently asked questions about ${server.name}`}
+                  className="!mb-5"
+                />
+                <div className="space-y-3">
+                  {faqs.map((faq, index) => (
+                    <details key={faq.q} className="collapse collapse-plus surface rounded-2xl" open={index === 0}>
+                      <summary className="collapse-title pr-10 text-sm font-bold sm:text-base">{faq.q}</summary>
+                      <div className="collapse-content">
+                        <p className="text-sm leading-relaxed text-base-content/65">{faq.a}</p>
+                      </div>
+                    </details>
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
 
           {/* Sidebar */}
@@ -477,10 +472,7 @@ export default async function ServerDetailPage({ params }: { params: Params }) {
                 <p className="px-1.5 pb-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-base-content/45">
                   Server address
                 </p>
-                <div className="flex flex-wrap items-center gap-2">
-                  <code className="min-w-0 flex-1 truncate px-1.5 py-1 font-mono text-sm font-bold">{address}</code>
-                  <CopyAddressButton server={server} variant="primary" size="sm" className="shrink-0" />
-                </div>
+                <CopyAddressField server={server} />
               </div>
               <p className="mt-2.5 flex items-start gap-1.5 px-1 text-[11px] leading-relaxed text-base-content/50">
                 <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
@@ -497,7 +489,7 @@ export default async function ServerDetailPage({ params }: { params: Params }) {
                   · {formatNumber(server.players_online)} / {formatNumber(server.max_players)}
                 </KeyValue>
                 <KeyValue label="Version">
-                  <Link href={`/version/${versionToSlug(server.version)}`} className="text-primary hover:underline">
+                  <Link href={`/servers?version=${encodeURIComponent(server.version)}`} className="text-primary hover:underline">
                     Hytale {server.version}
                   </Link>
                 </KeyValue>
@@ -576,11 +568,17 @@ export default async function ServerDetailPage({ params }: { params: Params }) {
                   ))}
                 </ol>
               ) : (
-                <p className="text-sm leading-relaxed text-base-content/60">
-                  No votes yet this month. Be the first to support {server.name}!
-                </p>
+                <div className="rounded-2xl border border-dashed border-base-content/15 bg-base-200/40 px-4 py-5 text-center">
+                  <span className="icon-tile mx-auto mb-2.5 h-9 w-9 rounded-xl">
+                    <Vote className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <p className="text-sm font-bold">No votes yet this month</p>
+                  <p className="mt-1 text-xs leading-relaxed text-base-content/55">
+                    Be the first to support {server.name}!
+                  </p>
+                </div>
               )}
-              <Link href={`/server/${server.slug}/vote`} className="btn btn-primary btn-sm mt-4 w-full rounded-xl font-bold">
+              <Link href={serverVotePath(server)} className="btn btn-primary btn-sm mt-4 w-full rounded-xl font-bold">
                 <Vote className="h-4 w-4" aria-hidden="true" /> Vote now
               </Link>
             </div>
@@ -588,11 +586,10 @@ export default async function ServerDetailPage({ params }: { params: Params }) {
             <div className="surface-soft rounded-3xl p-5 sm:p-6">
               <h2 className="font-display text-lg font-extrabold">Share this world</h2>
               <p className="mt-1.5 text-sm leading-relaxed text-base-content/60">
-                Know a friend who would love {server.name}? Send them the listing or copy its address.
+                Know a friend who would love {server.name}? Send them the listing link.
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <CopyTextButton value={shareUrl} label="Copy listing link" className="rounded-xl" />
-                <CopyTextButton value={address} label="Copy address" className="rounded-xl" variant="ghost" />
               </div>
             </div>
           </aside>
@@ -606,8 +603,8 @@ export default async function ServerDetailPage({ params }: { params: Params }) {
               eyebrow="More like this"
               title={`Servers similar to ${server.name}`}
               description="Other communities sharing tags, playstyles or features with this world."
-              href="/find"
-              linkLabel="Search all servers"
+              href="/servers"
+              linkLabel="Browse all servers"
             />
             <div className="grid gap-4 md:grid-cols-2">
               {similar.map((item) => (

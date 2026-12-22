@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Wifi } from "lucide-react";
 import { Flag, PageHero } from "@/components/ui";
 import { getDirectoryStats } from "@/lib/data";
-import { countryToSlug, formatNumber } from "@/lib/utils";
+import { formatNumber } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Hytale Servers by Country — Find Low-Latency Worlds",
@@ -41,7 +41,7 @@ export default async function CountriesPage() {
               {stats.countries.map((country) => (
                 <Link
                   key={country.code}
-                  href={`/country/${countryToSlug(country.name)}`}
+                  href={`/servers?country=${encodeURIComponent(country.name)}`}
                   className="surface card-lift group flex flex-col rounded-3xl p-5"
                 >
                   <div className="flex items-start justify-between gap-4">
@@ -90,8 +90,8 @@ export default async function CountriesPage() {
                 its exact datacentre location.
               </p>
             </div>
-            <Link href="/find" className="btn btn-outline btn-sm shrink-0 rounded-xl font-bold">
-              Open advanced search
+            <Link href="/servers" className="btn btn-outline btn-sm shrink-0 rounded-xl font-bold">
+              Browse all servers
             </Link>
           </div>
         </div>

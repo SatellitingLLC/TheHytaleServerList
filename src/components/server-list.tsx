@@ -5,12 +5,7 @@ import { Pagination } from "@/components/pagination";
 import { ServerRankCard } from "@/components/server-cards";
 import { EmptyState } from "@/components/ui";
 import type { ServerSort } from "@/lib/constants";
-import {
-  activeFilterChips,
-  pageHref,
-  type DirectoryParams,
-  type LockedFilters,
-} from "@/lib/search-params";
+import { activeFilterChips, pageHref, type DirectoryParams } from "@/lib/search-params";
 import type { ServerListResult } from "@/lib/types";
 
 export type ServerListEmpty = {
@@ -26,8 +21,6 @@ export type ServerListProps = {
   basePath: string;
   /** Active query state used for the active-filter chips and pagination links. */
   params: DirectoryParams;
-  /** Taxonomy filters fixed by the route; removed from chip/pagination URLs. */
-  locked?: LockedFilters;
   /** Sort used when `sort` is absent from the URL. */
   defaultSort?: ServerSort;
   /** Render pagination under the list when there is more than one page. */
@@ -45,28 +38,16 @@ const DEFAULT_EMPTY: ServerListEmpty = {
     "Try removing a filter, searching for a different keyword, or explore every gamemode from the directory.",
 };
 
-function withoutLockedFilters(params: DirectoryParams, locked?: LockedFilters): DirectoryParams {
-  if (!locked) return params;
-  return {
-    ...params,
-    tags: locked.tag ? params.tags.filter((tag) => tag !== locked.tag) : params.tags,
-    country: locked.country ? "" : params.country,
-    version: locked.version ? "" : params.version,
-  };
-}
-
 function ActiveFilterChips({
   basePath,
   params,
-  locked,
   defaultSort,
 }: {
   basePath: string;
   params: DirectoryParams;
-  locked?: LockedFilters;
   defaultSort: ServerSort;
 }) {
-  const { chips, clearHref } = activeFilterChips(basePath, params, { locked, defaultSort });
+  const { chips, clearHref } = activeFilterChips(basePath, params, { defaultSort });
   if (chips.length === 0) return null;
 
   return (
@@ -97,7 +78,6 @@ export function ServerList({
   result,
   basePath,
   params,
-  locked,
   defaultSort = "votes",
   showPagination = true,
   startRank,
@@ -106,11 +86,10 @@ export function ServerList({
 }: ServerListProps) {
   const { servers, page, perPage, totalPages } = result;
   const firstRank = startRank ?? (page - 1) * perPage + 1;
-  const linkParams = withoutLockedFilters(params, locked);
 
   return (
     <div className={className}>
-      <ActiveFilterChips basePath={basePath} params={linkParams} locked={locked} defaultSort={defaultSort} />
+      <ActiveFilterChips basePath={basePath} params={params} defaultSort={defaultSort} />
 
       {servers.length > 0 ? (
         <>
@@ -124,7 +103,7 @@ export function ServerList({
               className="mt-10"
               page={page}
               totalPages={totalPages}
-              buildHref={(target) => pageHref(basePath, linkParams, target, { defaultSort })}
+              buildHref={(target) => pageHref(basePath, params, target, { defaultSort })}
             />
           )}
         </>

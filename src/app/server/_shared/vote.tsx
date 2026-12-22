@@ -1,25 +1,12 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Clock, Gift, Heart, Trophy, Vote, Zap } from "lucide-react";
-import { CopyAddressButton } from "@/components/copy-address-button";
+import { CopyAddressField } from "@/components/copy-address-button";
 import { VoteForm } from "@/components/vote-form";
 import { Flag, PageHero, ServerBanner, ServerIcon, StatusBadge } from "@/components/ui";
 import { getSession } from "@/lib/auth";
-import { getServerBySlug, getServerVoteSummary, getTopVoters } from "@/lib/data";
-import { formatCompact, formatNumber, getInitials, serverAddress } from "@/lib/utils";
-
-type Params = Promise<{ slug: string }>;
-
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { slug } = await params;
-  const server = await getServerBySlug(slug);
-  if (!server) return { title: "Server not found" };
-  return {
-    title: `Vote for ${server.name}`,
-    description: `Support ${server.name} on The Hytale Server List. Vote once every 24 hours and help this Hytale community climb the monthly rankings.`,
-  };
-}
+import { getServerVoteSummary, getTopVoters } from "@/lib/data";
+import type { ServerPublic } from "@/lib/types";
+import { formatCompact, formatNumber, getInitials, serverPath } from "@/lib/utils";
 
 const REASONS = [
   {
@@ -35,20 +22,17 @@ const REASONS = [
   {
     icon: Gift,
     title: "Unlock possible rewards",
-    text: "Many servers grant in-game perks for verified votes; owners check and claim votes through our HTTP vote-rewards API.",
+    text: "Many servers grant in-game perks for verified votes; owners receive them via native Votifier push or our optional HTTP vote-rewards API.",
   },
 ];
 
-export default async function VotePage({ params }: { params: Params }) {
-  const { slug } = await params;
-  const server = await getServerBySlug(slug);
-  if (!server) notFound();
-
+export async function ServerVoteView({ server }: { server: ServerPublic }) {
   const session = await getSession();
   const [topVoters, voteSummary] = await Promise.all([
     getTopVoters(server.id),
     getServerVoteSummary(server.id),
   ]);
+  const detailPath = serverPath(server);
 
   return (
     <>
@@ -64,16 +48,21 @@ export default async function VotePage({ params }: { params: Params }) {
         crumbs={[
           { label: "Home", href: "/" },
           { label: "Servers", href: "/servers" },
-          { label: server.name, href: `/server/${server.slug}` },
+          { label: server.name, href: detailPath },
           { label: "Vote" },
         ]}
         aside={
           <Link
-            href={`/server/${server.slug}`}
+            href={detailPath}
             className="surface card-lift group flex w-full items-center gap-3 rounded-2xl p-3 pr-5 lg:w-80"
           >
             <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl">
-              <ServerBanner server={server} className="absolute inset-0 h-full w-full" imgClassName="group-hover:scale-100" />
+              <ServerBanner
+                server={server}
+                compact
+                className="absolute inset-0 h-full w-full"
+                imgClassName="group-hover:scale-100"
+              />
             </div>
             <ServerIcon server={server} size={46} className="-ml-7 rounded-xl ring-2 ring-base-100" />
             <span className="min-w-0 flex-1">
@@ -97,6 +86,7 @@ export default async function VotePage({ params }: { params: Params }) {
           <div className="min-w-0 space-y-5">
             <VoteForm
               serverId={server.id}
+              serverNumber={server.server_number}
               slug={server.slug}
               serverName={server.name}
               monthlyVotes={voteSummary.month}
@@ -105,10 +95,10 @@ export default async function VotePage({ params }: { params: Params }) {
             />
 
             <div className="flex items-center justify-between gap-3">
-              <Link href={`/server/${server.slug}`} className="btn btn-ghost btn-sm gap-1.5 rounded-xl font-bold">
+              <Link href={detailPath} className="btn btn-ghost btn-sm gap-1.5 rounded-xl font-bold">
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to {server.name}
               </Link>
-              <Link href={`/server/${server.slug}#reviews`} className="btn btn-ghost btn-sm gap-1.5 rounded-xl font-bold">
+              <Link href={`${detailPath}#reviews`} className="btn btn-ghost btn-sm gap-1.5 rounded-xl font-bold">
                 Read or write a review
               </Link>
             </div>
@@ -157,7 +147,15 @@ export default async function VotePage({ params }: { params: Params }) {
                   ))}
                 </ol>
               ) : (
-                <p className="text-sm leading-relaxed text-base-content/60">No votes yet this month — be the first!</p>
+                <div className="rounded-2xl border border-dashed border-base-content/15 bg-base-200/40 px-4 py-5 text-center">
+                  <span className="icon-tile mx-auto mb-2.5 h-9 w-9 rounded-xl">
+                    <Vote className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <p className="text-sm font-bold">No votes yet this month</p>
+                  <p className="mt-1 text-xs leading-relaxed text-base-content/55">
+                    Be the first to vote for {server.name}!
+                  </p>
+                </div>
               )}
               <p className="mt-4 border-t border-base-content/10 pt-3 text-[11px] text-base-content/45">
                 Top voters are calculated from votes cast since the 1st of the month.
@@ -168,8 +166,7 @@ export default async function VotePage({ params }: { params: Params }) {
               <p className="eyebrow mb-1">Quick connect</p>
               <h2 className="font-display text-xl font-extrabold">Join {server.name}</h2>
               <div className="mt-3 rounded-2xl border border-primary/25 bg-primary/8 p-2.5">
-                <code className="block truncate px-1.5 py-1 font-mono text-xs font-bold">{serverAddress(server)}</code>
-                <CopyAddressButton server={server} variant="primary" size="sm" className="mt-2 w-full" />
+                <CopyAddressField server={server} />
               </div>
               <dl className="mt-4 space-y-2 text-xs">
                 <div className="flex items-center justify-between gap-3">
@@ -206,9 +203,9 @@ export default async function VotePage({ params }: { params: Params }) {
                 </li>
                 <li className="flex items-start gap-2">
                   <Zap className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-                  Server owners: automate rewards with the{" "}
+                  Server owners: automate rewards with{" "}
                   <Link href="/votifier-setup" className="font-bold text-primary hover:underline">
-                    vote-rewards API
+                    Votifier push or the optional vote-rewards API
                   </Link>
                   .
                 </li>

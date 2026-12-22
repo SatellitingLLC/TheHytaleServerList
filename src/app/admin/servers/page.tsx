@@ -8,7 +8,7 @@ import { getAllServersAdmin } from "@/lib/data";
 import { requireAdmin } from "@/lib/auth";
 import { tagLabel } from "@/lib/constants";
 import { firstParam, type RawSearchParams } from "@/lib/search-params";
-import { formatNumber, timeAgo } from "@/lib/utils";
+import { formatNumber, serverPath, timeAgo } from "@/lib/utils";
 
 export default async function AdminServersPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
   await requireAdmin("/admin/servers");
@@ -18,7 +18,7 @@ export default async function AdminServersPage({ searchParams }: { searchParams:
   const q = firstParam(sp.q).trim().toLowerCase();
   const servers = await getAllServersAdmin();
   const filtered = q
-    ? servers.filter((server) => `${server.name} ${server.slug} ${server.ip}`.toLowerCase().includes(q))
+    ? servers.filter((server) => `${server.name} ${server.slug} ${server.ip} ${server.server_number}`.toLowerCase().includes(q))
     : servers;
 
   return (
@@ -42,7 +42,7 @@ export default async function AdminServersPage({ searchParams }: { searchParams:
           <label className="input input-bordered flex flex-1 items-center gap-2 rounded-xl">
             <Search className="h-4 w-4 opacity-45" aria-hidden="true" />
             <span className="sr-only">Search servers</span>
-            <input type="search" name="q" defaultValue={q} placeholder="Filter by name, slug or IP…" className="grow bg-transparent text-sm outline-none" />
+            <input type="search" name="q" defaultValue={q} placeholder="Filter by name, slug, number or IP…" className="grow bg-transparent text-sm outline-none" />
           </label>
           <button type="submit" className="btn btn-primary rounded-xl px-5 font-bold">
             Filter
@@ -77,11 +77,11 @@ export default async function AdminServersPage({ searchParams }: { searchParams:
                     <div className="flex items-center gap-2.5">
                       <ServerIcon server={server} size={38} rounded="rounded-lg" />
                       <div className="min-w-0">
-                        <Link href={`/server/${server.slug}`} className="block max-w-[12rem] truncate font-bold hover:text-primary">
+                        <Link href={serverPath(server)} className="block max-w-[12rem] truncate font-bold hover:text-primary">
                           {server.name}
                         </Link>
                         <p className="max-w-[12rem] truncate font-mono text-[11px] text-base-content/50">
-                          /{server.slug} · {server.ip}
+                          #{server.server_number} · /{server.slug} · {server.ip}
                         </p>
                         <p className="mt-0.5 flex items-center gap-1.5 text-[10px] text-base-content/45">
                           <Flag code={server.country_code} /> {server.country_name} · v{server.version} · updated {timeAgo(server.updated_at)}
@@ -129,7 +129,7 @@ export default async function AdminServersPage({ searchParams }: { searchParams:
                   </td>
                   <td>
                     <div className="flex items-center justify-end gap-1">
-                      <Link href={`/server/${server.slug}`} target="_blank" className="btn btn-ghost btn-xs btn-square rounded-lg" title="View live page" aria-label={`View ${server.name}`}>
+                      <Link href={serverPath(server)} target="_blank" className="btn btn-ghost btn-xs btn-square rounded-lg" title="View live page" aria-label={`View ${server.name}`}>
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                       </Link>
                       <Link href={`/admin/servers/${server.id}`} className="btn btn-outline btn-xs gap-1 rounded-lg font-bold">
@@ -137,7 +137,7 @@ export default async function AdminServersPage({ searchParams }: { searchParams:
                       </Link>
                       <form action={deleteServerAction}>
                         <input type="hidden" name="id" value={server.id} />
-                        <input type="hidden" name="slug" value={server.slug} />
+                        <input type="hidden" name="path" value={serverPath(server)} />
                         <ConfirmButton
                           message={`Delete ${server.name}? This also removes its reviews, votes and favourites. This cannot be undone.`}
                           className="btn btn-ghost btn-xs btn-square rounded-lg text-error"

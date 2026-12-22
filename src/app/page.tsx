@@ -37,7 +37,7 @@ import {
 } from "@/lib/data";
 import { GAMEMODES, SITE_DESCRIPTION, SITE_NAME, tagLabel } from "@/lib/constants";
 import { parseDirectoryParams } from "@/lib/search-params";
-import { countryToSlug, formatCompact, formatNumber } from "@/lib/utils";
+import { formatCompact, formatNumber } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: { absolute: `${SITE_NAME} — Find the best Hytale servers` },
@@ -55,7 +55,7 @@ const FAQS = [
   },
   {
     q: "How often can I vote for a server?",
-    a: "You can vote once every 24 hours per server. You only need to enter your Hytale username — no account is required. Many servers use our HTTP vote-rewards (pull/claim) API with a small poller or bridge to reward verified votes with in-game items, currency or perks.",
+    a: "You can vote once every 24 hours per server. You only need to enter your Hytale username — no account is required. Many servers push verified votes directly to their own Votifier-compatible listener to reward them with in-game items, currency or perks; owners who cannot open a listener port can use our optional HTTP pull/claim API instead.",
   },
   {
     q: "Are Hytale servers free to join?",
@@ -90,8 +90,8 @@ const STEPS = [
     title: "Pick your world",
     text: "Filter by gamemode, region, version or listed player counts. Read reviews and compare votes to find your fit.",
     icon: Compass,
-    href: "/find",
-    link: "Use advanced search",
+    href: "/servers",
+    link: "Search & filter servers",
     external: false,
   },
   {
@@ -123,7 +123,7 @@ const FEATURES = [
   {
     icon: Zap,
     title: "Reward your voters",
-    text: "Server owners can poll our HTTP vote-rewards API and deliver in-game rewards for verified votes (a small poller or bridge is required).",
+    text: "Server owners can push votes straight to their server with native Votifier (V2 recommended) or use the optional HTTP pull/claim API to deliver in-game rewards for verified votes.",
     href: "/votifier-setup",
     link: "Vote rewards setup guide",
   },
@@ -187,7 +187,7 @@ export default async function HomePage() {
             </p>
 
             <form
-              action="/find"
+              action="/servers"
               method="get"
               className="surface-strong mt-7 flex flex-col gap-2 rounded-2xl p-2 sm:flex-row sm:items-center"
               role="search"
@@ -202,32 +202,15 @@ export default async function HomePage() {
                   className="h-11 w-full min-w-0 bg-transparent text-sm font-semibold outline-none placeholder:text-base-content/40"
                 />
               </label>
-              <div className="flex items-center gap-2">
-                <label className="hidden md:block">
-                  <span className="sr-only">Gamemode</span>
-                  <select
-                    name="tag"
-                    defaultValue=""
-                    className="select select-bordered h-11 min-h-11 rounded-xl text-sm font-semibold sm:w-36"
-                  >
-                    <option value="">Any gamemode</option>
-                    {GAMEMODES.map((mode) => (
-                      <option key={mode.slug} value={mode.slug}>
-                        {mode.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <button type="submit" className="btn btn-primary h-11 min-h-11 flex-1 rounded-xl px-5 font-bold sm:flex-none">
-                  Find servers <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
+              <button type="submit" className="btn btn-primary h-11 min-h-11 rounded-xl px-5 font-bold sm:flex-none">
+                Find servers <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
             </form>
 
             <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
               <span className="font-semibold text-base-content/50">Popular:</span>
               {popularModes.map((slug) => (
-                <Link key={slug} href={`/gamemode/${slug}`} className="chip">
+                <Link key={slug} href={`/servers?tags=${slug}`} className="chip">
                   {tagLabel(slug)}
                   {tagCounts.get(slug) ? <span className="opacity-55">{tagCounts.get(slug)}</span> : null}
                 </Link>
@@ -279,7 +262,7 @@ export default async function HomePage() {
       {/* ---------------------------------------------------------------- */}
       <ServerDirectory
         result={topResult}
-        basePath="/"
+        basePath="/servers"
         params={directoryDefaults}
         filtersPosition="none"
         showPagination={false}
@@ -344,7 +327,7 @@ export default async function HomePage() {
                   <ServerMiniCard key={server.id} server={server} rank={index + 1} metric="players" />
                 ))}
               </div>
-              <Link href="/servers/players" className="btn btn-ghost btn-sm mt-3 w-full rounded-xl font-bold text-primary">
+              <Link href="/servers?sort=players" className="btn btn-ghost btn-sm mt-3 w-full rounded-xl font-bold text-primary">
                 See most played <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
@@ -391,7 +374,7 @@ export default async function HomePage() {
               return (
                 <Link
                   key={slug}
-                  href={`/gamemode/${slug}`}
+                  href={`/servers?tags=${slug}`}
                   className={`surface card-lift group relative overflow-hidden rounded-3xl bg-gradient-to-br ${mode.gradient} p-5`}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -417,7 +400,7 @@ export default async function HomePage() {
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
             <span className="text-xs font-semibold text-base-content/50">More ways to play:</span>
             {GAMEMODES.filter((m) => !popularModes.includes(m.slug)).slice(0, 10).map((mode) => (
-              <Link key={mode.slug} href={`/gamemode/${mode.slug}`} className="chip">
+              <Link key={mode.slug} href={`/servers?tags=${mode.slug}`} className="chip">
                 {mode.name}
               </Link>
             ))}
@@ -441,7 +424,7 @@ export default async function HomePage() {
             {topCountries.map((country) => (
               <Link
                 key={country.code}
-                href={`/country/${countryToSlug(country.name)}`}
+                href={`/servers?country=${encodeURIComponent(country.name)}`}
                 className="surface card-lift group flex items-center gap-3.5 rounded-2xl p-4"
               >
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-base-content/10 bg-base-200/70">
@@ -614,8 +597,8 @@ export default async function HomePage() {
               </span>
               <p className="text-xs leading-relaxed text-base-content/60">
                 PvP or PvE? Survival or Skyblock? Use{" "}
-                <Link href="/find" className="font-bold text-primary hover:underline">
-                  advanced search
+                <Link href="/servers" className="font-bold text-primary hover:underline">
+                  search and filters
                 </Link>{" "}
                 to compare every world side by side.
               </p>

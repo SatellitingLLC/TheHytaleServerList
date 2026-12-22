@@ -1,3 +1,5 @@
+import { DB_UNAVAILABLE_DIGEST } from "@/lib/error-classification";
+
 /**
  * Centralised environment access. The app intentionally has no demo or
  * in-memory fallback: it requires a configured Supabase project.
@@ -12,9 +14,13 @@ export function getSupabaseEnv() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!url || !publishableKey) {
-    throw new Error(
+    const error = new Error(
       "Supabase is not configured. Copy .env.example to .env.local and set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (run `npm run db:start` + `npm run db:status` for local values).",
-    );
+    ) as Error & { digest?: string };
+    // Tag as an availability problem so error boundaries can show the
+    // maintenance screen even when production hides the error message.
+    error.digest = DB_UNAVAILABLE_DIGEST;
+    throw error;
   }
 
   return { url, publishableKey };

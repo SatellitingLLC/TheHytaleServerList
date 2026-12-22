@@ -57,10 +57,10 @@ export default async function AdminBlogPage({ searchParams }: { searchParams: Pr
                         )}
                       </div>
                       <div className="min-w-0">
-                        <Link href={`/blog/${post.slug}`} className="block max-w-[20rem] truncate font-bold hover:text-primary">
+                        <Link href={`/blog/${post.post_number}/${post.slug}`} className="block max-w-[20rem] truncate font-bold hover:text-primary">
                           {post.title}
                         </Link>
-                        <p className="max-w-[20rem] truncate font-mono text-[11px] text-base-content/50">/{post.slug}</p>
+                        <p className="max-w-[20rem] truncate font-mono text-[11px] text-base-content/50">/blog/{post.post_number}/{post.slug}</p>
                       </div>
                     </div>
                   </td>
@@ -79,7 +79,7 @@ export default async function AdminBlogPage({ searchParams }: { searchParams: Pr
                   <td>
                     <div className="flex items-center justify-end gap-1">
                       {post.published && (
-                        <Link href={`/blog/${post.slug}`} target="_blank" className="btn btn-ghost btn-xs btn-square rounded-lg" title="View live" aria-label={`View ${post.title}`}>
+                        <Link href={`/blog/${post.post_number}/${post.slug}`} target="_blank" className="btn btn-ghost btn-xs btn-square rounded-lg" title="View live" aria-label={`View ${post.title}`}>
                           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                         </Link>
                       )}
@@ -89,6 +89,7 @@ export default async function AdminBlogPage({ searchParams }: { searchParams: Pr
                       <form action={deletePostAction}>
                         <input type="hidden" name="id" value={post.id} />
                         <input type="hidden" name="slug" value={post.slug} />
+                        <input type="hidden" name="number" value={post.post_number} />
                         <ConfirmButton
                           message={`Delete “${post.title}”? This cannot be undone.`}
                           className="btn btn-ghost btn-xs btn-square rounded-lg text-error"

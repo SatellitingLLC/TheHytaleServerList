@@ -1,9 +1,8 @@
 import type { MetadataRoute } from "next";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
-import { GAMEMODES, ALL_TAGS, VERSIONS } from "@/lib/constants";
 import { getSiteUrl, getSupabaseEnv } from "@/lib/supabase/env";
-import { countryToSlug, versionToSlug } from "@/lib/utils";
+import { postPath, serverPath } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -14,10 +13,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${base}/`, lastModified: now, changeFrequency: "hourly", priority: 1 },
     { url: `${base}/servers`, lastModified: now, changeFrequency: "hourly", priority: 0.9 },
-    { url: `${base}/servers/players`, lastModified: now, changeFrequency: "hourly", priority: 0.8 },
-    { url: `${base}/servers/latest`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
-    { url: `${base}/servers/updated`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
-    { url: `${base}/find`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
     { url: `${base}/gamemode`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/countries`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
     { url: `${base}/versions`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
@@ -38,28 +33,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/legal`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
   ];
 
-  // Static gamemode / tag / version routes
-  const taxonomyRoutes: MetadataRoute.Sitemap = [
-    ...GAMEMODES.map((mode) => ({
-      url: `${base}/gamemode/${mode.slug}`,
-      lastModified: now,
-      changeFrequency: "daily" as const,
-      priority: 0.7,
-    })),
-    ...ALL_TAGS.map((tag) => ({
-      url: `${base}/tag/${tag.slug}`,
-      lastModified: now,
-      changeFrequency: "weekly" as const,
-      priority: 0.5,
-    })),
-    ...VERSIONS.map((version) => ({
-      url: `${base}/version/${versionToSlug(version)}`,
-      lastModified: now,
-      changeFrequency: "daily" as const,
-      priority: 0.6,
-    })),
-  ];
-
   try {
     const { url, publishableKey } = getSupabaseEnv();
     const supabase = createSupabaseClient<Database>(url, publishableKey, {
@@ -67,37 +40,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
 
     const [serversRes, postsRes] = await Promise.all([
-      supabase.from("servers").select("slug, updated_at, country_name").eq("published", true),
-      supabase.from("posts").select("slug, updated_at").eq("published", true),
+      supabase.from("servers").select("server_number, slug, updated_at").eq("published", true),
+      supabase.from("posts").select("post_number, slug, updated_at").eq("published", true),
     ]);
 
-    const servers = (serversRes.data ?? []) as { slug: string; updated_at: string; country_name: string }[];
-    const posts = (postsRes.data ?? []) as { slug: string; updated_at: string }[];
-
-    const countryRoutes: MetadataRoute.Sitemap = [...new Set(servers.map((s) => s.country_name))].map((name) => ({
-      url: `${base}/country/${countryToSlug(name)}`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.5,
-    }));
+    const servers = (serversRes.data ?? []) as { server_number: number; slug: string; updated_at: string }[];
+    const posts = (postsRes.data ?? []) as { post_number: number; slug: string; updated_at: string }[];
 
     const dynamicRoutes: MetadataRoute.Sitemap = [
       ...servers.map((server) => ({
-        url: `${base}/server/${server.slug}`,
+        url: `${base}${serverPath(server)}`,
         lastModified: new Date(server.updated_at),
         changeFrequency: "daily" as const,
         priority: 0.8,
       })),
       ...posts.map((post) => ({
-        url: `${base}/blog/${post.slug}`,
+        url: `${base}${postPath(post)}`,
         lastModified: new Date(post.updated_at),
         changeFrequency: "weekly" as const,
         priority: 0.7,
       })),
     ];
 
-    return [...staticRoutes, ...taxonomyRoutes, ...countryRoutes, ...dynamicRoutes];
+    return [...staticRoutes, ...dynamicRoutes];
   } catch {
-    return [...staticRoutes, ...taxonomyRoutes];
+    return staticRoutes;
   }
 }

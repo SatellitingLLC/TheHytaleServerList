@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Flag, PageHero, RatingStars, ServerIcon } from "@/components/ui";
 import { getDirectoryStats } from "@/lib/data";
-import { formatCompact, formatNumber, versionToSlug } from "@/lib/utils";
+import { formatCompact, formatNumber, serverPath } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Hytale Servers by Version — Match Your Game Client",
@@ -45,7 +45,7 @@ export default async function VersionsPage() {
                           </p>
                         </div>
                       </div>
-                      <Link href={`/version/${versionToSlug(version.version)}`} className="btn btn-primary btn-sm rounded-xl font-bold">
+                      <Link href={`/servers?version=${encodeURIComponent(version.version)}`} className="btn btn-primary btn-sm rounded-xl font-bold">
                         View all {version.count} <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </Link>
                     </div>
@@ -54,7 +54,7 @@ export default async function VersionsPage() {
                       {topServers.map((server) => (
                         <Link
                           key={server.id}
-                          href={`/server/${server.slug}`}
+                          href={serverPath(server)}
                           className="surface-soft card-lift group flex items-center gap-3 rounded-2xl p-3"
                         >
                           <ServerIcon server={server} size={46} className="rounded-xl" />
@@ -102,10 +102,10 @@ export default async function VersionsPage() {
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-                  The version filter in advanced search finds compatible worlds instantly.
+                  The version filter in the server directory finds compatible worlds instantly.
                 </li>
               </ul>
-              <Link href="/find" className="btn btn-primary btn-sm mt-4 w-full rounded-xl font-bold">
+              <Link href="/servers" className="btn btn-primary btn-sm mt-4 w-full rounded-xl font-bold">
                 Filter by version
               </Link>
             </div>
@@ -113,7 +113,7 @@ export default async function VersionsPage() {
               <p className="eyebrow mb-2">All versions</p>
               <div className="flex flex-wrap gap-1.5">
                 {stats.versions.map((version) => (
-                  <Link key={version.version} href={`/version/${versionToSlug(version.version)}`} className="chip">
+                  <Link key={version.version} href={`/servers?version=${encodeURIComponent(version.version)}`} className="chip">
                     {version.version} <span className="opacity-55">{version.count}</span>
                   </Link>
                 ))}

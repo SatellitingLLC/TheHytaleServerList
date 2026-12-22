@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient, hasSecretKey } from "@/lib/supabase/admin";
-import { serverAddress } from "@/lib/utils";
+import { serverAddress, serverPath } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -231,6 +231,7 @@ async function handleRequest(request: NextRequest) {
       return jsonResponse(
         {
           id: server.id,
+          server_number: server.server_number,
           slug: server.slug,
           name: server.name,
           address: serverAddress(server),
@@ -250,7 +251,7 @@ async function handleRequest(request: NextRequest) {
           sponsored: server.sponsored,
           created_at: server.created_at,
           updated_at: server.updated_at,
-          url: `${request.nextUrl.origin}/server/${server.slug}`,
+          url: `${request.nextUrl.origin}${serverPath(server)}`,
         },
         200,
         REPORTING_CACHE,

@@ -47,7 +47,7 @@ export default async function TagsPage() {
               return (
                 <Link
                   key={tag.slug}
-                  href={`/tag/${tag.slug}`}
+                  href={`/servers?tags=${tag.slug}`}
                   className="surface card-lift group flex flex-col rounded-3xl p-5"
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -72,7 +72,7 @@ export default async function TagsPage() {
             {extraFromDb.map((entry) => (
               <Link
                 key={entry.tag}
-                href={`/tag/${entry.tag}`}
+                href={`/servers?tags=${encodeURIComponent(entry.tag)}`}
                 className="surface card-lift group flex flex-col rounded-3xl p-5"
               >
                 <div className="flex items-start justify-between gap-3">
@@ -96,8 +96,8 @@ export default async function TagsPage() {
 
           <p className="mt-8 text-center text-xs text-base-content/50">
             {totalTagged} tag assignments across {stats.totalServers} listed servers. Looking for something specific?{" "}
-            <Link href="/find" className="font-bold text-primary hover:underline">
-              Use advanced search
+            <Link href="/servers" className="font-bold text-primary hover:underline">
+              Use the server directory
             </Link>
             .
           </p>

@@ -1,49 +1,37 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
-import { AlertTriangle, Home, RefreshCw } from "lucide-react";
+import { ErrorScreen, MaintenanceScreen } from "@/components/maintenance-screen";
+import { getErrorDigest, isDatabaseUnavailableError } from "@/lib/error-classification";
 
-export default function ErrorPage({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+type ErrorPageProps = {
+  error: unknown;
+  /** Clears the boundary and re-renders the segment. */
+  reset?: () => void;
+  /** Refreshes server data and resets the boundary (Next.js 16.3+). */
+  retry?: () => void;
+};
+
+export default function ErrorPage({ error, reset, retry }: ErrorPageProps) {
   useEffect(() => {
     console.error(error);
   }, [error]);
 
-  return (
-    <section className="hero-shell border-b border-base-content/10">
-      <div className="section-shell flex min-h-[62vh] flex-col items-center justify-center py-16 text-center">
-        <span className="grid h-16 w-16 place-items-center rounded-3xl bg-error/12 text-error">
-          <AlertTriangle className="h-8 w-8" aria-hidden="true" />
-        </span>
-        <p className="eyebrow mb-2 mt-5">Something went wrong</p>
-        <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
-          The portal flickered.
-        </h1>
-        <p className="mt-4 max-w-xl text-sm leading-relaxed text-base-content/65 sm:text-base">
-          We hit an unexpected error while loading this page. It may be temporary — try again. If you are
-          the site administrator, check that your Supabase environment variables are set and the database
-          is reachable.
-        </p>
-        {error.digest && (
-          <p className="mt-3 rounded-full border border-base-content/10 bg-base-200/60 px-3 py-1 font-mono text-[11px] text-base-content/45">
-            Error reference: {error.digest}
-          </p>
-        )}
-        <div className="mt-7 flex flex-wrap justify-center gap-2.5">
-          <button type="button" onClick={reset} className="btn btn-primary rounded-xl gap-2 font-bold">
-            <RefreshCw className="h-4 w-4" aria-hidden="true" /> Try again
-          </button>
-          <Link href="/" className="btn btn-outline rounded-xl gap-2 font-bold">
-            <Home className="h-4 w-4" aria-hidden="true" /> Back to home
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
+  // Prefer retry(): it re-fetches server components, so a recovered database
+  // brings the original page straight back.
+  const recover = () => {
+    if (typeof retry === "function") retry();
+    else if (typeof reset === "function") reset();
+    else if (typeof window !== "undefined") window.location.reload();
+  };
+
+  // Database/network outage → polished maintenance screen. Works in production
+  // too because data loaders tag those errors with a stable digest that Next
+  // forwards even when the original message is redacted.
+  if (isDatabaseUnavailableError(error)) {
+    return <MaintenanceScreen onRetry={recover} />;
+  }
+
+  // Anything else → friendly, on-theme fallback with no raw stack/message.
+  return <ErrorScreen onRetry={recover} digest={getErrorDigest(error)} />;
 }

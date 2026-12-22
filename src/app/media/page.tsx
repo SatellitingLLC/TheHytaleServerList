@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CheckCircle2, Image as ImageIcon, Pencil, Share2, Sparkles } from "lucide-react";
+import { CheckCircle2, Image as ImageIcon, Share2, Sparkles } from "lucide-react";
+import { AdminMediaManageLink } from "@/components/admin-quick-links";
 import { MediaGallery } from "@/components/media-gallery";
 import { PageHero } from "@/components/ui";
-import { getSession } from "@/lib/auth";
 import { getMediaAssets } from "@/lib/data";
 import { formatNumber } from "@/lib/utils";
+
+export const dynamic = "force-static";
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Media Kit — Banners, Icons, Wallpapers & Promo Art",
@@ -14,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 export default async function MediaPage() {
-  const [assets, session] = await Promise.all([getMediaAssets(), getSession()]);
+  const assets = await getMediaAssets();
   const totalDownloads = assets.reduce((sum, asset) => sum + asset.downloads, 0);
 
   return (
@@ -33,18 +36,14 @@ export default async function MediaPage() {
               <p className="font-display text-3xl font-extrabold leading-none">{assets.length}</p>
               <p className="mt-1 text-xs font-bold uppercase tracking-wider text-base-content/50">Assets · {formatNumber(totalDownloads)} downloads</p>
             </div>
-            {session?.isAdmin && (
-              <Link href="/admin/media" className="btn btn-outline btn-sm ml-2 rounded-xl gap-1.5 font-bold">
-                <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Manage
-              </Link>
-            )}
+            <AdminMediaManageLink />
           </div>
         }
       />
 
       <section className="section-pad !pt-10">
         <div className="section-shell">
-          <MediaGallery assets={assets} isAdmin={Boolean(session?.isAdmin)} />
+          <MediaGallery assets={assets} />
 
           <div className="mt-14 grid gap-4 md:grid-cols-3">
             <div className="surface rounded-3xl p-6">

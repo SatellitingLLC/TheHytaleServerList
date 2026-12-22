@@ -17,7 +17,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { EmptyState, PageHero, RatingStars, ServerIcon } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { getUserFavorites, getUserReviews } from "@/lib/data";
-import { formatDate, getInitials } from "@/lib/utils";
+import { formatDate, getInitials, serverPath } from "@/lib/utils";
 import { firstParam, type RawSearchParams } from "@/lib/search-params";
 
 export const metadata: Metadata = {
@@ -211,7 +211,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                             )}
                             <div className="min-w-0">
                               {review.server ? (
-                                <Link href={`/server/${review.server.slug}#reviews`} className="block truncate font-display text-base font-extrabold hover:text-primary">
+                                <Link href={`${serverPath(review.server)}#reviews`} className="block truncate font-display text-base font-extrabold hover:text-primary">
                                   {review.server.name}
                                 </Link>
                               ) : (
@@ -226,7 +226,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                           </div>
                           <form action={deleteReviewAction}>
                             <input type="hidden" name="review_id" value={review.id} />
-                            <input type="hidden" name="slug" value={review.server?.slug ?? ""} />
+                            <input type="hidden" name="path" value={review.server ? serverPath(review.server) : ""} />
                             <SubmitButton className="btn-ghost btn-xs rounded-lg text-error" pendingText="Deleting…">
                               Delete<span className="sr-only"> review{review.title ? ` “${review.title}”` : ""} for {review.server?.name ?? "a removed server"}</span>
                             </SubmitButton>

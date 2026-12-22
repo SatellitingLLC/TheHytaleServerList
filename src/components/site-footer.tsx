@@ -5,10 +5,10 @@ import { GAMEMODES, SITE_EMAIL, SUBMISSIONS_EMAIL } from "@/lib/constants";
 
 const exploreLinks = [
   { href: "/servers", label: "Top Voted Servers" },
-  { href: "/servers/players", label: "Most Played Servers" },
-  { href: "/servers/latest", label: "Newest Servers" },
-  { href: "/servers/updated", label: "Recently Updated" },
-  { href: "/find", label: "Advanced Search" },
+  { href: "/servers?sort=players", label: "Most Played Servers" },
+  { href: "/servers?sort=newest", label: "Newest Servers" },
+  { href: "/servers?sort=updated", label: "Recently Updated" },
+  { href: "/servers", label: "Advanced Search" },
   { href: "/servers/random", label: "Random Server" },
   { href: "/your-server", label: "List Your Server" },
 ];
@@ -70,7 +70,7 @@ export function SiteFooter() {
               <h3 className="mb-3 text-xs font-extrabold uppercase tracking-[0.18em] text-base-content/65">Explore</h3>
               <ul className="space-y-2">
                 {exploreLinks.map((link) => (
-                  <li key={link.href}>
+                  <li key={`${link.label}-${link.href}`}>
                     <Link href={link.href} className="text-sm text-base-content/70 transition hover:text-primary">
                       {link.label}
                     </Link>
@@ -84,7 +84,7 @@ export function SiteFooter() {
               <ul className="space-y-2">
                 {GAMEMODES.slice(0, 8).map((mode) => (
                   <li key={mode.slug}>
-                    <Link href={`/gamemode/${mode.slug}`} className="text-sm text-base-content/70 transition hover:text-primary">
+                    <Link href={`/servers?tags=${mode.slug}`} className="text-sm text-base-content/70 transition hover:text-primary">
                       {mode.name} Servers
                     </Link>
                   </li>

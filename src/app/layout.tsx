@@ -2,10 +2,10 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Cinzel, Manrope, Roboto_Slab } from "next/font/google";
 import "./globals.css";
+import { AuthProvider } from "@/components/auth-provider";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ThemePicker } from "@/components/theme-picker";
-import { getSession } from "@/lib/auth";
 import { getSiteUrl } from "@/lib/supabase/env";
 import {
   SITE_DESCRIPTION,
@@ -34,8 +34,6 @@ const robotoSlab = Roboto_Slab({
   variable: "--font-roboto-slab",
   display: "swap",
 });
-
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
@@ -93,9 +91,7 @@ const LIGHT_THEME_JS = JSON.stringify(SYSTEM_THEME_MAP.light);
 // Runs before first paint so the stored or system theme is applied without a flash.
 const THEME_BOOTSTRAP = `(function(){function sys(){return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?${DARK_THEME_JS}:${LIGHT_THEME_JS};}try{var s=localStorage.getItem(${THEME_STORAGE_KEY_JS});var t=(s&&s!=='system')?s:sys();document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme',sys());}})();`;
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const session = await getSession();
-
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"
@@ -111,14 +107,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {THEME_BOOTSTRAP}
         </Script>
         <div className="page-aurora" aria-hidden="true" />
-        <div className="flex min-h-screen flex-col">
-          <SiteHeader session={session} />
-          <main id="main-content" tabIndex={-1} className="flex-1">
-            {children}
-          </main>
-          <SiteFooter />
-        </div>
-        <ThemePicker />
+        <AuthProvider>
+          <div className="flex min-h-screen flex-col">
+            <SiteHeader />
+            <main id="main-content" tabIndex={-1} className="flex-1">
+              {children}
+            </main>
+            <SiteFooter />
+          </div>
+          <ThemePicker />
+        </AuthProvider>
       </body>
     </html>
   );

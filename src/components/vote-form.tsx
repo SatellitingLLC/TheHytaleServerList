@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, Clock, Info, ShieldCheck, Vote } from "lucide-react";
 import { castVoteAction, type VoteState } from "@/app/actions/servers";
 import { SubmitButton } from "@/components/submit-button";
-import { formatNumber } from "@/lib/utils";
+import { formatNumber, serverPath } from "@/lib/utils";
 
 const initialState: VoteState = {};
 const CONFETTI_COLORS = ["#f6c667", "#57e2cd", "#8b7dff", "#ff7a9c", "#7ee08a", "#ffb066"];
@@ -22,6 +22,7 @@ function formatLocalDateTime(value: string | Date) {
 
 export function VoteForm({
   serverId,
+  serverNumber,
   slug,
   serverName,
   monthlyVotes,
@@ -29,6 +30,7 @@ export function VoteForm({
   loggedIn,
 }: {
   serverId: string;
+  serverNumber: number;
   slug: string;
   serverName: string;
   monthlyVotes: number;
@@ -38,6 +40,7 @@ export function VoteForm({
   const [state, formAction] = useActionState(castVoteAction, initialState);
   const [username, setUsername] = useState("");
   const [submittedAt, setSubmittedAt] = useState<number | null>(null);
+  const path = serverPath({ server_number: serverNumber, slug });
   const month = state.ok && typeof state.monthly_votes === "number" ? state.monthly_votes : monthlyVotes;
   const total = state.ok && typeof state.total_votes === "number" ? state.total_votes : totalVotes;
   const nextVoteAfterError = state.error && state.next_vote_at ? formatLocalDateTime(state.next_vote_at) : null;
@@ -107,7 +110,7 @@ export function VoteForm({
                   </span>
                 </div>
                 <div className="mt-5 flex flex-wrap gap-2">
-                  <Link href={`/server/${slug}`} className="btn btn-primary btn-sm rounded-xl font-bold">
+                  <Link href={path} className="btn btn-primary btn-sm rounded-xl font-bold">
                     Back to {serverName} <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                   <Link href="/servers" className="btn btn-outline btn-sm rounded-xl font-bold">
@@ -120,7 +123,7 @@ export function VoteForm({
         ) : (
           <form action={formAction} className="mt-6 space-y-5" onSubmit={() => setSubmittedAt(Date.now())}>
             <input type="hidden" name="server_id" value={serverId} />
-            <input type="hidden" name="slug" value={slug} />
+            <input type="hidden" name="path" value={path} />
 
             {state.error && (
               <div className="alert alert-warning rounded-2xl text-sm" role="alert">
@@ -180,7 +183,7 @@ export function VoteForm({
             {!loggedIn && (
               <p className="text-xs text-base-content/55">
                 Want to leave a review too?{" "}
-                <Link href={`/login?next=${encodeURIComponent(`/server/${slug}`)}`} className="font-bold text-primary hover:underline">
+                <Link href={`/login?next=${encodeURIComponent(path)}`} className="font-bold text-primary hover:underline">
                   Sign in or create an account
                 </Link>{" "}
                 — voting itself does not require an account.

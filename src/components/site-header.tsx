@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -17,20 +17,19 @@ import {
   UserRound,
   X,
 } from "lucide-react";
+import { useAuth } from "@/components/auth-provider";
 import { BrandLogo } from "@/components/logo";
 import { TagIcon } from "@/components/tag-icon";
-import { logoutAction } from "@/app/actions/auth";
 import { GAMEMODES } from "@/lib/constants";
-import type { SessionInfo } from "@/lib/types";
 import { cn, getInitials } from "@/lib/utils";
 
 const SERVER_LINKS = [
   { href: "/servers", label: "Top Voted Servers", hint: "Ranked by monthly votes" },
-  { href: "/servers/players", label: "Most Played", hint: "Most listed players" },
-  { href: "/servers/latest", label: "Newest Servers", hint: "Freshly added worlds" },
-  { href: "/servers/updated", label: "Recently Updated", hint: "Latest listing changes" },
+  { href: "/servers?sort=players", label: "Most Played", hint: "Most listed players" },
+  { href: "/servers?sort=newest", label: "Newest Servers", hint: "Freshly added worlds" },
+  { href: "/servers?sort=updated", label: "Recently Updated", hint: "Latest listing changes" },
   { href: "/servers/random", label: "Random Server", hint: "Let fate pick for you" },
-  { href: "/find", label: "Advanced Search", hint: "Filter by tag, region, version" },
+  { href: "/servers", label: "Search & Filter Servers", hint: "Filter by tag, region, version" },
   { href: "/countries", label: "Browse by Country", hint: "Find a low-latency world" },
   { href: "/versions", label: "Browse by Version", hint: "Match your game client" },
   { href: "/tags", label: "Browse by Tag", hint: "Every playstyle and feature" },
@@ -57,14 +56,119 @@ function closeDetails(event: MouseEvent<HTMLElement>) {
   if (details) details.open = false;
 }
 
-export function SiteHeader({ session }: { session: SessionInfo | null }) {
+function getOpenHeaderDetails(root: HTMLElement | null) {
+  return root ? Array.from(root.querySelectorAll<HTMLDetailsElement>("details[open]")) : [];
+}
+
+function closeHeaderDetailsOutside(root: HTMLElement | null, target: Node) {
+  for (const details of getOpenHeaderDetails(root)) {
+    if (!details.contains(target)) details.open = false;
+  }
+}
+
+function AccountAvatar({
+  name,
+  avatarUrl,
+  className,
+}: {
+  name: string;
+  avatarUrl?: string | null;
+  className?: string;
+}) {
+  if (avatarUrl) {
+    return <img src={avatarUrl} alt="" className={cn("shrink-0 rounded-full object-cover", className)} />;
+  }
+  return (
+    <span
+      className={cn(
+        "grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-primary to-secondary font-extrabold text-primary-content",
+        className,
+      )}
+      aria-hidden="true"
+    >
+      {getInitials(name)}
+    </span>
+  );
+}
+
+export function SiteHeader() {
   const pathname = usePathname();
+  const { session, signOut } = useAuth();
+  const headerRef = useRef<HTMLElement>(null);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const mobileToggleRef = useRef<HTMLButtonElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const closeMobile = () => setMobileOpen(false);
   const displayName = session?.profile?.display_name || session?.profile?.username || session?.user.email || "Account";
+  const avatarUrl = session?.profile?.avatar_url ?? null;
+
+  // Close any open dropdown when pressing outside it. Clicks inside a dropdown
+  // (including its summary) are left to native <details> toggling / link clicks.
+  useEffect(() => {
+    function handlePointerDown(event: PointerEvent) {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+
+      closeHeaderDetailsOutside(headerRef.current, target);
+
+      if (
+        mobileMenuRef.current &&
+        !mobileMenuRef.current.contains(target) &&
+        !mobileToggleRef.current?.contains(target)
+      ) {
+        setMobileOpen(false);
+      }
+    }
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, []);
+
+  // Opening one dropdown (by click or keyboard) closes every other open dropdown.
+  useEffect(() => {
+    function handleToggle(event: Event) {
+      const target = event.target;
+      if (!(target instanceof HTMLDetailsElement) || !target.open) return;
+      if (!headerRef.current?.contains(target)) return;
+      closeHeaderDetailsOutside(headerRef.current, target);
+    }
+
+    document.addEventListener("toggle", handleToggle, true);
+    return () => document.removeEventListener("toggle", handleToggle, true);
+  }, []);
+
+  // Escape closes an open dropdown or the mobile menu and restores focus to its trigger.
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+
+      const openDetails = getOpenHeaderDetails(headerRef.current);
+      if (openDetails.length > 0) {
+        const active = document.activeElement;
+        const owner =
+          active instanceof Node
+            ? (openDetails.find((details) => details.contains(active)) ?? openDetails[0])
+            : openDetails[0];
+
+        for (const details of openDetails) details.open = false;
+        owner.querySelector<HTMLElement>(":scope > summary")?.focus();
+        event.preventDefault();
+        return;
+      }
+
+      if (mobileOpen) {
+        setMobileOpen(false);
+        mobileToggleRef.current?.focus();
+        event.preventDefault();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [mobileOpen]);
 
   return (
-    <header className="sticky top-0 z-50">
+    <header ref={headerRef} className="sticky top-0 z-50">
       <div className="announce-bar">
         <div className="section-shell flex h-9 items-center justify-between gap-4 text-[11px] font-semibold sm:text-xs">
           <p className="flex min-w-0 items-center gap-2">
@@ -74,7 +178,7 @@ export function SiteHeader({ session }: { session: SessionInfo | null }) {
             </span>
           </p>
           <Link
-            href="/blog/hytale-update-5-full-release-breakdown"
+            href="/blog/4/hytale-update-5-full-release-breakdown"
             className="hidden shrink-0 items-center gap-1 whitespace-nowrap font-bold underline-offset-4 transition hover:underline sm:inline-flex"
           >
             Read the breakdown <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -87,12 +191,12 @@ export function SiteHeader({ session }: { session: SessionInfo | null }) {
           <BrandLogo compact onClick={closeMobile} nameClassName="font-nav-brand" />
 
           {/* Desktop navigation */}
-          <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main navigation">
+          <nav className="hidden items-center gap-2.5 lg:flex xl:gap-3" aria-label="Main navigation">
             <details className="dropdown">
               <summary
                 className={cn(
                   "btn btn-ghost btn-sm list-none gap-1 rounded-xl px-3 font-bold [&::-webkit-details-marker]:hidden",
-                  pathname.startsWith("/servers") || pathname.startsWith("/find") || pathname.startsWith("/country") || pathname.startsWith("/version") || pathname.startsWith("/tag")
+                  pathname.startsWith("/servers") || pathname.startsWith("/country") || pathname.startsWith("/version") || pathname.startsWith("/tag")
                     ? "bg-base-content/8 text-base-content"
                     : "text-base-content/75",
                 )}
@@ -103,7 +207,7 @@ export function SiteHeader({ session }: { session: SessionInfo | null }) {
                 <div className="grid grid-cols-2 gap-0.5">
                   {SERVER_LINKS.map((item) => (
                     <Link
-                      key={item.href}
+                      key={`${item.label}-${item.href}`}
                       href={item.href}
                       onClick={closeDetails}
                       className="rounded-xl px-3 py-2.5 transition-colors hover:bg-base-content/6"
@@ -117,7 +221,7 @@ export function SiteHeader({ session }: { session: SessionInfo | null }) {
                   <span className="text-xs font-semibold text-base-content/75">
                     Not sure where to start? Let our filters guide you.
                   </span>
-                  <Link href="/find" onClick={closeDetails} className="btn btn-primary btn-xs rounded-lg">
+                  <Link href="/servers" onClick={closeDetails} className="btn btn-primary btn-xs rounded-lg">
                     Find a server
                   </Link>
                 </div>
@@ -138,7 +242,7 @@ export function SiteHeader({ session }: { session: SessionInfo | null }) {
                   {GAMEMODES.map((mode) => (
                     <Link
                       key={mode.slug}
-                      href={`/gamemode/${mode.slug}`}
+                      href={`/servers?tags=${mode.slug}`}
                       onClick={closeDetails}
                       className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 transition-colors hover:bg-base-content/6"
                     >
@@ -159,32 +263,11 @@ export function SiteHeader({ session }: { session: SessionInfo | null }) {
               </div>
             </details>
 
-            <Link
-              href="/blog"
-              onClick={closeMobile}
-              className={cn(
-                "btn btn-ghost btn-sm rounded-xl px-3 font-bold",
-                pathname.startsWith("/blog") ? "bg-base-content/8 text-base-content" : "text-base-content/75",
-              )}
-            >
-              Blog
-            </Link>
-            <Link
-              href="/media"
-              onClick={closeMobile}
-              className={cn(
-                "btn btn-ghost btn-sm rounded-xl px-3 font-bold",
-                pathname.startsWith("/media") ? "bg-base-content/8 text-base-content" : "text-base-content/75",
-              )}
-            >
-              Media
-            </Link>
-
             <details className="dropdown">
               <summary
                 className={cn(
                   "btn btn-ghost btn-sm list-none gap-1 rounded-xl px-3 font-bold [&::-webkit-details-marker]:hidden",
-                  ["/stats", "/about", "/partners"].some((p) => pathname.startsWith(p))
+                  ["/blog", "/media", "/stats", "/about", "/partners"].some((p) => pathname.startsWith(p))
                     ? "bg-base-content/8 text-base-content"
                     : "text-base-content/75",
                 )}
@@ -234,9 +317,9 @@ export function SiteHeader({ session }: { session: SessionInfo | null }) {
           </nav>
 
           {/* Right actions */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <Link
-              href="/find"
+              href="/servers"
               className="btn btn-ghost btn-sm btn-circle"
               aria-label="Search servers"
               title="Search servers"
@@ -250,9 +333,7 @@ export function SiteHeader({ session }: { session: SessionInfo | null }) {
                   className="btn btn-ghost btn-sm list-none gap-2 rounded-xl px-2 [&::-webkit-details-marker]:hidden"
                   aria-label="Account menu"
                 >
-                  <span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-primary to-secondary text-xs font-extrabold text-primary-content">
-                    {getInitials(displayName)}
-                  </span>
+                  <AccountAvatar name={displayName} avatarUrl={avatarUrl} className="h-8 w-8 text-xs" />
                   <span className="hidden max-w-[7rem] truncate text-xs font-bold xl:inline">{displayName}</span>
                   <ChevronDown className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
                 </summary>
@@ -267,28 +348,30 @@ export function SiteHeader({ session }: { session: SessionInfo | null }) {
                     )}
                   </div>
                   <div className="my-1 h-px bg-base-content/10" />
-                  <Link href="/account" className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold hover:bg-base-content/6">
+                  <Link href="/account" onClick={closeDetails} className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold hover:bg-base-content/6">
                     <UserRound className="h-4 w-4 opacity-70" aria-hidden="true" /> My account
                   </Link>
                   {session.isAdmin && (
                     <>
-                      <Link href="/admin" className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold hover:bg-base-content/6">
+                      <Link href="/admin" onClick={closeDetails} className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold hover:bg-base-content/6">
                         <LayoutDashboard className="h-4 w-4 opacity-70" aria-hidden="true" /> Admin dashboard
                       </Link>
-                      <Link href="/admin/servers/new" className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold hover:bg-base-content/6">
+                      <Link href="/admin/servers/new" onClick={closeDetails} className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold hover:bg-base-content/6">
                         <PlusCircle className="h-4 w-4 opacity-70" aria-hidden="true" /> Add a server
                       </Link>
                     </>
                   )}
                   <div className="my-1 h-px bg-base-content/10" />
-                  <form action={logoutAction}>
-                    <button
-                      type="submit"
-                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-semibold text-error hover:bg-error/10"
-                    >
-                      <LogOut className="h-4 w-4" aria-hidden="true" /> Sign out
-                    </button>
-                  </form>
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      closeDetails(event);
+                      void signOut();
+                    }}
+                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-semibold text-error hover:bg-error/10"
+                  >
+                    <LogOut className="h-4 w-4" aria-hidden="true" /> Sign out
+                  </button>
                 </div>
               </details>
             ) : (
@@ -302,6 +385,7 @@ export function SiteHeader({ session }: { session: SessionInfo | null }) {
             </Link>
 
             <button
+              ref={mobileToggleRef}
               type="button"
               className="btn btn-ghost btn-sm btn-square lg:hidden"
               onClick={() => setMobileOpen((value) => !value)}
@@ -318,12 +402,13 @@ export function SiteHeader({ session }: { session: SessionInfo | null }) {
       {/* Mobile menu */}
       {mobileOpen && (
         <div
+          ref={mobileMenuRef}
           id="mobile-menu"
           className="thin-scroll absolute inset-x-0 top-full max-h-[calc(100vh-6.5rem)] overflow-y-auto border-b border-base-content/10 bg-base-100/98 shadow-2xl backdrop-blur-xl lg:hidden"
         >
           <div className="section-shell space-y-5 py-5">
             <Link
-              href="/find"
+              href="/servers"
               onClick={closeMobile}
               className="input input-bordered flex w-full items-center gap-2 rounded-xl"
             >
@@ -345,7 +430,7 @@ export function SiteHeader({ session }: { session: SessionInfo | null }) {
               <div className="grid grid-cols-2 gap-1">
                 {SERVER_LINKS.map((item) => (
                   <Link
-                    key={item.href}
+                    key={`${item.label}-${item.href}`}
                     href={item.href}
                     onClick={closeMobile}
                     className="rounded-xl px-3 py-2 text-sm font-semibold hover:bg-base-content/6"
@@ -362,7 +447,7 @@ export function SiteHeader({ session }: { session: SessionInfo | null }) {
                 {GAMEMODES.map((mode) => (
                   <Link
                     key={mode.slug}
-                    href={`/gamemode/${mode.slug}`}
+                    href={`/servers?tags=${mode.slug}`}
                     onClick={closeMobile}
                     className="chip"
                   >
@@ -410,9 +495,7 @@ export function SiteHeader({ session }: { session: SessionInfo | null }) {
             {session ? (
               <div className="space-y-2">
                 <div className="flex items-center gap-3 rounded-2xl bg-base-content/5 p-3">
-                  <span className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-primary to-secondary text-sm font-extrabold text-primary-content">
-                    {getInitials(displayName)}
-                  </span>
+                  <AccountAvatar name={displayName} avatarUrl={avatarUrl} className="h-10 w-10 text-sm" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold">{displayName}</p>
                     <p className="truncate text-xs text-base-content/65">{session.user.email}</p>
@@ -433,11 +516,16 @@ export function SiteHeader({ session }: { session: SessionInfo | null }) {
                     </Link>
                   )}
                 </div>
-                <form action={logoutAction}>
-                  <button type="submit" className="btn btn-ghost btn-sm w-full rounded-xl text-error">
-                    <LogOut className="h-4 w-4" aria-hidden="true" /> Sign out
-                  </button>
-                </form>
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeMobile();
+                    void signOut();
+                  }}
+                  className="btn btn-ghost btn-sm w-full rounded-xl text-error"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" /> Sign out
+                </button>
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-2">

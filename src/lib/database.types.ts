@@ -71,14 +71,14 @@ isOneToOne: false
                   ]
                 },"posts": {
                   Row: {
-                    "author_id": string | null,"author_name": string,"category": string,"content": string,"cover_url": string | null,"created_at": string,"excerpt": string,"id": string,"published": boolean,"published_at": string,"read_minutes": number,"slug": string,"title": string,"updated_at": string
+                    "author_id": string | null,"author_name": string,"category": string,"content": string,"cover_url": string | null,"created_at": string,"excerpt": string,"id": string,"post_number": number,"published": boolean,"published_at": string,"read_minutes": number,"slug": string,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "author_id"?: string | null,"author_name"?: string,"category"?: string,"content"?: string,"cover_url"?: string | null,"created_at"?: string,"excerpt"?: string,"id"?: string,"published"?: boolean,"published_at"?: string,"read_minutes"?: number,"slug": string,"title": string,"updated_at"?: string
+                    "author_id"?: string | null,"author_name"?: string,"category"?: string,"content"?: string,"cover_url"?: string | null,"created_at"?: string,"excerpt"?: string,"id"?: string,"post_number"?: number,"published"?: boolean,"published_at"?: string,"read_minutes"?: number,"slug": string,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "author_id"?: string | null,"author_name"?: string,"category"?: string,"content"?: string,"cover_url"?: string | null,"created_at"?: string,"excerpt"?: string,"id"?: string,"published"?: boolean,"published_at"?: string,"read_minutes"?: number,"slug"?: string,"title"?: string,"updated_at"?: string
+                    "author_id"?: string | null,"author_name"?: string,"category"?: string,"content"?: string,"cover_url"?: string | null,"created_at"?: string,"excerpt"?: string,"id"?: string,"post_number"?: number,"published"?: boolean,"published_at"?: string,"read_minutes"?: number,"slug"?: string,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -149,16 +149,36 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
-                },"servers": {
+                },"server_votifier_configs": {
                   Row: {
-                    "banner_url": string | null,"country_code": string,"country_name": string,"created_at": string,"description": string,"discord_url": string | null,"favorite_count": number,"featured": boolean,"icon_url": string | null,"id": string,"ip": string,"join_count": number,"last_ping_at": string,"max_players": number,"monthly_votes": number,"name": string,"owner_id": string | null,"players_online": number,"port": number | null,"published": boolean,"rating_average": number,"rating_count": number,"slug": string,"sponsored": boolean,"status": string,"tagline": string,"tags": (string)[],"total_votes": number,"twitter_url": string | null,"updated_at": string,"uptime": number,"version": string,"video_url": string | null,"view_count": number,"website_url": string | null,"youtube_url": string | null
+                    "enabled": boolean,"host": string | null,"last_attempt_at": string | null,"last_error": string | null,"last_status": string | null,"port": number,"protocol": string,"public_key": string | null,"server_id": string,"token": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "banner_url"?: string | null,"country_code"?: string,"country_name"?: string,"created_at"?: string,"description"?: string,"discord_url"?: string | null,"favorite_count"?: number,"featured"?: boolean,"icon_url"?: string | null,"id"?: string,"ip": string,"join_count"?: number,"last_ping_at"?: string,"max_players"?: number,"monthly_votes"?: number,"name": string,"owner_id"?: string | null,"players_online"?: number,"port"?: number | null,"published"?: boolean,"rating_average"?: number,"rating_count"?: number,"slug": string,"sponsored"?: boolean,"status"?: string,"tagline": string,"tags"?: (string)[],"total_votes"?: number,"twitter_url"?: string | null,"updated_at"?: string,"uptime"?: number,"version"?: string,"video_url"?: string | null,"view_count"?: number,"website_url"?: string | null,"youtube_url"?: string | null
+                    "enabled"?: boolean,"host"?: string | null,"last_attempt_at"?: string | null,"last_error"?: string | null,"last_status"?: string | null,"port"?: number,"protocol"?: string,"public_key"?: string | null,"server_id": string,"token"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "banner_url"?: string | null,"country_code"?: string,"country_name"?: string,"created_at"?: string,"description"?: string,"discord_url"?: string | null,"favorite_count"?: number,"featured"?: boolean,"icon_url"?: string | null,"id"?: string,"ip"?: string,"join_count"?: number,"last_ping_at"?: string,"max_players"?: number,"monthly_votes"?: number,"name"?: string,"owner_id"?: string | null,"players_online"?: number,"port"?: number | null,"published"?: boolean,"rating_average"?: number,"rating_count"?: number,"slug"?: string,"sponsored"?: boolean,"status"?: string,"tagline"?: string,"tags"?: (string)[],"total_votes"?: number,"twitter_url"?: string | null,"updated_at"?: string,"uptime"?: number,"version"?: string,"video_url"?: string | null,"view_count"?: number,"website_url"?: string | null,"youtube_url"?: string | null
+                    "enabled"?: boolean,"host"?: string | null,"last_attempt_at"?: string | null,"last_error"?: string | null,"last_status"?: string | null,"port"?: number,"protocol"?: string,"public_key"?: string | null,"server_id"?: string,"token"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "server_votifier_configs_server_id_fkey"
+      columns: ["server_id"]
+isOneToOne: true
+      referencedRelation: "servers"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"servers": {
+                  Row: {
+                    "banner_url": string | null,"country_code": string,"country_name": string,"created_at": string,"description": string,"discord_url": string | null,"faq_enabled": boolean,"favorite_count": number,"featured": boolean,"icon_url": string | null,"id": string,"ip": string,"join_count": number,"last_ping_at": string,"max_players": number,"monthly_votes": number,"name": string,"owner_id": string | null,"players_online": number,"port": number | null,"published": boolean,"rating_average": number,"rating_count": number,"server_number": number,"slug": string,"sponsored": boolean,"status": string,"tagline": string,"tags": (string)[],"total_votes": number,"twitter_url": string | null,"updated_at": string,"uptime": number,"version": string,"video_url": string | null,"view_count": number,"website_url": string | null,"youtube_url": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "banner_url"?: string | null,"country_code"?: string,"country_name"?: string,"created_at"?: string,"description"?: string,"discord_url"?: string | null,"faq_enabled"?: boolean,"favorite_count"?: number,"featured"?: boolean,"icon_url"?: string | null,"id"?: string,"ip": string,"join_count"?: number,"last_ping_at"?: string,"max_players"?: number,"monthly_votes"?: number,"name": string,"owner_id"?: string | null,"players_online"?: number,"port"?: number | null,"published"?: boolean,"rating_average"?: number,"rating_count"?: number,"server_number"?: number,"slug": string,"sponsored"?: boolean,"status"?: string,"tagline": string,"tags"?: (string)[],"total_votes"?: number,"twitter_url"?: string | null,"updated_at"?: string,"uptime"?: number,"version"?: string,"video_url"?: string | null,"view_count"?: number,"website_url"?: string | null,"youtube_url"?: string | null
+                  }
+                  Update: {
+                    "banner_url"?: string | null,"country_code"?: string,"country_name"?: string,"created_at"?: string,"description"?: string,"discord_url"?: string | null,"faq_enabled"?: boolean,"favorite_count"?: number,"featured"?: boolean,"icon_url"?: string | null,"id"?: string,"ip"?: string,"join_count"?: number,"last_ping_at"?: string,"max_players"?: number,"monthly_votes"?: number,"name"?: string,"owner_id"?: string | null,"players_online"?: number,"port"?: number | null,"published"?: boolean,"rating_average"?: number,"rating_count"?: number,"server_number"?: number,"slug"?: string,"sponsored"?: boolean,"status"?: string,"tagline"?: string,"tags"?: (string)[],"total_votes"?: number,"twitter_url"?: string | null,"updated_at"?: string,"uptime"?: number,"version"?: string,"video_url"?: string | null,"view_count"?: number,"website_url"?: string | null,"youtube_url"?: string | null
                   }
                   Relationships: [
                     {
@@ -183,6 +203,26 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "votes_server_id_fkey"
+      columns: ["server_id"]
+isOneToOne: false
+      referencedRelation: "servers"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"votifier_deliveries": {
+                  Row: {
+                    "attempted_at": string,"delivered_at": string | null,"error": string | null,"id": number,"protocol": string | null,"server_id": string,"status": string | null,"username": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempted_at"?: string,"delivered_at"?: string | null,"error"?: string | null,"id"?: number,"protocol"?: string | null,"server_id": string,"status"?: string | null,"username"?: string | null
+                  }
+                  Update: {
+                    "attempted_at"?: string,"delivered_at"?: string | null,"error"?: string | null,"id"?: number,"protocol"?: string | null,"server_id"?: string,"status"?: string | null,"username"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "votifier_deliveries_server_id_fkey"
       columns: ["server_id"]
 isOneToOne: false
       referencedRelation: "servers"

@@ -9,7 +9,12 @@ export type ServerListResult = {
   perPage: number;
   totalPages: number;
 };
-export type AdminServer = ServerRow & { api_key: string | null };
+export type ServerVotifierConfigRow = Database["public"]["Tables"]["server_votifier_configs"]["Row"];
+export type VotifierDeliveryRow = Database["public"]["Tables"]["votifier_deliveries"]["Row"];
+export type AdminServer = ServerRow & {
+  api_key: string | null;
+  votifier_config: ServerVotifierConfigRow | null;
+};
 export type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
 export type ReviewRow = Database["public"]["Tables"]["reviews"]["Row"];
 export type PostRow = Database["public"]["Tables"]["posts"]["Row"];
@@ -21,6 +26,7 @@ export type UserRole = Database["public"]["Enums"]["user_role"];
 export type ServerLite = Pick<
   ServerRow,
   | "id"
+  | "server_number"
   | "slug"
   | "name"
   | "tagline"

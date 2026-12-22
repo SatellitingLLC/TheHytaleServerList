@@ -4,6 +4,7 @@ import { createHmac } from "node:crypto";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient, hasSecretKey } from "@/lib/supabase/admin";
 import { getSession, requireAdmin } from "@/lib/auth";
@@ -13,11 +14,27 @@ import {
   EXTRA_TAGS,
   VERSIONS,
 } from "@/lib/constants";
-import { slugify } from "@/lib/utils";
+import { slugify, serverPath } from "@/lib/utils";
 import { isHttpUrl, isSafeImageRef } from "@/lib/validation";
+import { deliverVotifierVote } from "@/lib/votifier-delivery";
+import {
+  normalizeVoterAddress,
+  normalizeVotifierHost,
+  normalizeVotifierToken,
+  parseVotifierPort,
+  validateVotifierPublicKey,
+  VotifierError,
+} from "@/lib/votifier";
 import type { ActionState } from "@/lib/types";
 
 const ALLOWED_TAGS = new Set([...GAMEMODES.map((g) => g.slug), ...EXTRA_TAGS.map((t) => t.slug)]);
+const SERVER_PATH_RE = /^\/server\/[1-9]\d{0,9}\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** Canonical detail path submitted by forms: /server/<number>/<slug>. */
+function formServerPath(formData: FormData): string | null {
+  const raw = String(formData.get("path") ?? "").trim();
+  return SERVER_PATH_RE.test(raw) ? raw : null;
+}
 
 export type VoteState = {
   ok?: boolean;
@@ -36,7 +53,7 @@ export type ReviewState = ActionState;
 
 export async function castVoteAction(_prev: VoteState, formData: FormData): Promise<VoteState> {
   const serverId = String(formData.get("server_id") ?? "");
-  const slug = String(formData.get("slug") ?? "");
+  const path = formServerPath(formData);
   const username = String(formData.get("username") ?? "").trim();
 
   if (username.length < 2 || username.length > 32) {
@@ -89,9 +106,9 @@ export async function castVoteAction(_prev: VoteState, formData: FormData): Prom
     next_vote_at?: string;
   };
 
-  if (slug) {
-    revalidatePath(`/server/${slug}`);
-    revalidatePath(`/server/${slug}/vote`);
+  if (path) {
+    revalidatePath(path);
+    revalidatePath(`${path}/vote`);
     revalidatePath("/servers");
     revalidatePath("/");
   }
@@ -99,6 +116,13 @@ export async function castVoteAction(_prev: VoteState, formData: FormData): Prom
   if (!result.ok) {
     return { ok: false, error: result.message, next_vote_at: result.next_vote_at };
   }
+
+  // Push the successful vote to the server's Votifier listener after the
+  // response is sent. Delivery is single-attempt and never affects the vote.
+  const voterAddress = normalizeVoterAddress(clientIp);
+  after(async () => {
+    await deliverVotifierVote({ serverId, username, address: voterAddress });
+  });
 
   return {
     ok: true,
@@ -117,7 +141,7 @@ export async function submitReviewAction(_prev: ReviewState, formData: FormData)
   if (!session) return { error: "Please sign in to leave a review." };
 
   const serverId = String(formData.get("server_id") ?? "");
-  const slug = String(formData.get("slug") ?? "");
+  const path = formServerPath(formData);
   const rating = Number(formData.get("rating") ?? 0);
   const title = String(formData.get("title") ?? "").trim();
   const body = String(formData.get("body") ?? "").trim();
@@ -151,8 +175,8 @@ export async function submitReviewAction(_prev: ReviewState, formData: FormData)
     return { error: "Could not publish your review right now. Please try again." };
   }
 
-  if (slug) {
-    revalidatePath(`/server/${slug}`);
+  if (path) {
+    revalidatePath(path);
     revalidatePath("/servers");
     revalidatePath("/");
   }
@@ -164,14 +188,14 @@ export async function deleteReviewAction(formData: FormData): Promise<void> {
   if (!session) redirect("/login");
 
   const reviewId = String(formData.get("review_id") ?? "");
-  const slug = String(formData.get("slug") ?? "");
+  const path = formServerPath(formData);
   if (!reviewId) return;
 
   const supabase = await createClient();
   await supabase.from("reviews").delete().eq("id", reviewId);
 
-  if (slug) {
-    revalidatePath(`/server/${slug}`);
+  if (path) {
+    revalidatePath(path);
   }
   revalidatePath("/account");
   revalidatePath("/servers");
@@ -185,9 +209,9 @@ export async function deleteReviewAction(formData: FormData): Promise<void> {
 export async function toggleFavoriteAction(formData: FormData): Promise<void> {
   const session = await getSession();
   const serverId = String(formData.get("server_id") ?? "");
-  const slug = String(formData.get("slug") ?? "");
+  const path = formServerPath(formData);
   if (!session) {
-    redirect(`/login?next=${encodeURIComponent(slug ? `/server/${slug}` : "/account")}`);
+    redirect(`/login?next=${encodeURIComponent(path ?? "/account")}`);
   }
   if (!serverId) return;
 
@@ -205,7 +229,7 @@ export async function toggleFavoriteAction(formData: FormData): Promise<void> {
     await supabase.from("favorites").insert({ user_id: session.user.id, server_id: serverId });
   }
 
-  if (slug) revalidatePath(`/server/${slug}`);
+  if (path) revalidatePath(path);
   revalidatePath("/account");
   revalidatePath("/servers");
 }
@@ -228,6 +252,93 @@ export async function incrementServerViewAction(slug: string): Promise<void> {
 /* -------------------------------------------------------------------------- */
 /* Admin: server create / update / delete                                     */
 /* -------------------------------------------------------------------------- */
+
+type VotifierFormConfig = {
+  enabled: boolean;
+  protocol: "v1" | "v2";
+  host: string | null;
+  port: number;
+  token: string | null;
+  publicKey: string | null;
+};
+
+function parseVotifierForm(
+  formData: FormData,
+):
+  | { ok: true; value: VotifierFormConfig }
+  | { ok: false; error: string; fieldErrors: Record<string, string> } {
+  const enabled = formData.get("votifier_enabled") === "on";
+  const rawProtocol = String(formData.get("votifier_protocol") ?? "v2").trim().toLowerCase();
+  const fieldErrors: Record<string, string> = {};
+
+  let protocol: "v1" | "v2" | null = null;
+  if (rawProtocol === "v1" || rawProtocol === "v2") {
+    protocol = rawProtocol;
+  } else {
+    fieldErrors.votifier_protocol = "Choose Votifier V2 (recommended) or V1 (legacy).";
+  }
+
+  const rawHost = String(formData.get("votifier_host") ?? "").trim();
+  let host: string | null = null;
+  if (rawHost) {
+    try {
+      host = normalizeVotifierHost(rawHost);
+    } catch (error) {
+      fieldErrors.votifier_host =
+        error instanceof VotifierError ? error.message : "Enter a valid hostname or IP address.";
+    }
+  } else if (enabled) {
+    fieldErrors.votifier_host = "Enter the public hostname or IP of your Votifier listener.";
+  }
+
+  let port = 8192;
+  try {
+    port = parseVotifierPort(String(formData.get("votifier_port") ?? "").trim());
+  } catch (error) {
+    fieldErrors.votifier_port =
+      error instanceof VotifierError ? error.message : "Port must be a whole number between 1 and 65535.";
+  }
+
+  const rawToken = String(formData.get("votifier_token") ?? "").trim();
+  let token: string | null = null;
+  if (rawToken) {
+    try {
+      token = normalizeVotifierToken(rawToken);
+    } catch (error) {
+      fieldErrors.votifier_token =
+        error instanceof VotifierError ? error.message : "Enter a valid V2 token.";
+    }
+  } else if (enabled && protocol === "v2") {
+    fieldErrors.votifier_token = "Generate or paste a V2 token (at least 16 characters).";
+  }
+
+  const rawPublicKey = String(formData.get("votifier_public_key") ?? "").trim();
+  let publicKey: string | null = null;
+  if (rawPublicKey) {
+    try {
+      publicKey = validateVotifierPublicKey(rawPublicKey);
+    } catch (error) {
+      fieldErrors.votifier_public_key =
+        error instanceof VotifierError ? error.message : "Enter a valid RSA public key.";
+    }
+  } else if (enabled && protocol === "v1") {
+    fieldErrors.votifier_public_key = "Paste the RSA public key from your listener mod (rsa/public.key).";
+  }
+
+  const firstError = Object.values(fieldErrors)[0];
+  if (!protocol || firstError) {
+    return {
+      ok: false,
+      error: firstError ?? "Check your Votifier settings.",
+      fieldErrors,
+    };
+  }
+
+  return {
+    ok: true,
+    value: { enabled, protocol, host, port, token, publicKey },
+  };
+}
 
 export async function saveServerAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const session = await requireAdmin();
@@ -256,9 +367,13 @@ export async function saveServerAction(_prev: ActionState, formData: FormData): 
   const featured = formData.get("featured") === "on";
   const sponsored = formData.get("sponsored") === "on";
   const published = formData.get("published") === "on";
+  const faqEnabled = formData.get("faq_enabled") === "on";
+  const rawServerNumber = String(formData.get("server_number") ?? "").trim();
+  const formServerNumber = /^[1-9]\d{0,9}$/.test(rawServerNumber) ? Number.parseInt(rawServerNumber, 10) : null;
 
   if (name.length < 2 || name.length > 60) return { error: "Server name must be 2–60 characters." };
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return { error: "Slug may only contain lowercase letters, numbers and single hyphens." };
+  if (slug === "vote" || slug === "add") return { error: "The slugs \"vote\" and \"add\" are reserved. Choose a different slug." };
   if (!ip || /\s/.test(ip) || ip.length > 120) return { error: "Enter a valid hostname or IP address (no spaces)." };
   const port = portRaw ? Number(portRaw) : null;
   if (port !== null && (!Number.isInteger(port) || port < 1 || port > 65535)) return { error: "Port must be a whole number between 1 and 65535, or left blank." };
@@ -286,6 +401,12 @@ export async function saveServerAction(_prev: ActionState, formData: FormData): 
     if (value && !isHttpUrl(value)) return { error: `${label} must be a full http(s) URL.` };
   }
 
+  const votifierResult = parseVotifierForm(formData);
+  if (!votifierResult.ok) {
+    return { error: votifierResult.error, fieldErrors: votifierResult.fieldErrors };
+  }
+  const votifier = votifierResult.value;
+
   const payload = {
     slug,
     name,
@@ -311,26 +432,72 @@ export async function saveServerAction(_prev: ActionState, formData: FormData): 
     featured,
     sponsored,
     published,
+    faq_enabled: faqEnabled,
     updated_at: new Date().toISOString(),
     last_ping_at: new Date().toISOString(),
   };
 
   const supabase = await createClient();
+  let savedServerId: string | null = null;
 
   if (id) {
+    const { data: existing, error: existingError } = await supabase
+      .from("servers")
+      .select("server_number, slug")
+      .eq("id", id)
+      .maybeSingle();
+    if (existingError) return { error: `Could not save server: ${existingError.message}` };
+
     const { error } = await supabase.from("servers").update(payload).eq("id", id);
     if (error) {
       if (error.code === "23505") return { error: "A server with that slug already exists. Choose a different slug." };
       return { error: `Could not save server: ${error.message}` };
     }
+    if (existing) {
+      savedServerId = id;
+      revalidatePath(serverPath({ server_number: existing.server_number, slug }));
+      if (existing.slug !== slug) revalidatePath(serverPath(existing));
+    } else if (formServerNumber) {
+      revalidatePath(serverPath({ server_number: formServerNumber, slug }));
+    }
   } else {
-    const { error } = await supabase.from("servers").insert({
-      ...payload,
-      owner_id: session.user.id,
-    });
+    const { data: created, error } = await supabase
+      .from("servers")
+      .insert({
+        ...payload,
+        owner_id: session.user.id,
+      })
+      .select("id, server_number, slug")
+      .single();
     if (error) {
       if (error.code === "23505") return { error: "A server with that slug already exists. Choose a different slug." };
       return { error: `Could not create server: ${error.message}` };
+    }
+    if (created) {
+      savedServerId = created.id;
+      revalidatePath(serverPath(created));
+    }
+  }
+
+  if (savedServerId) {
+    const { error: votifierError } = await supabase.from("server_votifier_configs").upsert(
+      {
+        server_id: savedServerId,
+        enabled: votifier.enabled,
+        protocol: votifier.protocol,
+        host: votifier.host,
+        port: votifier.port,
+        public_key: votifier.publicKey,
+        token: votifier.token,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "server_id" },
+    );
+    if (votifierError) {
+      console.error("Could not save Votifier config:", votifierError.code ?? "database error");
+      return {
+        error: `Server saved, but the Votifier settings could not be saved: ${votifierError.message}`,
+      };
     }
   }
 
@@ -338,14 +505,13 @@ export async function saveServerAction(_prev: ActionState, formData: FormData): 
   revalidatePath("/servers");
   revalidatePath("/admin");
   revalidatePath("/admin/servers");
-  revalidatePath(`/server/${slug}`);
   redirect(`/admin/servers?saved=${id ? "updated" : "created"}`);
 }
 
 export async function deleteServerAction(formData: FormData): Promise<void> {
   await requireAdmin("/admin/servers");
   const id = String(formData.get("id") ?? "");
-  const slug = String(formData.get("slug") ?? "");
+  const path = formServerPath(formData);
   if (!id) return;
 
   const supabase = await createClient();
@@ -355,6 +521,6 @@ export async function deleteServerAction(formData: FormData): Promise<void> {
   revalidatePath("/servers");
   revalidatePath("/admin");
   revalidatePath("/admin/servers");
-  if (slug) revalidatePath(`/server/${slug}`);
+  if (path) revalidatePath(path);
   redirect("/admin/servers?deleted=1");
 }

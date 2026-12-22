@@ -4,11 +4,12 @@ import { CopyAddressField } from "@/components/copy-address-button";
 import { Flag, RatingStars, ServerBanner, ServerIcon } from "@/components/ui";
 import { tagLabel } from "@/lib/constants";
 import type { ServerLite, ServerPublic } from "@/lib/types";
-import { cn, formatCompact, formatNumber, medalClass } from "@/lib/utils";
+import { cn, formatCompact, formatNumber, medalClass, serverPath, serverVotePath } from "@/lib/utils";
 
 type MiniServer = Pick<
   ServerLite,
   | "slug"
+  | "server_number"
   | "name"
   | "icon_url"
   | "country_code"
@@ -33,6 +34,7 @@ export function ServerRankCard({
 }) {
   const shownTags = server.tags.slice(0, 4);
   const extraTags = server.tags.length - shownTags.length;
+  const detailHref = serverPath(server);
 
   return (
     <article className={cn("@container surface card-lift group relative overflow-hidden rounded-3xl", className)}>
@@ -41,7 +43,7 @@ export function ServerRankCard({
         <div className="flex min-w-0 flex-col gap-2.5 @min-[800px]:col-start-1 @min-[800px]:row-start-1">
           <div className="flex min-w-0 items-center gap-3">
             <div className="relative shrink-0">
-              <Link href={`/server/${server.slug}`} className="block" tabIndex={-1} aria-hidden="true">
+              <Link href={detailHref} className="block" tabIndex={-1} aria-hidden="true">
                 <ServerIcon server={server} size={56} className="rounded-2xl" />
               </Link>
               <span
@@ -55,7 +57,7 @@ export function ServerRankCard({
             </div>
 
             <div className="min-w-0 flex-1">
-              <Link href={`/server/${server.slug}`} className="block min-w-0">
+              <Link href={detailHref} className="block min-w-0">
                 <h3 className="font-display text-lg font-extrabold leading-tight tracking-tight transition-colors group-hover:text-primary sm:text-xl">
                   {server.name}
                 </h3>
@@ -71,7 +73,7 @@ export function ServerRankCard({
 
         {/* Centered horizontal banner strip */}
         <Link
-          href={`/server/${server.slug}`}
+          href={detailHref}
           aria-label={`View ${server.name}`}
           className="mx-auto block w-full max-w-[468px] overflow-hidden rounded-lg ring-1 ring-base-content/10 @min-[800px]:col-start-2 @min-[800px]:row-start-1"
         >
@@ -115,7 +117,7 @@ export function ServerRankCard({
             <p className="clamp-2 text-sm leading-relaxed text-base-content/65">{server.tagline}</p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {shownTags.map((tag) => (
-                <Link key={tag} href={`/tag/${tag}`} className="chip">
+                <Link key={tag} href={`/servers?tags=${encodeURIComponent(tag)}`} className="chip">
                   {tagLabel(tag)}
                 </Link>
               ))}
@@ -124,11 +126,11 @@ export function ServerRankCard({
           </div>
 
           <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <Link href={`/server/${server.slug}/vote`} className="btn btn-primary btn-sm gap-1.5 rounded-xl font-bold">
+            <Link href={serverVotePath(server)} className="btn btn-primary btn-sm gap-1.5 rounded-xl font-bold">
               <Vote className="h-4 w-4" aria-hidden="true" /> Vote
             </Link>
             <Link
-              href={`/server/${server.slug}`}
+              href={detailHref}
               className="btn btn-ghost btn-sm gap-1 rounded-xl font-bold text-base-content/70 hover:text-base-content"
             >
               Details <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -155,7 +157,7 @@ export function ServerMiniCard({
 }) {
   return (
     <Link
-      href={`/server/${server.slug}`}
+      href={serverPath(server)}
       className={cn("surface card-lift group flex items-center gap-2.5 rounded-2xl p-3", className)}
     >
       <div className="relative shrink-0">

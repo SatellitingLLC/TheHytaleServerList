@@ -1,30 +1,60 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CalendarDays, Clock, Pencil, ShieldCheck } from "lucide-react";
+import { ArrowLeft, CalendarDays, Clock, ShieldCheck } from "lucide-react";
+import { AdminPostEditLink } from "@/components/admin-quick-links";
 import { CopyTextButton } from "@/components/copy-text-button";
 import { Markdown } from "@/components/markdown";
 import { PostCard } from "@/components/post-card";
 import { Breadcrumbs, SectionHeading } from "@/components/ui";
-import { getSession } from "@/lib/auth";
-import { getPostBySlug, getRelatedPosts } from "@/lib/data";
+import { getPostByNumber, getPublishedPostRefs, getRelatedPosts } from "@/lib/data";
 import { getSiteUrl } from "@/lib/supabase/env";
-import { formatDate, getInitials } from "@/lib/utils";
+import { formatDate, getInitials, postPath } from "@/lib/utils";
 
-type Params = Promise<{ slug: string }>;
+export const dynamic = "force-static";
+export const dynamicParams = true;
+export const revalidate = 300;
+
+type Params = Promise<{ number: string; slug?: string[] }>;
+
+function parsePostNumber(raw: string) {
+  if (!/^[1-9]\d*$/.test(raw)) return null;
+  const value = Number.parseInt(raw, 10);
+  return Number.isSafeInteger(value) ? value : null;
+}
+
+export async function generateStaticParams(): Promise<{ number: string; slug?: string[] }[]> {
+  const posts = await getPublishedPostRefs();
+  return posts.flatMap((post) => {
+    const number = String(post.post_number);
+    // `slug: []` generates the bare /blog/<number> URL; an empty catch-all is
+    // treated as omitted by Next's static path interpolation.
+    return [
+      { number, slug: [post.slug] },
+      { number, slug: [] },
+    ];
+  });
+}
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { slug } = await params;
-  const post = await getPostBySlug(slug);
+  const { number } = await params;
+  const postNumber = parsePostNumber(number);
+  if (!postNumber) return { title: "Article not found" };
+  const post = await getPostByNumber(postNumber);
   if (!post) return { title: "Article not found" };
+
+  const canonical = postPath(post);
   return {
     title: post.title,
     description: post.excerpt,
+    alternates: { canonical },
     openGraph: {
       type: "article",
+      url: canonical,
       title: post.title,
       description: post.excerpt,
       publishedTime: post.published_at,
+      modifiedTime: post.updated_at,
       authors: [post.author_name],
       images: post.cover_url ? [{ url: post.cover_url }] : undefined,
     },
@@ -32,12 +62,15 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 export default async function BlogPostPage({ params }: { params: Params }) {
-  const { slug } = await params;
-  const post = await getPostBySlug(slug);
+  const { number } = await params;
+  const postNumber = parsePostNumber(number);
+  if (!postNumber) notFound();
+  const post = await getPostByNumber(postNumber);
   if (!post) notFound();
 
-  const [related, session] = await Promise.all([getRelatedPosts(post), getSession()]);
-  const shareUrl = `${getSiteUrl()}/blog/${post.slug}`;
+  const related = await getRelatedPosts(post);
+  const canonicalPath = postPath(post);
+  const shareUrl = `${getSiteUrl()}${canonicalPath}`;
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
@@ -45,6 +78,8 @@ export default async function BlogPostPage({ params }: { params: Params }) {
     description: post.excerpt,
     datePublished: post.published_at,
     dateModified: post.updated_at,
+    url: shareUrl,
+    mainEntityOfPage: { "@type": "WebPage", "@id": shareUrl },
     author: { "@type": "Organization", name: post.author_name },
     publisher: { "@type": "Organization", name: "The Hytale Server List" },
     image: post.cover_url
@@ -108,13 +143,9 @@ export default async function BlogPostPage({ params }: { params: Params }) {
               </span>
             </div>
 
-            {session?.isAdmin && (
-              <div className="mt-5">
-                <Link href={`/admin/blog/${post.id}`} className="btn btn-outline btn-sm gap-1.5 rounded-xl font-bold">
-                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit article
-                </Link>
-              </div>
-            )}
+            <div className="mt-5">
+              <AdminPostEditLink postId={post.id} />
+            </div>
           </div>
 
           {post.cover_url && (

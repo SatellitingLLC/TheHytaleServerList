@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { trackMediaDownloadAction } from "@/app/actions/media";
+import { useAuth } from "@/components/auth-provider";
 import { MEDIA_TYPES } from "@/lib/constants";
 import type { MediaAssetRow, MediaType } from "@/lib/types";
 import { cn, formatDate, formatNumber, slugify } from "@/lib/utils";
@@ -29,6 +30,8 @@ function fileNameFor(asset: MediaAssetRow) {
 }
 
 export function MediaGallery({ assets, isAdmin = false }: { assets: MediaAssetRow[]; isAdmin?: boolean }) {
+  const { session } = useAuth();
+  const showAdminTips = isAdmin || Boolean(session?.isAdmin);
   const [activeType, setActiveType] = useState<FilterType>("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [counts, setCounts] = useState<Record<string, number>>({});
@@ -320,7 +323,7 @@ export function MediaGallery({ assets, isAdmin = false }: { assets: MediaAssetRo
                   </a>
                 </div>
               </div>
-              {isAdmin && (
+              {showAdminTips && (
                 <p className="mt-3 text-xs text-base-content/65">
                   Admin tip: manage this asset from the{" "}
                   <a href="/admin/media" className="font-bold text-primary hover:underline">

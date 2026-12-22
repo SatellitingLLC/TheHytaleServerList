@@ -1,6 +1,8 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
+import { createDataLoadError } from "@/lib/error-classification";
 import { SERVER_PAGE_SIZE, type ServerSort } from "@/lib/constants";
 import { sanitizeSearch } from "@/lib/utils";
 import {
@@ -15,6 +17,7 @@ import {
   type ServerLite,
   type ServerPublic,
   type ServerRow,
+  type ServerVotifierConfigRow,
 } from "@/lib/types";
 
 export type ServerQuery = {
@@ -53,16 +56,16 @@ export async function getServers(query: ServerQuery = {}): Promise<ServerListRes
   const perPage = Math.min(50, Math.max(1, query.perPage ?? SERVER_PAGE_SIZE));
   const from = (page - 1) * perPage;
   const sort = query.sort ?? "votes";
+  const cleaned = query.q ? sanitizeSearch(query.q) : "";
+  const tags = (query.tags ?? []).map((t) => sanitizeSearch(t)).filter(Boolean);
 
   let request = supabase.from("servers").select("*", { count: "exact" }).eq("published", true);
 
-  const cleaned = query.q ? sanitizeSearch(query.q) : "";
   if (cleaned) {
     request = request.or(
       `name.ilike.%${cleaned}%,tagline.ilike.%${cleaned}%,description.ilike.%${cleaned}%`,
     );
   }
-  const tags = (query.tags ?? []).map((t) => sanitizeSearch(t)).filter(Boolean);
   if (tags.length > 0) request = request.overlaps("tags", tags);
   if (query.country) request = request.eq("country_name", query.country);
   if (query.version) request = request.eq("version", query.version);
@@ -76,7 +79,37 @@ export async function getServers(query: ServerQuery = {}): Promise<ServerListRes
   request = request.order("name", { ascending: true }).range(from, from + perPage - 1);
 
   const { data, count, error } = await request;
-  if (error) throw new Error(`Could not load servers: ${error.message}`);
+  if (error) {
+    const outOfRange =
+      error.code === "PGRST103" ||
+      /range not satisfiable/i.test(error.message);
+    if (outOfRange) {
+      // PostgREST returns 416 when the requested page starts past the last row.
+      // Fetch the filtered total so the directory renders a clean empty state.
+      let countRequest = supabase.from("servers").select("*", { count: "exact", head: true }).eq("published", true);
+      if (cleaned) {
+        countRequest = countRequest.or(
+          `name.ilike.%${cleaned}%,tagline.ilike.%${cleaned}%,description.ilike.%${cleaned}%`,
+        );
+      }
+      if (tags.length > 0) countRequest = countRequest.overlaps("tags", tags);
+      if (query.country) countRequest = countRequest.eq("country_name", query.country);
+      if (query.version) countRequest = countRequest.eq("version", query.version);
+      if (query.status === "online" || query.status === "offline") {
+        countRequest = countRequest.eq("status", query.status);
+      }
+      const { count: totalCount } = await countRequest;
+      const total = totalCount ?? 0;
+      return {
+        servers: [],
+        count: total,
+        page,
+        perPage,
+        totalPages: Math.max(1, Math.ceil(total / perPage)),
+      };
+    }
+    throw createDataLoadError(`Could not load servers: ${error.message}`, error);
+  }
 
   const servers = ((data ?? []) as ServerRow[]).map(stripServerSecret);
   const total = count ?? servers.length;
@@ -95,35 +128,51 @@ export async function getAllServersLite(): Promise<ServerLite[]> {
   const { data, error } = await supabase
     .from("servers")
     .select(
-      "id,slug,name,tagline,banner_url,icon_url,status,players_online,max_players,monthly_votes,total_votes,rating_average,rating_count,tags,version,country_code,country_name,created_at",
+      "id,server_number,slug,name,tagline,banner_url,icon_url,status,players_online,max_players,monthly_votes,total_votes,rating_average,rating_count,tags,version,country_code,country_name,created_at",
     )
     .eq("published", true)
     .order("monthly_votes", { ascending: false });
-  if (error) throw new Error(`Could not load server index: ${error.message}`);
+  if (error) throw createDataLoadError(`Could not load server index: ${error.message}`, error);
   return (data ?? []) as ServerLite[];
 }
 
 export const getServerBySlug = cache(async (slug: string): Promise<ServerPublic | null> => {
   const supabase = await createClient();
   const { data, error } = await supabase.from("servers").select("*").eq("slug", slug).maybeSingle();
-  if (error) throw new Error(`Could not load server: ${error.message}`);
+  if (error) throw createDataLoadError(`Could not load server: ${error.message}`, error);
+  return data ? stripServerSecret(data as ServerRow) : null;
+});
+
+export const getServerByNumber = cache(async (serverNumber: number): Promise<ServerPublic | null> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("servers").select("*").eq("server_number", serverNumber).maybeSingle();
+  if (error) throw createDataLoadError(`Could not load server: ${error.message}`, error);
   return data ? stripServerSecret(data as ServerRow) : null;
 });
 
 export async function getAdminServerById(id: string): Promise<AdminServer | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.from("servers").select("*").eq("id", id).maybeSingle();
-  if (error) throw new Error(`Could not load server: ${error.message}`);
+  if (error) throw createDataLoadError(`Could not load server: ${error.message}`, error);
   if (!data) return null;
   const { data: keyRow, error: keyError } = await supabase
     .from("server_api_keys")
     .select("api_key")
     .eq("server_id", id)
     .maybeSingle();
-  if (keyError) throw new Error(`Could not load server API key: ${keyError.message}`);
+  if (keyError) throw createDataLoadError(`Could not load server API key: ${keyError.message}`, keyError);
+  const { data: votifierConfig, error: votifierError } = await supabase
+    .from("server_votifier_configs")
+    .select("*")
+    .eq("server_id", id)
+    .maybeSingle();
+  if (votifierError) {
+    throw createDataLoadError(`Could not load server Votifier config: ${votifierError.message}`, votifierError);
+  }
   return {
     ...(data as ServerRow),
     api_key: (keyRow as { api_key: string } | null)?.api_key ?? null,
+    votifier_config: (votifierConfig as ServerVotifierConfigRow | null) ?? null,
   };
 }
 
@@ -138,7 +187,7 @@ export async function getTopRatedServers(limit = 4): Promise<ServerPublic[]> {
     .order("rating_count", { ascending: false })
     .order("monthly_votes", { ascending: false })
     .limit(limit);
-  if (error) throw new Error(`Could not load top rated servers: ${error.message}`);
+  if (error) throw createDataLoadError(`Could not load top rated servers: ${error.message}`, error);
   return ((data ?? []) as ServerRow[]).map(stripServerSecret);
 }
 
@@ -151,12 +200,12 @@ export async function getMostPlayedServers(limit = 4): Promise<ServerPublic[]> {
     .order("players_online", { ascending: false })
     .order("monthly_votes", { ascending: false })
     .limit(limit);
-  if (error) throw new Error(`Could not load most played servers: ${error.message}`);
+  if (error) throw createDataLoadError(`Could not load most played servers: ${error.message}`, error);
   return ((data ?? []) as ServerRow[]).map(stripServerSecret);
 }
 
 export async function getFeaturedServers(limit = 3): Promise<ServerPublic[]> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("servers")
     .select("*")
@@ -164,7 +213,7 @@ export async function getFeaturedServers(limit = 3): Promise<ServerPublic[]> {
     .eq("featured", true)
     .order("monthly_votes", { ascending: false })
     .limit(limit);
-  if (error) throw new Error(`Could not load featured servers: ${error.message}`);
+  if (error) throw createDataLoadError(`Could not load featured servers: ${error.message}`, error);
   return ((data ?? []) as ServerRow[]).map(stripServerSecret);
 }
 
@@ -216,7 +265,7 @@ export async function getServerRank(monthlyVotes: number): Promise<number> {
     .select("*", { count: "exact", head: true })
     .eq("published", true)
     .gt("monthly_votes", monthlyVotes);
-  if (error) throw new Error(`Could not load server rank: ${error.message}`);
+  if (error) throw createDataLoadError(`Could not load server rank: ${error.message}`, error);
   return (count ?? 0) + 1;
 }
 
@@ -228,7 +277,7 @@ export async function getServerReviews(serverId: string): Promise<ReviewRow[]> {
     .eq("server_id", serverId)
     .order("created_at", { ascending: false })
     .limit(100);
-  if (error) throw new Error(`Could not load reviews: ${error.message}`);
+  if (error) throw createDataLoadError(`Could not load reviews: ${error.message}`, error);
   return (data ?? []) as ReviewRow[];
 }
 
@@ -286,7 +335,7 @@ export async function getUserFavorites(userId: string): Promise<ServerPublic[]> 
 }
 
 export type UserReviewWithServer = ReviewRow & {
-  server: Pick<ServerRow, "name" | "slug" | "icon_url"> | null;
+  server: Pick<ServerRow, "name" | "slug" | "icon_url" | "server_number"> | null;
 };
 
 export async function getUserReviews(userId: string): Promise<UserReviewWithServer[]> {
@@ -302,10 +351,10 @@ export async function getUserReviews(userId: string): Promise<UserReviewWithServ
   const serverIds = [...new Set(reviews.map((r) => r.server_id))];
   const { data: servers } = await supabase
     .from("servers")
-    .select("id,name,slug,icon_url")
+    .select("id,name,slug,icon_url,server_number")
     .in("id", serverIds);
   const map = new Map(
-    ((servers ?? []) as { id: string; name: string; slug: string; icon_url: string | null }[]).map((s) => [
+    ((servers ?? []) as { id: string; name: string; slug: string; icon_url: string | null; server_number: number }[]).map((s) => [
       s.id,
       s,
     ]),
@@ -314,7 +363,7 @@ export async function getUserReviews(userId: string): Promise<UserReviewWithServ
     const s = map.get(review.server_id);
     return {
       ...review,
-      server: s ? { name: s.name, slug: s.slug, icon_url: s.icon_url } : null,
+      server: s ? { name: s.name, slug: s.slug, icon_url: s.icon_url, server_number: s.server_number } : null,
     };
   });
 }
@@ -332,7 +381,7 @@ export type PostListResult = {
 };
 
 export async function getPosts(opts: { page?: number; perPage?: number; category?: string } = {}): Promise<PostListResult> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const page = Math.max(1, Math.floor(opts.page ?? 1));
   const perPage = Math.min(30, Math.max(1, opts.perPage ?? 6));
   const from = (page - 1) * perPage;
@@ -341,7 +390,7 @@ export async function getPosts(opts: { page?: number; perPage?: number; category
   const { data, count, error } = await request
     .order("published_at", { ascending: false })
     .range(from, from + perPage - 1);
-  if (error) throw new Error(`Could not load posts: ${error.message}`);
+  if (error) throw createDataLoadError(`Could not load posts: ${error.message}`, error);
   const total = count ?? 0;
   return {
     posts: (data ?? []) as PostRow[],
@@ -352,20 +401,42 @@ export async function getPosts(opts: { page?: number; perPage?: number; category
   };
 }
 
-export const getPostBySlug = cache(async (slug: string): Promise<PostRow | null> => {
-  const supabase = await createClient();
+export async function getAllPublishedPosts(): Promise<PostRow[]> {
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("posts")
     .select("*")
-    .eq("slug", slug)
+    .eq("published", true)
+    .order("published_at", { ascending: false });
+  if (error) throw createDataLoadError(`Could not load posts: ${error.message}`, error);
+  return (data ?? []) as PostRow[];
+}
+
+export async function getPublishedPostRefs(): Promise<Pick<PostRow, "post_number" | "slug">[]> {
+  const supabase = createPublicClient();
+  const { data, error } = await supabase
+    .from("posts")
+    .select("post_number,slug")
+    .eq("published", true)
+    .order("post_number", { ascending: true });
+  if (error) throw createDataLoadError(`Could not load posts: ${error.message}`, error);
+  return (data ?? []) as Pick<PostRow, "post_number" | "slug">[];
+}
+
+export const getPostByNumber = cache(async (postNumber: number): Promise<PostRow | null> => {
+  const supabase = createPublicClient();
+  const { data, error } = await supabase
+    .from("posts")
+    .select("*")
+    .eq("post_number", postNumber)
     .eq("published", true)
     .maybeSingle();
-  if (error) throw new Error(`Could not load post: ${error.message}`);
+  if (error) throw createDataLoadError(`Could not load post: ${error.message}`, error);
   return (data as PostRow | null) ?? null;
 });
 
 export async function getRelatedPosts(post: Pick<PostRow, "id" | "category">, limit = 3): Promise<PostRow[]> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data } = await supabase
     .from("posts")
     .select("*")
@@ -382,14 +453,14 @@ export async function getRelatedPosts(post: Pick<PostRow, "id" | "category">, li
 export async function getAllPostsAdmin(): Promise<PostRow[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.from("posts").select("*").order("published_at", { ascending: false });
-  if (error) throw new Error(`Could not load posts: ${error.message}`);
+  if (error) throw createDataLoadError(`Could not load posts: ${error.message}`, error);
   return (data ?? []) as PostRow[];
 }
 
 export async function getPostByIdAdmin(id: string): Promise<PostRow | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.from("posts").select("*").eq("id", id).maybeSingle();
-  if (error) throw new Error(`Could not load post: ${error.message}`);
+  if (error) throw createDataLoadError(`Could not load post: ${error.message}`, error);
   return (data as PostRow | null) ?? null;
 }
 
@@ -398,13 +469,13 @@ export async function getPostByIdAdmin(id: string): Promise<PostRow | null> {
 // ---------------------------------------------------------------------------
 
 export async function getMediaAssets(opts: { type?: MediaType; limit?: number; featuredOnly?: boolean } = {}): Promise<MediaAssetRow[]> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   let request = supabase.from("media_assets").select("*");
   if (opts.type) request = request.eq("type", opts.type);
   if (opts.featuredOnly) request = request.eq("featured", true);
   if (opts.limit) request = request.limit(opts.limit);
   const { data, error } = await request.order("featured", { ascending: false }).order("created_at", { ascending: false });
-  if (error) throw new Error(`Could not load media: ${error.message}`);
+  if (error) throw createDataLoadError(`Could not load media: ${error.message}`, error);
   return (data ?? []) as MediaAssetRow[];
 }
 
@@ -421,18 +492,22 @@ export async function getMediaAssetById(id: string): Promise<MediaAssetRow | nul
 export async function getAllServersAdmin(): Promise<ServerRow[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.from("servers").select("*").order("monthly_votes", { ascending: false });
-  if (error) throw new Error(`Could not load servers: ${error.message}`);
+  if (error) throw createDataLoadError(`Could not load servers: ${error.message}`, error);
   return (data ?? []) as ServerRow[];
 }
 
 export async function getProfilesAdmin(): Promise<ProfileRow[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.from("profiles").select("*").order("created_at", { ascending: false });
-  if (error) throw new Error(`Could not load users: ${error.message}`);
+  if (error) throw createDataLoadError(`Could not load users: ${error.message}`, error);
   return (data ?? []) as ProfileRow[];
 }
 
-export type AdminReview = ReviewRow & { server_name?: string | null; server_slug?: string | null };
+export type AdminReview = ReviewRow & {
+  server_name?: string | null;
+  server_slug?: string | null;
+  server_number?: number | null;
+};
 
 export async function getRecentReviewsAdmin(limit = 8): Promise<AdminReview[]> {
   const supabase = await createClient();
@@ -440,12 +515,15 @@ export async function getRecentReviewsAdmin(limit = 8): Promise<AdminReview[]> {
   const reviews = (data ?? []) as ReviewRow[];
   if (reviews.length === 0) return [];
   const serverIds = [...new Set(reviews.map((r) => r.server_id))];
-  const { data: servers } = await supabase.from("servers").select("id,name,slug").in("id", serverIds);
-  const map = new Map(((servers ?? []) as { id: string; name: string; slug: string }[]).map((s) => [s.id, s]));
+  const { data: servers } = await supabase.from("servers").select("id,name,slug,server_number").in("id", serverIds);
+  const map = new Map(
+    ((servers ?? []) as { id: string; name: string; slug: string; server_number: number }[]).map((s) => [s.id, s]),
+  );
   return reviews.map((r) => ({
     ...r,
     server_name: map.get(r.server_id)?.name ?? null,
     server_slug: map.get(r.server_id)?.slug ?? null,
+    server_number: map.get(r.server_id)?.server_number ?? null,
   }));
 }
 

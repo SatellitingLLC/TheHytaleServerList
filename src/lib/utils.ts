@@ -66,6 +66,26 @@ export function sanitizeSearch(input: string) {
   return input.replace(/[%_,()"'\\]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
 }
 
+/** Canonical path for a blog article: /blog/<number>/<slug>. */
+export function postPath(post: { post_number: number; slug: string }) {
+  return `/blog/${post.post_number}/${post.slug}`;
+}
+
+/** Canonical path for a server detail page: /server/<number>/<slug>. */
+export function serverPath(server: { server_number: number; slug: string }, suffix = "") {
+  return `/server/${server.server_number}/${server.slug}${suffix}`;
+}
+
+/** Canonical path for a server vote page: /server/<number>/<slug>/vote. */
+export function serverVotePath(server: { server_number: number; slug: string }) {
+  return `${serverPath(server)}/vote`;
+}
+
+/** True for a valid positive int4 server-number URL segment (no leading zeros). */
+export function isServerNumberSegment(value: string) {
+  return /^[1-9]\d{0,9}$/.test(value) && Number(value) <= 2147483647;
+}
+
 export function serverAddress(server: { ip: string; port?: number | null }) {
   return server.port ? `${server.ip}:${server.port}` : server.ip;
 }

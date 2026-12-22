@@ -2,7 +2,7 @@
 
 A complete, production-ready Hytale server directory built with **Next.js 16 (App Router)**, **Supabase** (Postgres, Auth, Storage, Row Level Security) and **Tailwind CSS v4 + DaisyUI 5**.
 
-It combines the best of both reference directories — ranked server listings, voting, reviews, gamemodes/tags, countries, versions, a blog, a media/brand kit, advanced search, server-owner tooling and an HTTP vote-rewards (pull/claim) API — into one original, admin-curated site. There is **no demo mode or hardcoded fallback data**: every listing, vote, review, article, media asset and user lives in Supabase.
+It combines the best of both reference directories — ranked server listings, voting, reviews, gamemodes/tags, countries, versions, a blog, a media/brand kit, advanced search, server-owner tooling, native Votifier vote push (V2 token/HMAC preferred, V1 RSA legacy) and an optional HTTP vote-rewards (pull/claim) API — into one original, admin-curated site. There is **no demo mode or hardcoded fallback data**: every listing, vote, review, article, media asset and user lives in Supabase.
 
 ---
 
@@ -34,9 +34,9 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
 
 > The project is already configured for local ports `55321` (API), `55322` (DB), `55323` (Studio), `55324` (Mailpit) and `55327` (Analytics). See `supabase/config.jsonc`.
 
-`SUPABASE_SECRET_KEY` is required for trusted voting and the public `/api/v1` vote-rewards API. If it is missing, voting shows a friendly unavailable error and `/api/v1` returns `503` with a generic error. Never commit `.env` or `.env.local` or expose the secret key or `VOTE_HASH_PEPPER` to the browser.
+`SUPABASE_SECRET_KEY` is required for trusted voting, native Votifier push delivery/logging and the optional `/api/v1` vote-rewards API. If it is missing, voting shows a friendly unavailable error, Votifier pushes are skipped (votes still work) and `/api/v1` returns `503` with a generic error. Never commit `.env` or `.env.local` or expose the secret key or `VOTE_HASH_PEPPER` to the browser. Votifier push needs no additional required environment variables and requires the Node.js runtime with outbound TCP access to listener ports.
 
-Apply the schema and seed content (30 servers, ~2,800 votes, 120 reviews, 8 articles, 8 media assets, admin account):
+Apply the schema and seed content (30 servers, ~2,760 votes, 105 reviews, 8 articles, 8 media assets, admin account):
 
 ```bash
 npm run db:reset     # runs supabase/migrations/*.sql + supabase/seed.sql
@@ -65,11 +65,12 @@ Mailpit captures local email at `http://127.0.0.1:55324` (confirm the URL with `
 | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase project URL (browser + server clients) |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes | Supabase publishable key (`sb_publishable_...`) for browser + server clients; replaces the legacy anon key. |
-| `SUPABASE_SECRET_KEY` | Yes for trusted voting + `/api/v1` (optional only if you do not use voting or the public API) | Server-only secret key (`sb_secret_...`) used by trusted voting/claim actions and the public `/api/v1` vote-rewards API to reach private vote records and `server_api_keys`; replaces the legacy service-role key. Never expose publicly. |
+| `SUPABASE_SECRET_KEY` | Yes for trusted voting, Votifier push delivery/logging + `/api/v1` (optional only if you do not use voting, Votifier push or the public API) | Server-only secret key (`sb_secret_...`) used by trusted voting/claim actions, Votifier push delivery (loading private configs and recording delivery outcomes) and the optional `/api/v1` vote-rewards API to reach private vote records, `server_api_keys`, `server_votifier_configs` and `votifier_deliveries`; replaces the legacy service-role key. Never expose publicly. |
 | `VOTE_HASH_PEPPER` | No (recommended for production) | Long random server-only secret used to HMAC network-address vote fingerprints. If absent, the secret key (or a local development fallback) is used. Never expose publicly. |
+| `VOTIFIER_ALLOW_PRIVATE_HOSTS` | No (local testing only; leave unset in production) | Test-only escape hatch for throwaway mock-listener scripts. It is honored only when set to `true`, `NODE_ENV !== "production"` **and** the sender is called with the internal `allowPrivateHosts: true` option; production vote delivery never passes that option, so loopback/private targets and ports below 1024 stay blocked. Never enable this in production. |
 | `NEXT_PUBLIC_SITE_URL` | No (set for production) | Canonical public URL used in metadata, auth email redirects, sitemap/robots and API docs. Defaults to `http://localhost:3000`; use your public HTTPS origin in production. |
 
-Missing core Supabase env vars raise a clear configuration error instead of silently falling back to fake data. A missing secret key disables trusted voting and the public API as described above; it does not fall back to an unsafe client-side write path. For migration compatibility, legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` env names are still accepted as fallbacks when the new names are not set.
+Missing core Supabase env vars raise a clear configuration error instead of silently falling back to fake data. A missing secret key disables trusted voting, Votifier push delivery/logging and the public API as described above; it does not fall back to an unsafe client-side write path. For migration compatibility, legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` env names are still accepted as fallbacks when the new names are not set. Native Votifier push has no new required env vars; it requires the **Node.js runtime** (Node built-ins `node:net`, `node:crypto` and `node:dns`, not Edge) and outbound TCP from the Next.js server to server listeners.
 
 ### Client IP headers and trusted proxies
 
@@ -82,14 +83,13 @@ Vote cooldown enforcement fingerprints the client network address using an HMAC 
 ### Public directory
 
 - **Home** (`/`) — portal hero, directory stats computed from current Supabase rows (status and player counts are admin-maintained listing snapshots), top-voted servers, top-rated & most-played sidebars, gamemode and country grids, how-to-join steps, latest articles, FAQ and CTA.
-- **Server lists** — `/servers` (sortable, searchable, paginated, 15 per page), `/servers/players`, `/servers/latest`, `/servers/updated`, `/servers/random`, `/servers/list/[page]`, `/most-played-hytale-servers`. All `/servers/*` views share a tabbed directory; most-played ordering uses listed snapshot player counts.
-- **Advanced search** (`/find`) — keyword search, multi-select gamemode/tag checkboxes, country, Hytale version, online/offline status and sort order. `/search` redirects here with the query preserved.
-- **Server detail** (`/server/[slug]`) — wide **banner** + square **icon** (with branded fallbacks), tags, admin-maintained listing snapshots, Markdown description, optional YouTube gameplay embed, community reviews & rating breakdown, FAQ, top voters, connect card, share tools, similar servers, view tracking and an address-copy counter. `/server/[slug]/vote` handles 24-hour-cooldown voting.
-- **Taxonomies** — `/gamemode`, `/gamemode/[slug]` (16 gamemodes), `/tags`, `/tag/[slug]` (gamemodes + feature tags), `/versions`, `/version/[slug]`, `/countries`, `/country/[slug]` (with friendly aliases like `/country/united-states-of-america`).
-- **Blog** (`/blog`, `/blog/[slug]`) — category filters, pagination, featured article, Markdown + GFM rendering, related posts, JSON-LD. **Only administrators can author posts**, enforced by server actions and Postgres RLS.
+- **Server directory** — `/servers` (sortable, searchable, paginated, 15 per page; search, tag, country, version, status, sort and page live in query params such as `?q=`, `?tags=`, `?country=`, `?version=`, `?status=`, `?sort=`, `?page=`) and `/servers/random`. Legacy list URLs (`/servers/players`, `/servers/latest`, `/servers/updated`, `/servers/list/[page]`, `/most-played-hytale-servers`) permanently redirect (308) to the matching `/servers?...` view, and `/search` redirects to `/servers?q=...`.
+- **Server detail** (`/server/<number>/<slug>`) — canonical numeric URLs: bare `/server/<number>` and wrong/missing slugs 308 to `/server/<number>/<slug>`, and legacy `/server/<slug>` URLs 308 to the numeric path. Compact 468×60 banner strip + square icon with branded fallbacks, identity header card (status, featured/sponsored, country, version, monthly rank or Unranked), tags, admin-maintained listing snapshots, Markdown description, optional YouTube gameplay embed, community reviews & rating breakdown with intentional empty states, generated FAQ (hidden per listing via `faq_enabled`, with FAQPage JSON-LD emitted only when shown), top voters, a single `CopyAddressField` connect card, share link, similar servers, view tracking and an address-copy counter. `/server/<number>/<slug>/vote` handles 24-hour-cooldown voting (bare/wrong-slug/legacy vote URLs 308 to the canonical vote path).
+- **Taxonomies** — landing pages `/gamemode` (16 gamemodes), `/tags` (gamemodes + feature tags), `/versions` and `/countries`. Legacy taxonomy URLs (`/gamemode/[slug]`, `/tag/[slug]`, `/version/[slug]`, `/country/[slug]`, including friendly country aliases like `/country/united-states-of-america`) permanently redirect (308) to the equivalent `/servers?...` filter.
+- **Blog** (`/blog`, `/blog/<number>/<slug>`) — category filters, pagination, featured article, Markdown + GFM rendering, related posts, JSON-LD. **Only administrators can author posts**, enforced by server actions and Postgres RLS.
 - **Media kit** (`/media`) — admin-managed banners, icons, wallpapers and promo cards with type filters, preview lightbox, download tracking in Supabase and copy-link.
-- **Info & resources** — `/about`, `/stats` (computed on request from current Supabase rows), `/help`, `/help/api`, `/votifier-setup` (HTTP vote-rewards setup guide; see the protocol note below), `/hosting` (plus `/servers/hosting` redirect), `/hytale`, `/partners`, `/your-server` (submission instructions; management is admin-only), `/legal`, `/privacy`, `/terms` and legacy redirects (`/privacy-policy`, `/terms-of-service`, `/download-votifier-for-hytale`, `/password-reset`, `/activation/resend`, `/server/add`, `/ticket/add`, `/blogs`).
-- **SEO** — dynamic `sitemap.xml` and `robots.txt`, Open Graph/Twitter metadata, FAQ and Article JSON-LD, real 404 responses.
+- **Info & resources** — `/about`, `/stats` (computed on request from current Supabase rows), `/help`, `/help/api` (optional HTTP pull/claim API docs), `/votifier-setup` (native Votifier push + optional pull/claim setup guide), `/hosting` (plus `/servers/hosting` redirect), `/hytale`, `/partners`, `/your-server` (submission instructions; management is admin-only), `/legal`, `/privacy`, `/terms` and legacy redirects (`/privacy-policy`, `/terms-of-service`, `/download-votifier-for-hytale`, `/password-reset`, `/activation/resend`, `/server/add`, `/ticket/add`, `/blogs`).
+- **SEO** — dynamic `sitemap.xml` (canonical numeric server and blog URLs only) and `robots.txt`, Open Graph/Twitter metadata, FAQ and Article JSON-LD, real 404 responses.
 
 ### Accounts & permissions
 
@@ -105,21 +105,34 @@ Vote cooldown enforcement fingerprints the client network address using an HMAC 
 | Manage media assets & Storage uploads | — | — | ✅ |
 | Promote/demote users | — | — | ✅ |
 
-Admin gating is layered: `src/proxy.ts` refreshes sessions and blocks unauthenticated access to `/admin` and `/manage`; admin layouts/pages/actions re-check the `profiles.role = 'admin'` value; and Postgres RLS blocks non-admin writes even if someone calls the Supabase REST API directly. Profile updates cannot change roles (`profiles_guard_role` trigger). Server API keys live in the private `server_api_keys` table, readable only by administrators and trusted server-side code; voting and claim operations run through service-role-only database functions rather than direct client writes to the private `votes` table.
+Admin gating is layered: `src/proxy.ts` refreshes sessions and blocks unauthenticated access to `/admin` and `/manage`; admin layouts/pages/actions re-check the `profiles.role = 'admin'` value; and Postgres RLS blocks non-admin writes even if someone calls the Supabase REST API directly. Profile updates cannot change roles (`profiles_guard_role` trigger). Server API keys live in the private `server_api_keys` table, readable only by administrators and trusted server-side code; Votifier settings (including V2 tokens) live in the private admin-only `server_votifier_configs` table and delivery audit in `votifier_deliveries` (never exposed publicly or through `/api/v1`); voting and claim operations run through service-role-only database functions rather than direct client writes to the private `votes` table.
 
 ### Admin dashboard (`/admin`)
 
 - **Overview** — counts computed on request from published servers, monthly votes, reviews, articles, media and users, plus the top-server leaderboard and recent reviews.
-- **Servers** — searchable table; create/edit form with banner & icon upload/URL fields, Markdown description, country, version, status, players, uptime, tags, social links, YouTube embed, publish/feature/sponsor flags, and the server's private API key displayed from `server_api_keys` with a copy button. The key is read-only in the UI; there is no one-click rotation button.
+- **Servers** — searchable table; create/edit form with banner & icon upload/URL fields, Markdown description, country, version, status, players, uptime, tags, social links, YouTube embed, publish/feature/sponsor flags, the **Votifier vote push** section (enable, protocol V2 recommended / V1 legacy, host, TCP port default 8192, read-only service name `The Hytale Server List`, generate/show/copy V2 token or paste V1 RSA public key, plus last delivery status/error/timestamp) and the server's private API key displayed from `server_api_keys` with a copy button. The key is read-only in the UI; there is no one-click rotation button.
 - **Blog** — article list; Markdown editor with **Write / Preview** tabs, cover upload, category, publish toggle, date, read time, required excerpt field with character counter, live word count and auto-estimated read time (when read time is left blank). Author is always the signed-in admin.
 - **Media** — add/edit/delete assets; upload files to the `media` Supabase Storage bucket (admin-only RLS) or use site paths/URLs.
 - **Users** — review registered accounts and promote/demote admins (you cannot demote yourself).
 
-### Public vote-rewards API (HTTP pull/claim)
+### Native Votifier vote push (default)
 
-Base URL: `${NEXT_PUBLIC_SITE_URL}/api/v1` (also aliased at `/api`). Authenticated by the server's private API key passed as the `key` query parameter.
+Native Votifier push is the standard vote-reward path. After a successful vote RPC, `castVoteAction` schedules a single best-effort delivery with Next.js `after()` (post-response; it never blocks or fails the vote). The delivery helper loads the server's enabled row from `server_votifier_configs` with the secret-key client, pushes the vote over outbound TCP to the server's Votifier-compatible listener, records the attempt in `votifier_deliveries`, and updates `last_status` / `last_error` / `last_attempt_at`.
 
-> **Protocol note:** this is an HTTP pull/claim vote-rewards API modeled on classic server-list claim workflows. It is **not** the standard Votifier/Votifier 2 push protocol; standard Votifier listeners cannot connect to it directly and need a small poller or bridge that calls the check endpoint, grants the reward, then calls the claim endpoint.
+- **V2 (recommended):** token + HMAC-SHA256 + challenge/ack. The sender reads the greeting `VOTIFIER 2 <challenge>`, builds the inner JSON payload `{"serviceName":"The Hytale Server List","username":...,"address":...,"timestamp":<ms>,"challenge":...}`, signs the exact JSON string with HMAC-SHA256 using the shared token, sends the frame `[0x733A][uint16 BE byte length][JSON {"payload":...,"signature":...}]`, and requires a JSON response with `status: "ok"` (errors/rejections surface as typed delivery errors). Configure the same token under the key `The Hytale Server List` in the listener config, e.g. `{ "Tokens": { "The Hytale Server List": "<token>" } }` or the NuVotifier-style `tokens:` map in `config.yml`.
+- **V1 (legacy):** RSA public key from `mods/HSL_Votifier/rsa/public.key` (PEM or bare base64; RSA 2048-bit or stronger). The sender encrypts `VOTE\n<serviceName>\n<username>\n<address>\n<timestampMillis>\n` with RSA PKCS#1 v1.5 padding (`RSA_PKCS1_PADDING`) and writes the key-size block to the listener. V1 has no token, challenge or acknowledgement, so a completed write is reported as best-effort success.
+- **Admin configuration:** **Admin → Servers → [server] → Votifier vote push** lets admins enable/disable push, choose V2 or V1, set the listener host and TCP port (default 8192, separate from the game port), generate/copy a V2 token or paste the V1 RSA public key, and see the last delivery status, error and timestamp. Host syntax, token length (16+ characters) and RSA key strength are validated on save; DNS resolution and SSRF checks run at send time so a temporarily offline hostname does not block saving. Configs are optional: the 30 seeded servers and any existing servers keep working with no config row (disabled).
+- **Network and SSRF hardening:** `src/lib/votifier.ts` is server-only and uses Node built-ins (`node:net`, `node:crypto`, `node:dns`) — no external Votifier npm package. It requires the **Node.js runtime** (not Edge). At send time it validates the host, resolves DNS via `dns.lookup(host, { all: true, verbatim: true })`, rejects loopback/private/link-local/CGNAT/multicast/unspecified/reserved IPv4 and IPv6 ranges (including IPv4-mapped, NAT64, 6to4, Teredo, documentation and unique-local ranges), rejects ports below 1024, connects only to the validated resolved IP, and enforces ~3-second connect/response timeouts plus greeting/response/packet size caps. Production delivery never enables the private-host escape hatch.
+- **Voter address and privacy:** Votifier payloads require a valid voter IP. `castVoteAction` derives the client address from `x-real-ip` first, then the right-most `x-forwarded-for` hop (the same trusted-proxy assumption as vote fingerprinting), and falls back to `127.0.0.1` when the value is not a valid IPv4/IPv6 (for example `"local"`). The site's `votes` table still stores only the HMAC fingerprint; the raw address is passed to the push in memory and is not stored in the site database. The server owner's listener receives the username, address and timestamp as part of the Votifier protocol.
+- **Delivery semantics and logging:** At-most-once, single attempt, no automatic retries (Votifier has no idempotency ID). A push failure never affects the voter's response. Admin-only `votifier_deliveries` rows store protocol, username, status (`ok`/`error`), sanitized error text and timestamps; `last_status`, `last_error` and `last_attempt_at` live on `server_votifier_configs`. Tokens/keys are never logged or exposed through public queries or `/api/v1`, and the token is redacted from any remote error message before storage/logging.
+- **One reward path:** If a server also uses the pull/claim API, owners must pick only one reward path. Do not enable Votifier push and poll/claim for the same server, or players may be rewarded twice.
+- **Local testing escape hatch:** `VOTIFIER_ALLOW_PRIVATE_HOSTS=true` combined with the internal `allowPrivateHosts: true` sender option is honored only when `NODE_ENV !== "production"`. It exists for throwaway local mock-listener tests; production vote delivery never passes that option and the SSRF guard remains enforced. Leave the variable unset in production.
+
+### Optional alternative: HTTP pull/claim vote-rewards API
+
+Base URL: `${NEXT_PUBLIC_SITE_URL}/api/v1` (also aliased at `/api`). Authenticated by the server's private API key passed as the `key` query parameter. This is an optional alternative for hosts or plugins that cannot open a listener port or need reporting/audit — native Votifier push above is the standard reward path.
+
+> **Reward-path warning:** Pick one path per server. Enabling native Votifier push and also polling/claiming votes through this API for the same server can deliver rewards twice. Native Votifier push setup is documented at `/votifier-setup`.
 
 Server API keys are generated per server and stored in the private `server_api_keys` table; only administrators and trusted server-side code can read them. Admins see the key at **Admin → Servers → [server] → Server API key**. Server owners should ask the admin team for their key; keys are never exposed publicly. The API requires `SUPABASE_SECRET_KEY` on the server: if it is missing or unavailable, `/api/v1` returns `503` with `{ "error": "The public API is temporarily unavailable." }` and voting shows a friendly unavailable error. CORS is enabled.
 
@@ -142,7 +155,7 @@ Validation and response contract:
 - Route-generated and handled errors are JSON `{ "error": "..." }`: `400` for invalid parameters, malformed/non-object JSON bodies or unsupported object/element combinations; `401` for a missing or invalid key; `415` for unsupported POST body content types; `500` for unexpected server errors; and `503` (generic `{ "error": "The public API is temporarily unavailable." }`) when the service is unavailable. Unsupported HTTP methods receive the framework's default `405` response (the route exports `GET`, `POST` and `OPTIONS`), not this JSON error shape.
 - Reporting responses (server detail, voters and votes) send `Cache-Control: public, max-age=180`, so results may be up to 3 minutes old and callers may cache them for up to 3 minutes. Claim checks, claim updates and errors send `Cache-Control: no-store`.
 
-See `/help/api` and `/votifier-setup` for parameter tables, examples, a poller configuration and troubleshooting.
+See `/help/api` (API reference) and `/votifier-setup` (native Votifier push setup plus the optional pull/claim walkthrough) for parameter tables, examples, configuration snippets and troubleshooting.
 
 ### Themes
 
@@ -159,12 +172,15 @@ Migrations live in `supabase/migrations/`:
 1. `20261221000000_init.sql` — initial tables (`profiles`, `servers`, `reviews`, `favorites`, `votes`, `posts`, `media_assets`), indexes, triggers (`handle_new_user`, counters, rating refresh, role guard), baseline RPCs (`cast_vote`, `increment_server_view`, `record_server_join`, `increment_media_download`, `reset_monthly_votes`, `is_admin`), initial RLS policies, table grants and the public `media` Storage bucket + policies.
 2. `20261221000001_vote_rpc.sql` — adds the initial `get_top_voters(uuid, int)` security-definer aggregate so the public leaderboard works without exposing the private `votes` table (which stores hashed network-address fingerprints).
 3. `20261221000002_security_hardening.sql` — replaces `get_top_voters` with UTC month boundaries and published-server-only filtering; adds the private `server_api_keys` table (regenerating existing server keys once and removing the legacy `api_key` column), service-role-only trusted voting, atomic claim and reset functions, stricter API validation/error handling, and the `pg_cron` monthly reset job `reset-monthly-votes` at `0 0 1 * *` UTC.
+4. `20261221000003_post_numbers.sql` — adds `posts.post_number` (backfilled in publication order, unique, positive, sequence defaults and grants) for canonical `/blog/<number>/<slug>` URLs.
+5. `20261222000000_server_urls_and_faq.sql` — adds `servers.server_number` (backfilled in listing order, unique, positive, sequence defaults and grants for `authenticated` and `service_role` so admin inserts through the publishable client work) for canonical `/server/<number>/<slug>` URLs, plus `servers.faq_enabled boolean not null default true`.
+6. `20261222000001_votifier_push.sql` — adds the private `server_votifier_configs` table (server_id PK/FK cascade, enabled, protocol `v1`/`v2` default `v2`, host, port default 8192 with 1–65535 check, public_key, token, last_status/last_error/last_attempt_at, updated_at, enabled-host/auth checks) and the `votifier_deliveries` audit table (bigserial id, server_id FK cascade, protocol, username, status, error, attempted_at, delivered_at, index on server_id + attempted_at). RLS is enabled: `authenticated` admins (via `public.is_admin()`) can select/insert/update/delete configs and select deliveries; `public`/`anon` have no access; `service_role` has full table and sequence access for vote delivery and logging.
 
 ### Monthly vote reset
 
 The monthly reset is run by the `pg_cron` job `reset-monthly-votes` at `0 0 1 * *` UTC, calling the service-side `reset_monthly_votes_service()` function. It zeroes `servers.monthly_votes` only; `total_votes` and individual vote rows are retained (individual votes remain claimable for 24 hours after they are cast). `on_vote_delete` decrements monthly counters only for votes in the current month, and `get_top_voters` uses the UTC month and only published servers. On a hosted project, confirm `pg_cron` is available and the job exists in Database → Cron Jobs (or query `select * from cron.job where jobname = 'reset-monthly-votes';`).
 
-`supabase/seed.sql` provisions the admin auth user, 30 realistic Hytale servers, votes, reviews, 8 long-form articles, 8 media assets and the admin profile. It is intended for a fresh project and should be run once; server inserts are not conflict-handled, so re-running it on populated data will conflict. Server and article IDs are generated at seed time; tie content to the admin account via the fixed UUID `a0000000-0000-4000-8000-000000000001`.
+`supabase/seed.sql` provisions the admin auth user, 30 realistic Hytale servers (explicit `server_number` 1–30 with the sequence set to 30), ~2,760 vote rows (2,765 including six previous-month rows for Noob Friendly), 105 reviews, 8 long-form articles, 8 media assets and the admin profile. No Votifier configs are seeded: the seeded servers have no `server_votifier_configs` row, so push is disabled until an admin configures it (existing servers keep working unchanged). It also includes preview listings for empty states: #10 and #24 missing banners, #11/#13/#16/#18 zero reviews, #12/#13/#18 FAQ hidden, #15 previous-month-only votes (zero current-month voters), #17 missing description, #18/#29 zero votes, and #16/#30 offline. It is intended for a fresh project and should be run once; server inserts are not conflict-handled, so re-running it on populated data will conflict. Server and article IDs are generated at seed time; tie content to the admin account via the fixed UUID `a0000000-0000-4000-8000-000000000001`.
 
 ### Using a hosted Supabase project
 
@@ -174,7 +190,8 @@ The monthly reset is run by the `pg_cron` job `reset-monthly-votes` at `0 0 1 * 
 4. Copy the Project URL, publishable key and secret key into `.env.local` (or your host's env settings; `supabase status` prints these as `PUBLISHABLE_KEY` and `SECRET_KEY`). Set `NEXT_PUBLIC_SITE_URL` to your public HTTPS origin — it is used in metadata, auth email redirects, sitemap/robots and API docs. Optionally set `VOTE_HASH_PEPPER` to a long random server-only secret. Never expose the secret key or pepper to the browser. Without the secret key, trusted voting is unavailable and `/api/v1` returns `503`.
 5. In **Authentication → URL Configuration**, add `https://your-domain.com/**` (at minimum `/auth/callback`) to the redirect allow-list. Configure custom SMTP / a verified sender for reliable password-reset delivery; hosted default email limits are not suitable for production.
 6. The `media` Storage bucket is created by the migration. If bucket creation is restricted in your plan, create a public bucket named `media` and re-run the storage policy section.
-7. To give a server owner their key, copy **Server API key** from Admin → Servers → [server]. Keys live in the private `server_api_keys` table. If a key is exposed, replace it directly in the Supabase dashboard/SQL as an admin-side database operation (there is no rotation button in the admin UI), then notify the owner; the old key stops working immediately.
+7. To give a server owner their key for the optional HTTP pull/claim API, copy **Server API key** from Admin → Servers → [server]. Keys live in the private `server_api_keys` table. If a key is exposed, replace it directly in the Supabase dashboard/SQL as an admin-side database operation (there is no rotation button in the admin UI), then notify the owner; the old key stops working immediately.
+8. For native Votifier push, no extra environment variables are required. Have the owner install a Votifier-compatible listener mod on their Hytale server, open its TCP port (default 8192), then configure **Admin → Servers → [server] → Votifier vote push** with the listener host, port, protocol and either a generated V2 token (recommended) or V1 RSA public key. Ensure the deployment runs on the Node.js runtime and can make outbound TCP connections to listener ports. See the Votifier section above and `/votifier-setup`.
 
 ### Useful scripts
 
@@ -196,24 +213,31 @@ The `db:*` scripts call the global `supabase` binary on `PATH`; if you use the C
 ```
 supabase/
   config.jsonc                 Local stack config (553xx ports, auth redirect URLs)
-  migrations/                  Schema, RLS, RPCs, Storage policies, private API keys, pg_cron reset
+  migrations/                  Schema, RLS, RPCs, Storage policies, private API keys, pg_cron reset, Votifier configs/deliveries
   seed.sql                     Fresh-project admin bootstrap + starter content
 src/
   app/
     actions/                   Server actions: auth, trusted voting, servers/reviews, blog, media, profile
-    api/v1/route.ts            Public HTTP vote-rewards (pull/claim) API (alias at /api)
+    api/v1/route.ts            Optional HTTP vote-rewards (pull/claim) API (alias at /api)
     admin/                     Admin layout + overview, servers, blog, media, users
     auth/callback, confirm/    Supabase Auth PKCE/token-hash callback routes
-    server/[slug]/             Detail + vote pages
-    servers/, find/            Directory, sorted lists, advanced search
-    gamemode/, tag(s)/, versions/, countries/ ... taxonomy pages
-    blog/, media/, stats/, help/, help/api/, ... content pages
+    server/[number]/           Detail + vote pages (canonical /server/<number>/<slug>)
+    server/_shared/            Server resolution/redirects, metadata, detail + vote views
+    server/add/                Legacy /server/add redirect to /your-server
+    servers/                   Directory + random server (legacy list routes redirect)
+    gamemode/, tag(s)/, versions/, countries/  Taxonomy pages + legacy filter redirects
+    blog/[number]/             Numeric article URLs (/blog/<number>/<slug>)
+    media/, stats/, help/, help/api/, ... content pages
     layout.tsx, page.tsx, globals.css
   components/                  Header, footer, theme picker, cards, forms, admin UI, markdown, etc.
   lib/
     supabase/                  Browser, server (cookies) and service-role clients + env helpers
     data.ts                    All server-side queries
     auth.ts                    Cached session + requireUser/requireAdmin
+    server-faq.ts              Generated server FAQ entries + empty-tag guards
+    votifier.ts                Server-only Votifier v2/v1 sender + SSRF validation
+    votifier-delivery.ts       Post-vote push, delivery audit + last status update
+    votifier-shared.ts         Client-safe Votifier service name/constants
     constants.ts, utils.ts, types.ts, search-params.ts, upload.ts
   proxy.ts                     Next.js 16 proxy (session refresh + /admin auth gate)
 public/
@@ -253,6 +277,7 @@ Against a freshly reset local Supabase project with `.env.local` configured (inc
 - Admin create/edit server with real Storage uploads for banner & icon; the new listing is visible publicly; the admin edit page shows the server's private API key and there is no rotation button.
 - Admin create a blog article with required excerpt and Markdown preview; public article renders; admin add a media asset; public gallery filter/lightbox/download and download counter work.
 - Public API: invalid key returns `401`; check status flows `0 → 1 → 2`; claim POST returns `1`; GET with `action=post` still works; voters/votes lists return JSON and HTML; server detail JSON includes all documented fields; malformed parameters return `400`; reporting responses send `Cache-Control: public, max-age=180`; claims and errors send `no-store`; with `SUPABASE_SECRET_KEY` missing, `/api/v1` returns `503` with `{ "error": "The public API is temporarily unavailable." }`.
+- Votifier push: configure a server with a V2 or V1 listener (a local mock listener using the test-only escape hatch, or a public test listener), cast a vote, confirm the vote response is immediate, V2 frame/signature/ack or V1 RSA-decrypted plaintext is correct, and `votifier_deliveries` plus `server_votifier_configs.last_status/last_error/last_attempt_at` update. An unreachable or disabled listener must not fail the vote. Confirm `server_votifier_configs` and `votifier_deliveries` are unreadable by `anon`, manageable/readable by an admin via RLS and fully accessible to `service_role`, and that private/loopback targets and ports below 1024 are rejected without the test-only escape hatch.
 - Monthly reset: set a server's `monthly_votes` and `total_votes`, invoke `reset_monthly_votes_service()` in a test context or wait for the `pg_cron` job, and confirm only `monthly_votes` is zeroed while `total_votes` and the `votes` rows remain.
 - Theme picker: all 35 themes listed, switching applies instantly, persists across reload, and “Follow system” clears storage and returns to CMYK/Night; `npm run lint`, `npm run typecheck` and `npm run build` all pass.
 

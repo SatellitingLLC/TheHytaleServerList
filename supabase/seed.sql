@@ -50,7 +50,7 @@ where id = 'a0000000-0000-4000-8000-000000000001';
 -- ---------------------------------------------------------------------------
 
 insert into public.servers (
-  slug, name, ip, port, tagline, description, banner_url, icon_url,
+  server_number, slug, name, ip, port, tagline, description, banner_url, icon_url,
   country_code, country_name, version, tags, status, players_online, max_players,
   uptime, website_url, discord_url, youtube_url, twitter_url, video_url,
   featured, sponsored, published, owner_id, view_count, join_count,
@@ -58,6 +58,7 @@ insert into public.servers (
 )
 values
 (
+  1,
   'histatu-network', 'Histatu Network', 'play.histatu.net', 5520,
   $t$Hytale's #1 server — Survival, Skyblock & Landclaim, in-house RPG progression, custom co-op raid bosses, and a free 24/7 dungeon world. No pay-to-win, ever.$t$,
   $d$## Earn your power. Slay the unbeatable.
@@ -85,6 +86,7 @@ Connect at `play.histatu.net` and say hello in Discord. Weekly patches are drive
   now() - interval '3 minutes', now() - interval '288 days', now() - interval '2 hours'
 ),
 (
+  2,
   'endless-leveling', 'Endless Leveling', 'play.endlessleveling.net', 1025,
   $t$MMORPG, Towny, kingdoms, raids, dungeon crawling and wars — home of Endless Leveling, Scuffed Series and a chapter-one world ready for you.$t$,
   $d$## Kingdoms, raids and dungeon crawling
@@ -107,6 +109,7 @@ Whether you want to run a quiet town or march an army across the map, there is a
   now() - interval '4 minutes', now() - interval '240 days', now() - interval '5 hours'
 ),
 (
+  3,
   'froschteich', 'Froschteich', 'play.froschteich.de', 5520,
   $t$RPG-Server mit Farm- & Bauwelt, Rassen & Klassen, Dungeons & Raids, eigener Markthalle, Story-Quests & aktiver Community.$t$,
   $d$## Ein Froschteich voller Abenteuer
@@ -130,6 +133,7 @@ Eine freundliche Community erwartet dich. Schau im Discord vorbei und finde eine
   now() - interval '4 minutes', now() - interval '190 days', now() - interval '1 day'
 ),
 (
+  4,
   'hyheroes', 'HyHeroes', 'play.hyheroes.net', 5520,
   $t$Survival SMP · RPG · dungeons · custom housing. An international server with event-driven PvP, city apartments and a living wilderness.$t$,
   $d$## Be the hero of your own story
@@ -152,6 +156,7 @@ The community spans Europe and North America, so there is almost always someone 
   now() - interval '5 minutes', now() - interval '150 days', now() - interval '7 hours'
 ),
 (
+  5,
   'hylterium', 'Hylterium', 'play.hylterium.com', 5520,
   $t$The Hytale MMORPG experience — a living world where every action shapes your destiny, with controlled progression and challenging PvE.$t$,
   $d$## One world, two dimensions
@@ -174,6 +179,7 @@ Whether you enjoy building a city, optimising a farming route or mastering a bos
   now() - interval '5 minutes', now() - interval '210 days', now() - interval '12 hours'
 ),
 (
+  6,
   'nonsolus', 'NonSolus', 'non-solus.de', 5520,
   $t$Erlebt eine handgeschriebene RPG-Questreihe mit eigenen NPCs, entscheidet als Gemeinschaft mit, wie sich unsere Welt entwickelt, und baut gemeinsam an eurer neuen Heimat.$t$,
   $d$## Nicht alleine. Gemeinsam.
@@ -196,6 +202,7 @@ Kein Zeitdruck, kein Gift im Chat — nur eine Geschichte, die ihr zusammen schr
   now() - interval '6 minutes', now() - interval '170 days', now() - interval '18 hours'
 ),
 (
+  7,
   'dogecraft', 'Dogecraft', 'hy.dogecraft.net', null,
   $t$A chill, no-toxicity survival server with jobs, land claims, player shops, custom items and long-term world progression.$t$,
   $d$## A stable home for long-term players
@@ -219,6 +226,7 @@ The server runs on a stable, long-term map. Join Discord, pick a town and start 
   now() - interval '7 minutes', now() - interval '320 days', now() - interval '2 days'
 ),
 (
+  8,
   'asteren', 'ASTEREN', 'play.asteren.fr', 5520,
   $t$Serveur MMORPG médiéval-fantastique : donjons, métiers, statistiques, guildes, world bosses et mods maison. L'ombre de la Corruption approche.$t$,
   $d$## L'ombre de la Corruption
@@ -241,6 +249,7 @@ Rejoignez l'ordre d'Hypérion et écrivez la suite de l'histoire avec la communa
   now() - interval '22 minutes', now() - interval '120 days', now() - interval '3 days'
 ),
 (
+  9,
   'hytari', 'HyTari', 'play.hytari.eu', 5520,
   $t$Survival RPG with dungeons, progression, economy, skills, claims, parties, trading and many custom systems in a connected world.$t$,
   $d$## Explore. Progress. Build. Trade. Fight.
@@ -264,6 +273,7 @@ Hop between the main Survival world and dedicated dungeon servers without leavin
   now() - interval '4 minutes', now() - interval '140 days', now() - interval '9 hours'
 ),
 (
+  10,
   'fruit-servers', 'Fruit Servers', 'play.fruitservers.net', 5520,
   $t$Come join us at the Fruit Bowl! An Australian-based Hytale server with dungeons, MMO skills, crates, an auction house and a community that feels like home.$t$,
   $d$## Welcome to the Fruit Bowl
@@ -278,7 +288,7 @@ Fruit Servers is an Australian community server built around a simple idea: ever
 - **An active staff team** that listens
 
 Whether you are in Australia or halfway around the world, the doors are open. Bring a friend and make yourself at home.$d$,
-  '/servers/banners/fruit-servers.svg', null,
+  null, null,
   'AU', 'Australia', '0.8.3',
   array['survival','adventure','pve','smp','economy','chill'],
   'online', 0, 100, 99.5,
@@ -287,6 +297,7 @@ Whether you are in Australia or halfway around the world, the doors are open. Br
   now() - interval '9 minutes', now() - interval '100 days', now() - interval '4 days'
 ),
 (
+  11,
   '6b6t', '6b6t', 'hytale.6b6t.org', null,
   $t$The first anarchy server to launch in Hytale. No rules, no resets — everything is allowed. Do not join if you are not ready for traps, betrayals and the unexpected.$t$,
   $d$## No rules. No resets. Everything is allowed.
@@ -309,6 +320,7 @@ Trust no one. Build hidden. Join at `hytale.6b6t.org` if you are ready for the r
   now() - interval '4 minutes', now() - interval '310 days', now() - interval '6 days'
 ),
 (
+  12,
   'hytalion-haven', 'Hytalion Haven', 'play.hytalionhaven.com', 5520,
   $t$A vanilla+ Hytale RPG server with hand-crafted quests, economy, land claims, PvE & PvP, and a friendly community. Your adventure starts here.$t$,
   $d$## Your adventure starts here
@@ -332,6 +344,7 @@ The community is welcoming to builders, adventurers and everyone in between. Cla
   now() - interval '6 minutes', now() - interval '110 days', now() - interval '16 hours'
 ),
 (
+  13,
   'wichtlas-bauwagen', 'Wichtlas Bauwagen', 'play.wichtlas.de', 5520,
   $t$Gemütliches Freebuild mit eigenem Grundstück, getrennten Bau- und Farmwelten, eigenen Spielmechaniken und einer aufgeschlossenen Community.$t$,
   $d$## Dein Bauwagen im Wald
@@ -355,6 +368,7 @@ Alle Eigenkreationen stammen aus der Community. Schau vorbei und gestalte dein e
   now() - interval '4 minutes', now() - interval '80 days', now() - interval '1 day'
 ),
 (
+  14,
   'wings-of-raven', 'WingsOfRaven', 'play.wingsofraven.de', 5520,
   $t$Dein neues Hytale-Abenteuer: entspanntes Survival, optionale PvP-Gebiete, Dungeons, Grundstücke und eine Community, die gemeinsam entscheidet.$t$,
   $d$## Werde Teil der Geschichte
@@ -378,6 +392,7 @@ Neue Mods werden gemeinsam mit der Community ausgewählt. Komm vorbei und hilf m
   now() - interval '34 minutes', now() - interval '95 days', now() - interval '5 days'
 ),
 (
+  15,
   'noob-friendly', 'Noob Friendly', 'play.noobfriendly.net', 5520,
   $t$A friendly survival community exploring Orbis together. Gather, build and learn the ropes with players who are happy to help.$t$,
   $d$## New to Hytale? Start here.
@@ -400,6 +415,7 @@ There is no application quiz and no minimum playtime. Copy the IP, join the Disc
   now() - interval '5 minutes', now() - interval '90 days', now() - interval '7 days'
 ),
 (
+  16,
   'hyspain', 'Hyspain', 'play.hyspain.net', 5520,
   $t$Servidor español de Hytale. Survival con facciones, minijuegos como SkyWars y Arenas, razas custom y una comunidad enorme.$t$,
   $d$## El servidor hispano de Hytale
@@ -422,19 +438,10 @@ Hyspain reúne a cientos de jugadores en un **survival con facciones** y una rot
   now() - interval '19 minutes', now() - interval '130 days', now() - interval '2 days'
 ),
 (
+  17,
   'astryx-world', 'Astryx World', 'play.astryx.world', 5520,
   $t$A large-scale RPG project for players seeking deep immersion and genuine challenge — intricate cities, a living economy and secrets in every corner.$t$,
-  $d$## A world where every decision matters
-
-Astryx World is a **large-scale RPG project** built for immersion. Explore hand-crafted locations, uncover hidden questlines and earn your place through skill and ambition.
-
-### The vision
-- **City architecture & living settlements** shaped by players
-- **Complex economy** with trading and settlement interaction
-- **Dangerous dungeons** with unique boss mechanics
-- **Custom questlines** and meticulously crafted locations
-
-The world is in active development and growing with its community. Join early, explore the frontier and help set a new quality standard for Hytale RPG servers.$d$,
+  '',
   '/servers/banners/astryx-world.svg', null,
   'US', 'United States', '0.8.3',
   array['mmorpg','adventure','roleplay','quests','pve','economy'],
@@ -444,21 +451,11 @@ The world is in active development and growing with its community. Join early, e
   now() - interval '41 minutes', now() - interval '70 days', now() - interval '3 days'
 ),
 (
+  18,
   'bapcraft', 'Bapcraft', 'play.bapcraft.net', 5520,
   $t$Hardcore survival reborn on Hytale: death drops everything, the economy is player-driven, and preparation is everything. No pay-to-win.$t$,
-  $d$## Hardcore survival with real stakes
-
-BapCraft is a grounded, long-term **Hardcore Survival** server from experienced community operators. Death drops your inventory — plan your routes, set a home and stock up before you venture out.
-
-### Systems that matter
-- **Hardcore death rules** — preparation is essential
-- **Player-driven economy** with farming, fishing and mob income
-- **SimpleClaims** — protect up to 12 chunks with fair spawn restrictions
-- **Daily rewards & voting** every six hours for Mithril and bonuses
-- **NPC guides** at spawn explaining shops and systems
-
-Quality-of-life commands like `/spawn`, `/sethome` and waypoints help you explore without removing the risk. If you want meaningful progression, BapCraft is the place to start.$d$,
-  '/servers/banners/bapcraft.svg', null,
+  '',
+  null, null,
   'US', 'United States', '0.8.3',
   array['adventure','hardcore','modded','pve','survival','economy'],
   'offline', 0, 30, 98.1,
@@ -467,6 +464,7 @@ Quality-of-life commands like `/spawn`, `/sethome` and waypoints help you explor
   now() - interval '26 minutes', now() - interval '60 days', now() - interval '8 days'
 ),
 (
+  19,
   'hyfactory', 'Hyfactory', 'play.hyfactory.fr', 5520,
   $t$Create your island, mine ore nodes and build automated factories with miners, smelters, constructors and conveyor belts.$t$,
   $d$## From mining pit to megafactory
@@ -489,6 +487,7 @@ Optimise your layout, climb the production chain and show off your factory. The 
   now() - interval '8 minutes', now() - interval '50 days', now() - interval '4 days'
 ),
 (
+  20,
   'hyblock', 'Hyblock', 'play.hyblock.net', 5520,
   $t$Custom Skyblock with minions, skills, dynamic economy, custom crops and advanced farming tools. Progress, automate and build your island your way.$t$,
   $d$## Skyblock, levelled up
@@ -511,6 +510,7 @@ Your island, your rules. Start from a tiny platform and build something your fri
   now() - interval '3 minutes', now() - interval '85 days', now() - interval '10 hours'
 ),
 (
+  21,
   'eldheim', 'Eldheim', 'play.eldheim.ru', 5520,
   $t$Свой лаунчер, кланы, классы персонажей, профессии, ММО и самописные моды. Северные земли ждут своих героев.$t$,
   $d$## Северные земли Эльдхейма
@@ -533,6 +533,7 @@ Eldheim — русскоязычный **MMORPG-сервер** с собстве
   now() - interval '5 minutes', now() - interval '105 days', now() - interval '14 hours'
 ),
 (
+  22,
   'aetherion', 'Aetherion', 'play.aetherion.com', 5520,
   $t$An expansive SMP MMORPG universe woven from Hytale's lore, with immersive quests, factions and a world that remembers your choices.$t$,
   $d$## An SMP universe built on Hytale lore
@@ -555,6 +556,7 @@ Whether you are a lore keeper, a trader or a raider, Aetherion has a role for yo
   now() - interval '6 minutes', now() - interval '55 days', now() - interval '15 hours'
 ),
 (
+  23,
   'abyss', 'Abyss', 'abyss.razehost.net', 26916,
   $t$Nem toda lenda nasce em um mundo pronto. Abyss é um servidor de RP focado em progressão, exploração, guildas e construção de legado.$t$,
   $d$## O mundo de colheita
@@ -577,6 +579,7 @@ Entre no Discord, apresente seu personagem e encontre sua guilda. O Abismo está
   now() - interval '7 minutes', now() - interval '45 days', now() - interval '1 day'
 ),
 (
+  24,
   '2o2t', '2o2t.org', '2o2t.org', null,
   $t$A completely unmoderated server running on a launch-day map that never resets. History is written by players, not admins.$t$,
   $d$## A world that never resets
@@ -590,7 +593,7 @@ Entre no Discord, apresente seu personagem e encontre sua guilda. O Abismo está
 - **Player-run legends** — the map remembers everything
 
 If you want a world untouched by admin powers, 2o2t is for you. Bring your friends, build far from spawn and stay alert.$d$,
-  '/servers/banners/2o2t.svg', '/servers/icons/2o2t.webp',
+  null, '/servers/icons/2o2t.webp',
   'US', 'United States', '0.8.3',
   array['adventure','anarchy','survival','vanilla','pvp'],
   'online', 3, 100, 99.12,
@@ -599,6 +602,7 @@ If you want a world untouched by admin powers, 2o2t is for you. Bring your frien
   now() - interval '8 minutes', now() - interval '75 days', now() - interval '6 days'
 ),
 (
+  25,
   'hytale-anarchy', 'Hytale Anarchy', 'play.hytale-anarchy.net', 20978,
   $t$Formerly 2b2h — one of the few true vanilla anarchy servers, with no rules and no resets. A diverse community and a vetted reputation.$t$,
   $d$## True vanilla anarchy
@@ -621,6 +625,7 @@ Spawn is dangerous. Travel light, trust carefully and carve out your corner of t
   now() - interval '9 minutes', now() - interval '200 days', now() - interval '2 days'
 ),
 (
+  26,
   'dragontale', 'Dragontale', 'dragontale.io', 5520,
   $t$A public day-one exploration server with PvP enabled. Like your average local world, but online for you and all your friends.$t$,
   $d$## A world to share
@@ -643,6 +648,7 @@ Grab some friends, pick a direction and start walking. Dragons not included — 
   now() - interval '10 minutes', now() - interval '65 days', now() - interval '3 days'
 ),
 (
+  27,
   'hytale-craft', 'HytaleCraft.sk', 'hy.hytalecraft.sk', 5520,
   $t$A world that keeps pulling you back. Build strength, earn recognition and make a place that feels like yours.$t$,
   $d$## A place to call home
@@ -665,6 +671,7 @@ The server welcomes players from Slovakia, Czechia and across Europe. Join Disco
   now() - interval '11 minutes', now() - interval '130 days', now() - interval '4 days'
 ),
 (
+  28,
   'pixel-slap', 'PixelSlap', 'play.pixelslap.net', null,
   $t$Survival, Towny, skills, economy, SkyWars and Duels — one community-driven Hytale server for every kind of player.$t$,
   $d$## One server, many ways to play
@@ -687,6 +694,7 @@ There is always something happening on PixelSlap. Join the Discord and introduce
   now() - interval '7 minutes', now() - interval '40 days', now() - interval '1 day'
 ),
 (
+  29,
   'hyglobe', 'HyGlobe', 'play.hyglobe.net', 5520,
   $t$An Earth map with 193 real countries and their real borders. Claim, build, trade and wage war across a living globe.$t$,
   $d$## Build your empire on a real Earth map
@@ -710,6 +718,7 @@ The world is big enough for every ambition. Join Discord, claim your country and
   now() - interval '8 minutes', now() - interval '35 days', now() - interval '18 hours'
 ),
 (
+  30,
   'hyforger', 'Hyforger Skyblock', 'play.hyforger.net', null,
   $t$A progressive Skyblock server for players who want a deep, balanced and goal-driven environment with room to grow.$t$,
   $d$## Build something from nothing
@@ -731,6 +740,19 @@ No shortcuts, no pay-to-win — just a fair climb from one block to an empire in
   false, false, true, 'a0000000-0000-4000-8000-000000000001', 2600, 95,
   now() - interval '48 minutes', now() - interval '125 days', now() - interval '9 days'
 );
+
+-- Keep the server number sequence ahead of the seeded rows so admin-created
+-- listings continue at 31, 32, ... without colliding.
+select setval(
+  'public.servers_server_number_seq',
+  greatest(coalesce((select max(server_number) from public.servers), 1), 1),
+  (select count(*) > 0 from public.servers)
+);
+
+-- Hide the generated FAQ section on selected preview listings.
+update public.servers
+set faq_enabled = false
+where slug in ('hytalion-haven', 'wichtlas-bauwagen', 'bapcraft');
 
 -- ---------------------------------------------------------------------------
 -- Votes (feed the counters, monthly leaderboard & API)
@@ -760,19 +782,16 @@ seed_votes(slug, vote_count, historic_bonus) as (
     ('hytalion-haven', 41, 860),
     ('wichtlas-bauwagen', 33, 520),
     ('wings-of-raven', 31, 700),
-    ('noob-friendly', 28, 640),
     ('hyspain', 25, 1700),
     ('hyblock', 22, 780),
     ('eldheim', 20, 450),
     ('astryx-world', 17, 390),
     ('2o2t', 16, 720),
-    ('bapcraft', 15, 310),
     ('aetherion', 14, 230),
     ('abyss', 12, 380),
     ('hyfactory', 11, 210),
     ('pixel-slap', 10, 170),
     ('hytale-anarchy', 9, 290),
-    ('hyglobe', 9, 150),
     ('dragontale', 8, 190),
     ('hytale-craft', 7, 210),
     ('hyforger', 6, 130)
@@ -788,6 +807,25 @@ cross join voter_names v
 cross join lateral generate_series(1, seed_votes.vote_count) as g
 join public.servers s on s.slug = seed_votes.slug;
 
+-- Previous-month votes for Noob Friendly: they count toward all-time totals
+-- only, so the listing previews the zero-voters-this-month empty state.
+insert into public.votes (server_id, voter_name, ip_hash, created_at)
+select
+  s.id,
+  v.voter_name,
+  'seed-prev-' || md5('noob-friendly:' || v.voter_name),
+  date_trunc('month', now()) - interval '1 month' + v.day_offset
+from public.servers s
+cross join (values
+  ('Mina', interval '3 days'),
+  ('Fable', interval '6 days'),
+  ('Sora', interval '9 days'),
+  ('Kael', interval '12 days'),
+  ('Nyx', interval '15 days'),
+  ('PixelPilot', interval '18 days')
+) as v(voter_name, day_offset)
+where s.slug = 'noob-friendly';
+
 update public.servers s
 set total_votes = s.total_votes + h.historic_bonus,
     monthly_votes = monthly_votes
@@ -797,14 +835,20 @@ from (
     ('hyheroes', 3100), ('froschteich', 6200), ('nonsolus', 2400),
     ('dogecraft', 9800), ('asteren', 1900), ('hytari', 2300),
     ('fruit-servers', 1400), ('6b6t', 1100), ('hytalion-haven', 860),
-    ('wichtlas-bauwagen', 520), ('wings-of-raven', 700), ('noob-friendly', 640),
+    ('wichtlas-bauwagen', 520), ('wings-of-raven', 700),
     ('hyspain', 1700), ('hyblock', 780), ('eldheim', 450),
-    ('astryx-world', 390), ('2o2t', 720), ('bapcraft', 310),
+    ('astryx-world', 390), ('2o2t', 720),
     ('aetherion', 230), ('abyss', 380), ('hyfactory', 210),
-    ('pixel-slap', 170), ('hytale-anarchy', 290), ('hyglobe', 150),
+    ('pixel-slap', 170), ('hytale-anarchy', 290),
     ('dragontale', 190), ('hytale-craft', 210), ('hyforger', 130)
 ) as h(slug, historic_bonus)
 where s.slug = h.slug;
+
+-- Noob Friendly's six votes were cast last month, so its current-month counter
+-- starts at zero while total_votes stays at 6.
+update public.servers
+set monthly_votes = 0
+where slug = 'noob-friendly';
 
 -- ---------------------------------------------------------------------------
 -- Reviews (community ratings; seeded reviews are editorial and user_id is null)
@@ -838,7 +882,14 @@ declare
     'The vibe on %s is exactly what I wanted: competitive when you want it, relaxed when you do not. Performance has been smooth even during peak hours.'
   ];
 begin
-  for r in select id, name from public.servers order by monthly_votes desc loop
+  -- Skip preview listings that intentionally have zero reviews, and use a
+  -- deterministic order so the generated counts stay stable (105 reviews total).
+  for r in
+    select id, name
+    from public.servers
+    where slug not in ('6b6t', 'wichtlas-bauwagen', 'hyspain', 'bapcraft')
+    order by monthly_votes desc, created_at asc, id asc
+  loop
     idx := idx + 1;
     n := 3 + (idx % 3);
     if idx <= 5 then
@@ -865,9 +916,10 @@ $$;
 -- Blog posts (authored by the admin team only — enforced by RLS)
 -- ---------------------------------------------------------------------------
 
-insert into public.posts (slug, title, excerpt, content, cover_url, category, author_id, author_name, published, published_at, read_minutes)
+insert into public.posts (post_number, slug, title, excerpt, content, cover_url, category, author_id, author_name, published, published_at, read_minutes)
 values
 (
+  4,
   'hytale-update-5-full-release-breakdown',
   'Hytale Update 5 Is Out: Best Hytale Servers Just Got a Whole New Toolkit',
   'Trigger Volumes, controller support, Server Discovery, a Social Sidebar, new music and hundreds of fixes. Everything you need to know in one place.',
@@ -900,6 +952,7 @@ Update 5 rewards servers that treat discovery as seriously as gameplay. If you w
   '/blog/hytale-update-5.png', 'News', 'a0000000-0000-4000-8000-000000000001', 'Hytale List Admin', true, now() - interval '12 days', 6
 ),
 (
+  5,
   'hytale-update-5-part-10-ui-worldgen-fixes',
   'Hytale Update 5 Part 10: UI Polish, WorldGen v2 Fixes and Trigger Volume Clean-up',
   'A smaller patch with meaningful changes: a cleaner inventory UI, critical WorldGen v2 repairs and a list of Trigger Volume edge cases squashed.',
@@ -924,10 +977,11 @@ WorldGen v2 had a handful of edge cases where cave carving and biome blending co
 
 If you run a creative or custom dungeon server, **yes**. The save-reliability fix alone is worth the small maintenance window. For everyone else, the usual advice applies: back up your world, read your plugin or mod release notes, and update once your dependencies list the new build as supported.
 
-Need a server to test on? Browse the newest worlds in our [server directory](/servers/latest) and see who has already updated.$md$,
+Need a server to test on? Browse the newest worlds in our [server directory](/servers?sort=newest) and see who has already updated.$md$,
   '/blog/hytale-update-5-part-10.png', 'Patch Notes', 'a0000000-0000-4000-8000-000000000001', 'Hytale List Admin', true, now() - interval '11 days', 4
 ),
 (
+  6,
   'hytale-update-5-part-9-server-discovery-trigger-volumes',
   'Hytale Update 5 Part 9: Server Discovery, Item Name Overrides and Better Trigger Volumes',
   'Server Discovery arrives, item stacks can override their display names, Trigger Volumes gain new logic and dozens of bugs are fixed.',
@@ -958,10 +1012,11 @@ The new logic connectors let a volume fire actions based on player state, invent
 - Better error messages in the Node Editor.
 - Performance improvements in crowded social hubs.
 
-As always, a reminder that unofficial server lists are not affiliated with Hypixel Studios. If you are looking for your next world, our [advanced search](/find) lets you filter by version, region and playstyle.$md$,
+As always, a reminder that unofficial server lists are not affiliated with Hypixel Studios. If you are looking for your next world, our [advanced search](/servers) lets you filter by version, region and playstyle.$md$,
   '/blog/hytale-update-5-part-9.png', 'Patch Notes', 'a0000000-0000-4000-8000-000000000001', 'Hytale List Admin', true, now() - interval '10 days', 5
 ),
 (
+  7,
   'best-hytale-servers-this-week-most-voted',
   'Best Hytale Servers This Week: The Most Voted Communities',
   'Looking for the best Hytale servers right now? Here are the most-voted communities this week, from survival RPGs to MMORPG worlds and competitive PvP.',
@@ -991,10 +1046,11 @@ The German RPG community is thriving. If you speak German and love races, classe
 - **Fair monetisation** — cosmetics and convenience are fine; sold power is a red flag.
 - **Clear rules** — especially important for PvP and anarchy worlds.
 
-Want to push your favourite up the list? You can [vote once every 24 hours](/server/histatu-network/vote) for each server. Every vote helps great communities get discovered.$md$,
+Want to push your favourite up the list? You can [vote once every 24 hours](/server/1/histatu-network/vote) for each server. Every vote helps great communities get discovered.$md$,
   '/blog/best-servers-this-week.png', 'Community', 'a0000000-0000-4000-8000-000000000001', 'Hytale List Admin', true, now() - interval '8 days', 5
 ),
 (
+  3,
   'why-am-i-lagging-in-hytale-fix-guide',
   'Why Am I Laggy in Hytale Even Though My Internet Is Fine?',
   'Lagging in Hytale with good internet? Here is how to work out whether the bottleneck is your PC, your connection or the server — and what to do about it.',
@@ -1032,6 +1088,7 @@ Post a short clip with your FPS overlay visible in the server's support channel.
   '/blog/why-am-i-laggy.jpg', 'Guides', 'a0000000-0000-4000-8000-000000000001', 'Hytale List Admin', true, now() - interval '15 days', 6
 ),
 (
+  2,
   'cant-join-hytale-server-how-to-fix',
   'Why Can''t I Join a Hytale Server? Common Problems and How to Fix Them',
   'Connection errors, version mismatches, whitelist walls and timeout messages — a practical checklist for getting into the server you want to play.',
@@ -1072,10 +1129,11 @@ A timeout usually means your packets are not reaching the server at all. Compare
 - **"Timed out"** → network route, firewall or server downtime.
 - **Kicked immediately** → read the kick message; it usually names the rule or mod you are missing.
 
-If a listing repeatedly fails for everyone, let our team know. And if you are simply looking for a reliable world, the [most played servers](/servers/players) are a great place to start.$md$,
+If a listing repeatedly fails for everyone, let our team know. And if you are simply looking for a reliable world, the [most played servers](/servers?sort=players) are a great place to start.$md$,
   '/blog/cant-join-server.jpg', 'Guides', 'a0000000-0000-4000-8000-000000000001', 'Hytale List Admin', true, now() - interval '19 days', 6
 ),
 (
+  1,
   'how-to-choose-your-first-hytale-server',
   'How to Choose Your First Hytale Server: A Field Guide to Orbis',
   'Survival, MMORPG, Skyblock, anarchy or creative? A practical guide to finding the Hytale server that matches how you actually like to play.',
@@ -1108,12 +1166,13 @@ If a listing repeatedly fails for everyone, let our team know. And if you are si
 
 ## Try before you settle in
 
-It is completely fine to sample three or four servers in a week. Play one session, see how the community treats a new player and then decide. Use our [advanced search](/find) to filter by mode, country and version, and check the [most played](/servers/players) and [top rated](/servers) pages for proven communities.
+It is completely fine to sample three or four servers in a week. Play one session, see how the community treats a new player and then decide. Use our [advanced search](/servers) to filter by mode, country and version, and check the [most played](/servers?sort=players) and [top rated](/servers) pages for proven communities.
 
 Your first server does not have to be your forever server. It just has to be fun tonight.$md$,
   '/blog/update-5-part-4.jpg', 'Guides', 'a0000000-0000-4000-8000-000000000001', 'Hytale List Admin', true, now() - interval '24 days', 5
 ),
 (
+  8,
   'hytale-update-5-part-8-movement-sculpt-tool',
   'Hytale Update 5 Part 8: Movement Rework, Sculpt Tool Overhaul and Creative Upgrades',
   'Player movement gets a new state machine, the Sculpt Brush Tool is rebuilt for speed, fog controls arrive and a wave of bugs is fixed.',
@@ -1150,6 +1209,14 @@ Creators can adjust fog density, colour and distance per zone. Dungeon builders 
 
 If you run a creative or parkour server, test your maps on the new build this week. Then update your listing's version so players filtering by 0.8.3 can find you. New to the directory? [Add your server](/your-server) and show off what you have built.$md$,
   '/blog/hytale-update-5-part-8.png', 'Patch Notes', 'a0000000-0000-4000-8000-000000000001', 'Hytale List Admin', true, now() - interval '6 days', 5
+);
+
+-- Keep the post number sequence ahead of the seeded rows so admin-created
+-- articles continue at 9, 10, ... without colliding.
+select setval(
+  'public.posts_post_number_seq',
+  greatest(coalesce((select max(post_number) from public.posts), 1), 1),
+  (select count(*) > 0 from public.posts)
 );
 
 -- ---------------------------------------------------------------------------

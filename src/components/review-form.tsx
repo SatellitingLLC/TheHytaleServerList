@@ -7,19 +7,21 @@ import { deleteReviewAction, submitReviewAction, type ReviewState } from "@/app/
 import { SubmitButton } from "@/components/submit-button";
 import { RatingStars } from "@/components/ui";
 import type { ReviewRow } from "@/lib/types";
-import { cn, formatDate } from "@/lib/utils";
+import { cn, formatDate, serverPath } from "@/lib/utils";
 
 const initialState: ReviewState = {};
 const RATING_LABELS = ["", "Poor", "Fair", "Good", "Great", "Excellent"];
 
 export function ReviewForm({
   serverId,
+  serverNumber,
   slug,
   serverName,
   loggedIn,
   existingReview,
 }: {
   serverId: string;
+  serverNumber: number;
   slug: string;
   serverName: string;
   loggedIn: boolean;
@@ -28,6 +30,7 @@ export function ReviewForm({
   const [state, formAction] = useActionState(submitReviewAction, initialState);
   const [rating, setRating] = useState<number | null>(null);
   const ratingId = useId();
+  const path = serverPath({ server_number: serverNumber, slug });
 
   if (!loggedIn) {
     return (
@@ -41,7 +44,7 @@ export function ReviewForm({
           can be removed and rewritten at any time.
         </p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
-          <Link href={`/login?next=${encodeURIComponent(`/server/${slug}#reviews`)}`} className="btn btn-primary btn-sm rounded-xl font-bold">
+          <Link href={`/login?next=${encodeURIComponent(`${path}#reviews`)}`} className="btn btn-primary btn-sm rounded-xl font-bold">
             Sign in to review
           </Link>
           <Link href="/register" className="btn btn-outline btn-sm rounded-xl font-bold">
@@ -64,7 +67,7 @@ export function ReviewForm({
           </div>
           <form action={deleteReviewAction}>
             <input type="hidden" name="review_id" value={existingReview.id} />
-            <input type="hidden" name="slug" value={slug} />
+            <input type="hidden" name="path" value={path} />
             <SubmitButton className="btn-ghost btn-sm rounded-xl text-error" pendingText="Removing…">
               <Trash2 className="h-4 w-4" aria-hidden="true" /> Delete review
               <span className="sr-only"> for {serverName}</span>
@@ -112,7 +115,7 @@ export function ReviewForm({
 
       <form action={formAction} className="space-y-4">
         <input type="hidden" name="server_id" value={serverId} />
-        <input type="hidden" name="slug" value={slug} />
+        <input type="hidden" name="path" value={path} />
 
         <fieldset>
           <legend className="mb-2 block text-sm font-bold">Your rating</legend>

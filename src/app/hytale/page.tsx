@@ -175,7 +175,7 @@ export default function HytalePage() {
               <h2 className="font-display text-2xl font-extrabold">Popular ways to play</h2>
               <div className="mt-4 flex flex-wrap gap-1.5">
                 {GAMEMODES.map((mode) => (
-                  <Link key={mode.slug} href={`/gamemode/${mode.slug}`} className="chip">
+                  <Link key={mode.slug} href={`/servers?tags=${encodeURIComponent(mode.slug)}`} className="chip">
                     <TagIcon name={mode.icon} className="h-3.5 w-3.5" /> {mode.name}
                   </Link>
                 ))}

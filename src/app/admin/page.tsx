@@ -14,7 +14,7 @@ import { AdminPageHeader, AdminStatCard } from "@/components/admin/admin-ui";
 import { Flag, RatingStars, ServerIcon } from "@/components/ui";
 import { getDashboardData } from "@/lib/data";
 import { requireAdmin } from "@/lib/auth";
-import { formatNumber, timeAgo } from "@/lib/utils";
+import { formatNumber, serverPath, timeAgo } from "@/lib/utils";
 
 export default async function AdminOverviewPage() {
   await requireAdmin("/admin");
@@ -104,7 +104,7 @@ export default async function AdminOverviewPage() {
                   <tr key={server.id} className="table-row-hover">
                     <td className="font-display font-extrabold text-base-content/50">{index + 1}</td>
                     <td>
-                      <Link href={`/server/${server.slug}`} className="flex items-center gap-2.5 hover:text-primary">
+                      <Link href={serverPath(server)} className="flex items-center gap-2.5 hover:text-primary">
                         <ServerIcon server={server} size={34} rounded="rounded-lg" />
                         <span className="min-w-0">
                           <span className="block max-w-[11rem] truncate font-bold">{server.name}</span>
@@ -166,9 +166,16 @@ export default async function AdminOverviewPage() {
                     </div>
                     <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-base-content/60">{review.body}</p>
                     <div className="mt-1.5 flex items-center justify-between gap-2 text-[10px] text-base-content/45">
-                      <Link href={`/server/${review.server_slug ?? ""}#reviews`} className="truncate font-bold text-primary hover:underline">
-                        {review.server_name ?? "Unknown server"}
-                      </Link>
+                      {review.server_number != null && review.server_slug ? (
+                        <Link
+                          href={`${serverPath({ server_number: review.server_number, slug: review.server_slug })}#reviews`}
+                          className="truncate font-bold text-primary hover:underline"
+                        >
+                          {review.server_name ?? "Unknown server"}
+                        </Link>
+                      ) : (
+                        <span className="truncate font-bold text-base-content/60">{review.server_name ?? "Unknown server"}</span>
+                      )}
                       <span className="shrink-0">{timeAgo(review.created_at)}</span>
                     </div>
                   </li>

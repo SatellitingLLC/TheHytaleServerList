@@ -23,7 +23,7 @@ import { SITE_EMAIL, SUBMISSIONS_EMAIL } from "@/lib/constants";
 export const metadata: Metadata = {
   title: "List Your Hytale Server",
   description:
-    "Get your Hytale server listed on The Hytale Server List. Free listings, reviewed and published by our admin team, with voting, reviews and an HTTP vote-rewards (pull/claim) API.",
+    "Get your Hytale server listed on The Hytale Server List. Free listings, reviewed and published by our admin team, with voting, reviews and native Votifier vote push (plus an optional HTTP pull/claim API).",
 };
 
 const REQUIREMENTS = [
@@ -37,7 +37,7 @@ const REQUIREMENTS = [
 const STEPS = [
   { n: "01", title: "Send us your details", text: `Email ${SUBMISSIONS_EMAIL} with your server name, address, tagline, description, tags, version, region and artwork.`, icon: Mail },
   { n: "02", title: "Admin review", text: "Our admin team checks that the server is online, details are accurate and artwork is suitable for the directory.", icon: ShieldCheck },
-  { n: "03", title: "Listing goes live", text: "We publish your page and generate a private API key for vote rewards. Ask the admin team for your key when you are ready to connect a poller. Players can vote, review and favourite your world.", icon: Sparkles },
+  { n: "03", title: "Listing goes live", text: "We publish your page and can enable native Votifier vote push to your listener mod (V2 token or V1 RSA key, configured in Admin → Servers). Prefer HTTP polling? An optional API key powers the pull/claim API instead. Players can vote, review and favourite your world.", icon: Sparkles },
 ];
 
 export default async function YourServerPage() {
@@ -97,7 +97,8 @@ export default async function YourServerPage() {
                   "Free listing, fair visibility — rankings come from player votes",
                   "Dedicated page with banner, icon, description, FAQ and social links",
                   "Player reviews and favourites plus monthly and all-time vote counts",
-                  "Private API key for our HTTP vote-rewards (pull/claim) API, provided by the admin team",
+                  "Native Votifier vote push (default): install a Votifier listener mod, open its TCP port (default 8192), then configure host, port and V2 token or V1 RSA public key in Admin → Servers",
+                  "Optional HTTP pull/claim API key for hosts that cannot open a listener port or need reporting",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2.5 text-base-content/72">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
@@ -105,6 +106,13 @@ export default async function YourServerPage() {
                   </li>
                 ))}
               </ul>
+              <p className="mt-4 text-xs leading-relaxed text-base-content/55">
+                Reward setup guide:{" "}
+                <Link href="/votifier-setup" className="font-bold text-primary hover:underline">
+                  Votifier &amp; vote rewards
+                </Link>
+                . Pick one reward path per server (Votifier push or pull/claim) to avoid double rewards.
+              </p>
             </div>
 
             <div className="surface-strong relative overflow-hidden rounded-[2rem] p-6 sm:p-8">
@@ -128,10 +136,10 @@ export default async function YourServerPage() {
               </div>
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 {[
-                  { icon: Vote, title: "Vote rewards", text: "Ask the admin team for your key, then connect a poller to our HTTP vote-rewards API so verified votes can grant in-game perks." },
+                  { icon: Vote, title: "Vote rewards", text: "Native Votifier push is the default: add a listener mod on your Hytale server and configure V2 token or V1 RSA key with the admin team. An optional HTTP pull/claim API is available for hosts that cannot open a port." },
                   { icon: MessageSquareText, title: "Reviews", text: "Collect honest feedback from players on your listing." },
                   { icon: ImageIcon, title: "Media kit", text: "Use our banners and icons to promote your world." },
-                  { icon: KeyRound, title: "Public API", text: "Fetch voters, votes and server details programmatically." },
+                  { icon: KeyRound, title: "Public API", text: "Optional pull/claim rewards and reporting: fetch voters, votes and server details programmatically." },
                 ].map((item) => (
                   <div key={item.title} className="rounded-2xl border border-base-content/10 bg-base-100/60 p-3.5">
                     <span className="mb-2 inline-flex text-primary">

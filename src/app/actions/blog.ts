@@ -59,26 +59,41 @@ export async function savePostAction(_prev: ActionState, formData: FormData): Pr
   };
 
   const supabase = await createClient();
+  let saved: { post_number: number; slug: string } | null = null;
 
   if (id) {
-    const { error } = await supabase.from("posts").update(payload).eq("id", id);
+    const { data, error } = await supabase
+      .from("posts")
+      .update(payload)
+      .eq("id", id)
+      .select("post_number, slug")
+      .single();
     if (error) {
       if (error.code === "23505") return { error: "An article with that slug already exists. Choose a different slug." };
       if (error.code === "42501") return { error: "Only administrators can edit blog articles." };
       return { error: `Could not save article: ${error.message}` };
     }
+    saved = data;
   } else {
-    const { error } = await supabase.from("posts").insert(payload);
+    const { data, error } = await supabase
+      .from("posts")
+      .insert(payload)
+      .select("post_number, slug")
+      .single();
     if (error) {
       if (error.code === "23505") return { error: "An article with that slug already exists. Choose a different slug." };
       if (error.code === "42501") return { error: "Only administrators can publish blog articles." };
       return { error: `Could not create article: ${error.message}` };
     }
+    saved = data;
   }
 
   revalidatePath("/");
   revalidatePath("/blog");
-  revalidatePath(`/blog/${slug}`);
+  if (saved) {
+    revalidatePath(`/blog/${saved.post_number}`);
+    revalidatePath(`/blog/${saved.post_number}/${saved.slug}`);
+  }
   revalidatePath("/admin/blog");
   redirect(`/admin/blog?saved=${id ? "updated" : "created"}`);
 }
@@ -87,6 +102,7 @@ export async function deletePostAction(formData: FormData): Promise<void> {
   await requireAdmin("/admin/blog");
   const id = String(formData.get("id") ?? "");
   const slug = String(formData.get("slug") ?? "");
+  const number = String(formData.get("number") ?? "").trim();
   if (!id) return;
 
   const supabase = await createClient();
@@ -94,7 +110,10 @@ export async function deletePostAction(formData: FormData): Promise<void> {
 
   revalidatePath("/");
   revalidatePath("/blog");
-  if (slug) revalidatePath(`/blog/${slug}`);
+  if (number) {
+    revalidatePath(`/blog/${number}`);
+    if (slug) revalidatePath(`/blog/${number}/${slug}`);
+  }
   revalidatePath("/admin/blog");
   redirect("/admin/blog?deleted=1");
 }

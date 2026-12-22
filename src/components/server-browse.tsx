@@ -12,14 +12,9 @@ const BROWSE_EMPTY: ServerListEmpty = {
   description:
     "Try removing a filter, searching for a different keyword, or explore every gamemode from the directory.",
   action: (
-    <div className="flex flex-wrap justify-center gap-2">
-      <Link href="/servers" className="btn btn-primary btn-sm rounded-xl font-bold">
-        Clear filters
-      </Link>
-      <Link href="/find" className="btn btn-outline btn-sm rounded-xl font-bold">
-        Advanced search
-      </Link>
-    </div>
+    <Link href="/servers" className="btn btn-primary btn-sm rounded-xl font-bold">
+      Clear filters
+    </Link>
   ),
 };
 
@@ -32,8 +27,8 @@ const BROWSE_FOOTER = (
         Sponsored listings are always labelled.
       </span>
     </p>
-    <Link href="/find" className="btn btn-outline btn-sm shrink-0 rounded-xl font-bold">
-      Filter by gamemode, region &amp; more <ArrowRight className="h-4 w-4" aria-hidden="true" />
+    <Link href="/gamemode" className="btn btn-outline btn-sm shrink-0 rounded-xl font-bold">
+      Browse by gamemode <ArrowRight className="h-4 w-4" aria-hidden="true" />
     </Link>
   </div>
 );
@@ -45,8 +40,6 @@ export async function ServerBrowseView({
   defaultSort,
   searchParams,
   basePath,
-  pageOverride,
-  crumbs,
 }: {
   title: string;
   eyebrow: string;
@@ -54,11 +47,8 @@ export async function ServerBrowseView({
   defaultSort: ServerSort;
   searchParams: RawSearchParams;
   basePath: string;
-  pageOverride?: number;
-  crumbs?: { label: string; href?: string }[];
 }) {
   const params = parseDirectoryParams(searchParams, defaultSort);
-  const page = pageOverride ?? params.page;
   const [result, stats] = await Promise.all([
     getServers({
       q: params.q,
@@ -67,7 +57,7 @@ export async function ServerBrowseView({
       version: params.version,
       status: params.status,
       sort: params.sort,
-      page,
+      page: params.page,
       perPage: SERVER_PAGE_SIZE,
     }),
     getDirectoryStats(),
@@ -79,7 +69,7 @@ export async function ServerBrowseView({
         eyebrow={eyebrow}
         title={title}
         description={description}
-        crumbs={crumbs ?? [{ label: "Home", href: "/" }, { label: "Servers", href: "/servers" }, { label: title }]}
+        crumbs={[{ label: "Home", href: "/" }, { label: "Servers", href: "/servers" }, { label: title }]}
       />
 
       <ServerDirectory

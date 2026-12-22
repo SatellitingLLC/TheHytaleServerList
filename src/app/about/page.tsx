@@ -17,6 +17,8 @@ import { LogoMark } from "@/components/logo";
 import { PageHero, SectionHeading } from "@/components/ui";
 import { SITE_EMAIL, SUBMISSIONS_EMAIL } from "@/lib/constants";
 
+export const dynamic = "force-static";
+
 export const metadata: Metadata = {
   title: "About Us",
   description:

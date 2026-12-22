@@ -15,7 +15,9 @@ import { ServerMiniCard } from "@/components/server-cards";
 import { Flag, PageHero, SectionHeading } from "@/components/ui";
 import { getDirectoryStats } from "@/lib/data";
 import { tagLabel } from "@/lib/constants";
-import { formatCompact, formatNumber, percentage, versionToSlug } from "@/lib/utils";
+import { formatCompact, formatNumber, percentage } from "@/lib/utils";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Hytale Network Statistics",
@@ -125,7 +127,7 @@ export default async function StatsPage() {
               </div>
               <div className="space-y-3">
                 {stats.versions.map((version) => (
-                  <Link key={version.version} href={`/version/${versionToSlug(version.version)}`} className="block rounded-xl p-1 transition hover:bg-base-content/4">
+                  <Link key={version.version} href={`/servers?version=${encodeURIComponent(version.version)}`} className="block rounded-xl p-1 transition hover:bg-base-content/4">
                     <div className="mb-1.5 flex items-center justify-between gap-3 text-xs">
                       <span className="font-extrabold">Hytale {version.version}</span>
                       <span className="text-base-content/55">
@@ -186,7 +188,7 @@ export default async function StatsPage() {
               </div>
               <div className="flex flex-wrap gap-2">
                 {stats.tags.slice(0, 22).map((entry) => (
-                  <Link key={entry.tag} href={`/tag/${entry.tag}`} className="chip !px-3 !py-1.5 !text-xs">
+                  <Link key={entry.tag} href={`/servers?tags=${encodeURIComponent(entry.tag)}`} className="chip !px-3 !py-1.5 !text-xs">
                     {tagLabel(entry.tag)}
                     <span className="ml-0.5 rounded-full bg-base-content/10 px-1.5 py-0.5 text-[10px] font-extrabold">{entry.count}</span>
                   </Link>
@@ -233,7 +235,7 @@ export default async function StatsPage() {
                     <p className="eyebrow mb-0.5">Latest snapshot</p>
                     <h3 className="font-display text-xl font-extrabold">Most played servers</h3>
                   </div>
-                  <Link href="/servers/players" className="btn btn-ghost btn-xs rounded-lg font-bold text-primary">
+                  <Link href="/servers?sort=players" className="btn btn-ghost btn-xs rounded-lg font-bold text-primary">
                     Full ranking →
                   </Link>
                 </div>

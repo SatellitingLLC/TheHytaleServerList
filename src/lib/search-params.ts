@@ -16,6 +16,16 @@ export function allParams(value: string | string[] | undefined) {
     .filter(Boolean);
 }
 
+/** Converts URLSearchParams (including repeated keys) into the page searchParams shape. */
+export function rawSearchParamsFrom(searchParams: URLSearchParams): RawSearchParams {
+  const raw: RawSearchParams = {};
+  for (const key of new Set(searchParams.keys())) {
+    const values = searchParams.getAll(key);
+    raw[key] = values.length > 1 ? values : values[0];
+  }
+  return raw;
+}
+
 export type DirectoryParams = {
   q: string;
   tags: string[];
@@ -24,13 +34,6 @@ export type DirectoryParams = {
   status: string;
   sort: ServerSort;
   page: number;
-};
-
-/** Filters that are fixed by a taxonomy route (e.g. /gamemode/pvp) and cannot be removed in the sidebar. */
-export type LockedFilters = {
-  tag?: string;
-  country?: string;
-  version?: string;
 };
 
 export type FilterRemoval = {
@@ -119,13 +122,13 @@ export function removeFilterHref(
   return pageHref(basePath, next, 1, { defaultSort });
 }
 
-/** Removable filter chips for the active directory query. Locked taxonomy filters are never shown as removable. */
+/** Removable filter chips for the active directory query. */
 export function activeFilterChips(
   basePath: string,
   params: DirectoryParams,
-  opts: { locked?: LockedFilters; defaultSort?: ServerSort } = {},
+  opts: { defaultSort?: ServerSort } = {},
 ): { chips: ActiveFilterChip[]; clearHref: string; count: number } {
-  const { locked = {}, defaultSort = "votes" } = opts;
+  const { defaultSort = "votes" } = opts;
   const hrefOpts = { defaultSort };
   const chips: ActiveFilterChip[] = [];
 
@@ -137,21 +140,20 @@ export function activeFilterChips(
     });
   }
   for (const tag of params.tags) {
-    if (tag === locked.tag) continue;
     chips.push({
       key: `tag:${tag}`,
       label: tagLabel(tag),
       href: removeFilterHref(basePath, params, { kind: "tag", value: tag }, hrefOpts),
     });
   }
-  if (params.country && params.country !== locked.country) {
+  if (params.country) {
     chips.push({
       key: "country",
       label: params.country,
       href: removeFilterHref(basePath, params, { kind: "country" }, hrefOpts),
     });
   }
-  if (params.version && params.version !== locked.version) {
+  if (params.version) {
     chips.push({
       key: "version",
       label: `Hytale ${params.version}`,
