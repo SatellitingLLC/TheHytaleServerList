@@ -10,6 +10,7 @@ export function LogoMark({ className, size = 40 }: { className?: string; size?: 
       height={size}
       alt=""
       aria-hidden="true"
+      loading="eager"
       className={cn("shrink-0 object-contain", className)}
     />
   );
