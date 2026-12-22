@@ -1,7 +1,9 @@
 import { AdminPageHeader } from "@/components/admin/admin-ui";
 import { ServerForm } from "@/components/admin/server-form";
+import { requireAdmin } from "@/lib/auth";
 
-export default function NewServerPage() {
+export default async function NewServerPage() {
+  await requireAdmin("/admin/servers/new");
   return (
     <div>
       <AdminPageHeader

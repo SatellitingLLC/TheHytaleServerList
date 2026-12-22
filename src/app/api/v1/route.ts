@@ -10,6 +10,9 @@ const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Headers": "Content-Type",
 };
 
+const REPORTING_CACHE = "public, max-age=180";
+const VOTES_SCAN_CAP = 1000;
+
 function jsonResponse(data: unknown, status = 200, cache = "no-store") {
   return NextResponse.json(data, {
     status,
@@ -41,7 +44,7 @@ function escapeHtml(value: string) {
   });
 }
 
-function htmlResponse(title: string, headers: string[], rows: string[][], cache = "public, max-age=180") {
+function htmlResponse(title: string, headers: string[], rows: string[][], cache = REPORTING_CACHE) {
   const head = headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
   const body = rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`).join("");
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><style>body{font-family:system-ui,sans-serif;background:#0c1428;color:#e6eefc;padding:24px}table{border-collapse:collapse;width:100%;max-width:860px}th,td{border:1px solid #2b3a5c;padding:8px 12px;text-align:left;font-size:14px}th{background:#15213f}h1{font-size:20px}</style></head><body><h1>${escapeHtml(title)}</h1><table><thead><tr>${head}</tr></thead><tbody>${body || `<tr><td colspan="${headers.length}">No results</td></tr>`}</tbody></table></body></html>`;
@@ -52,6 +55,66 @@ function htmlResponse(title: string, headers: string[], rows: string[][], cache 
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function parseLimit(params: URLSearchParams): { limit: number } | { error: string } {
+  const raw = params.get("limit");
+  if (raw === null) return { limit: 100 };
+  if (!/^[0-9]+$/.test(raw) || /^0+$/.test(raw)) return { error: "Invalid limit parameter" };
+  const value = Number(raw);
+  if (!Number.isFinite(value)) return { limit: 1000 };
+  return { limit: Math.min(1000, Math.floor(value)) };
+}
+
+async function mergePostBody(request: NextRequest, params: URLSearchParams): Promise<NextResponse | null> {
+  if (request.method !== "POST") return null;
+  const contentType = (request.headers.get("content-type") ?? "").trim().toLowerCase();
+  if (!contentType) return null;
+
+  if (contentType.includes("application/json")) {
+    let raw: string;
+    try {
+      raw = await request.text();
+    } catch {
+      return jsonResponse({ error: "Malformed JSON body" }, 400);
+    }
+    if (!raw.trim()) return null;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return jsonResponse({ error: "Malformed JSON body" }, 400);
+    }
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+      return jsonResponse({ error: "JSON body must be an object" }, 400);
+    }
+    for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
+      if (value === undefined || value === null) continue;
+      if (typeof value !== "string" && typeof value !== "number" && typeof value !== "boolean") {
+        return jsonResponse({ error: "JSON body values must be scalars" }, 400);
+      }
+      params.set(key, String(value));
+    }
+    return null;
+  }
+
+  if (contentType.includes("form")) {
+    let form: FormData;
+    try {
+      form = await request.formData();
+    } catch {
+      return jsonResponse({ error: "Malformed form body" }, 400);
+    }
+    for (const [key, value] of form.entries()) {
+      if (typeof value !== "string") {
+        return jsonResponse({ error: "Form body values must be strings" }, 400);
+      }
+      params.set(key, value);
+    }
+    return null;
+  }
+
+  return jsonResponse({ error: "Unsupported Content-Type" }, 415);
+}
 
 export async function OPTIONS() {
   return new NextResponse(null, { status: 204, headers: CORS_HEADERS });
@@ -69,35 +132,12 @@ async function handleRequest(request: NextRequest) {
   try {
     const params = new URLSearchParams(request.nextUrl.searchParams);
 
-    // Merge POST body parameters (JSON or form-encoded) into the query params.
-    if (request.method === "POST") {
-      const contentType = request.headers.get("content-type") ?? "";
-      if (contentType.includes("application/json")) {
-        try {
-          const body = (await request.json()) as Record<string, unknown>;
-          for (const [key, value] of Object.entries(body)) {
-            if (value !== undefined && value !== null) params.set(key, String(value));
-          }
-        } catch {
-          // Empty or malformed JSON body — query params still apply.
-        }
-      } else if (contentType.includes("form")) {
-        try {
-          const form = await request.formData();
-          for (const [key, value] of form.entries()) {
-            if (typeof value === "string") params.set(key, value);
-          }
-        } catch {
-          // Ignore malformed bodies.
-        }
-      }
-    }
+    const bodyError = await mergePostBody(request, params);
+    if (bodyError) return bodyError;
 
     if (!hasServiceRoleKey()) {
-      return jsonResponse(
-        { error: "The public API is not configured on this deployment (SUPABASE_SERVICE_ROLE_KEY is missing)." },
-        503,
-      );
+      console.error("Public API unavailable: SUPABASE_SERVICE_ROLE_KEY is not configured.");
+      return jsonResponse({ error: "The public API is temporarily unavailable." }, 503);
     }
 
     const key = (params.get("key") ?? "").trim();
@@ -106,10 +146,19 @@ async function handleRequest(request: NextRequest) {
     }
 
     const supabase = createAdminClient();
+    const { data: keyRow, error: keyError } = await supabase
+      .from("server_api_keys")
+      .select("server_id")
+      .eq("api_key", key)
+      .maybeSingle();
+
+    if (keyError) return jsonResponse({ error: "Could not verify the server key." }, 500);
+    if (!keyRow) return jsonResponse({ error: "Invalid server API key" }, 401);
+
     const { data: server, error: serverError } = await supabase
       .from("servers")
       .select("*")
-      .eq("api_key", key)
+      .eq("id", keyRow.server_id)
       .maybeSingle();
 
     if (serverError) return jsonResponse({ error: "Could not verify the server key." }, 500);
@@ -117,59 +166,68 @@ async function handleRequest(request: NextRequest) {
 
     const object = (params.get("object") ?? "").toLowerCase();
     const element = (params.get("element") ?? "").toLowerCase();
-    const format = (params.get("format") ?? "").toLowerCase();
+    const format = (params.get("format") ?? "").trim().toLowerCase();
     const identifier = params.get("identifier");
+
+    if (identifier !== null && identifier.length > 200) {
+      return jsonResponse({ error: "identifier must be at most 200 characters" }, 400);
+    }
+    if (params.has("rank") && params.get("rank") !== "nickname") {
+      return jsonResponse({ error: "Invalid rank parameter" }, 400);
+    }
 
     /* ------------------------------------------------------------------ */
     /* Votes: check / claim                                                 */
     /* ------------------------------------------------------------------ */
     if (object === "votes" && element === "claim") {
-      const username = (params.get("username") ?? "").trim();
+      if (format !== "" && format !== "json") {
+        return jsonResponse({ error: "Invalid format parameter" }, 400);
+      }
+
+      const rawUsername = params.get("username");
+      const username = (rawUsername ?? "").trim();
       if (!username) return jsonResponse({ error: "Missing required parameter: username" }, 400);
+      if (username.length < 2 || username.length > 32) {
+        return jsonResponse({ error: "Username must be 2-32 characters" }, 400);
+      }
 
       const wantsJson = format === "json" || identifier !== null;
       const output = (status: number) =>
         wantsJson ? jsonResponse({ status, identifier: identifier ?? null }) : textResponse(String(status));
 
-      const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
       const isClaimAction = request.method === "POST" || params.get("action") === "post";
 
-      // Match usernames case-insensitively in application code rather than with
-      // ILIKE, so characters like "_" in a Hytale username are treated literally
-      // and can never act as wildcards against another player's vote.
-      const { data: recentVotes, error } = await supabase
-        .from("votes")
-        .select("id, voter_name, claimed")
-        .eq("server_id", server.id)
-        .gte("created_at", since)
-        .order("created_at", { ascending: false })
-        .limit(5000);
-      if (error) return jsonResponse({ error: "Could not look up votes." }, 500);
-
-      const wanted = username.toLowerCase();
-      const matches = ((recentVotes ?? []) as { id: number; voter_name: string; claimed: boolean }[]).filter(
-        (vote) => vote.voter_name.toLowerCase() === wanted,
-      );
-
       if (!isClaimAction) {
-        const latest = matches[0];
-        const status = !latest ? 0 : latest.claimed ? 2 : 1;
+        const { data, error } = await supabase.rpc("get_vote_status", {
+          p_server_id: server.id,
+          p_username: username,
+        });
+        if (error) {
+          console.error("get_vote_status RPC failed:", error);
+          return jsonResponse({ error: "Could not look up votes." }, 500);
+        }
+        const status = Number(data) === 1 ? 1 : Number(data) === 2 ? 2 : 0;
         return output(status);
       }
 
-      const unclaimed = matches.find((vote) => !vote.claimed);
-      if (!unclaimed) return output(0);
-
-      const { error: updateError } = await supabase.from("votes").update({ claimed: true }).eq("id", unclaimed.id);
-      if (updateError) return jsonResponse({ error: "Could not claim vote." }, 500);
-      return output(1);
+      const { data, error } = await supabase.rpc("claim_vote", {
+        p_server_id: server.id,
+        p_username: username,
+      });
+      if (error) {
+        console.error("claim_vote RPC failed:", error);
+        return jsonResponse({ error: "Could not claim vote." }, 500);
+      }
+      return output(Number(data) === 1 ? 1 : 0);
     }
 
     /* ------------------------------------------------------------------ */
     /* Server detail                                                        */
     /* ------------------------------------------------------------------ */
     if (object === "servers" && element === "detail") {
-      const cache = "public, max-age=180";
+      if (format !== "" && format !== "json" && format !== "html") {
+        return jsonResponse({ error: "Invalid format parameter" }, 400);
+      }
       return jsonResponse(
         {
           id: server.id,
@@ -195,7 +253,7 @@ async function handleRequest(request: NextRequest) {
           url: `${request.nextUrl.origin}/server/${server.slug}`,
         },
         200,
-        cache,
+        REPORTING_CACHE,
       );
     }
 
@@ -203,12 +261,26 @@ async function handleRequest(request: NextRequest) {
     /* Voters list                                                          */
     /* ------------------------------------------------------------------ */
     if (object === "servers" && element === "voters") {
-      const month = params.get("month") === "previous" ? "previous" : "current";
+      if (format !== "" && format !== "json" && format !== "html") {
+        return jsonResponse({ error: "Invalid format parameter" }, 400);
+      }
+
+      const monthRaw = params.get("month");
+      let month: "current" | "previous" = "current";
+      if (monthRaw !== null) {
+        if (monthRaw !== "current" && monthRaw !== "previous") {
+          return jsonResponse({ error: "Invalid month parameter" }, 400);
+        }
+        month = monthRaw;
+      }
+
+      const parsedLimit = parseLimit(params);
+      if ("error" in parsedLimit) return jsonResponse({ error: parsedLimit.error }, 400);
+      const limit = parsedLimit.limit;
+
       const now = new Date();
       const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - (month === "previous" ? 1 : 0), 1));
       const end = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1));
-      const limitRaw = Number.parseInt(params.get("limit") ?? "100", 10);
-      const limit = Number.isFinite(limitRaw) ? Math.min(1000, Math.max(1, limitRaw)) : 100;
 
       const { data: votes, error } = await supabase
         .from("votes")
@@ -239,7 +311,7 @@ async function handleRequest(request: NextRequest) {
       return jsonResponse(
         { month, server: server.name, total_voters: allVoters.length, voters },
         200,
-        "public, max-age=180",
+        REPORTING_CACHE,
       );
     }
 
@@ -247,21 +319,43 @@ async function handleRequest(request: NextRequest) {
     /* Votes list                                                           */
     /* ------------------------------------------------------------------ */
     if (object === "servers" && element === "votes") {
-      const limitRaw = Number.parseInt(params.get("limit") ?? "100", 10);
-      const limit = Number.isFinite(limitRaw) ? Math.min(1000, Math.max(1, limitRaw)) : 100;
-      const nickname = (params.get("nickname") ?? "").trim();
+      if (format !== "" && format !== "json" && format !== "html") {
+        return jsonResponse({ error: "Invalid format parameter" }, 400);
+      }
 
-      let query = supabase
+      const parsedLimit = parseLimit(params);
+      if ("error" in parsedLimit) return jsonResponse({ error: parsedLimit.error }, 400);
+      const limit = parsedLimit.limit;
+
+      let nickname: string | null = null;
+      if (params.has("nickname")) {
+        const trimmed = (params.get("nickname") ?? "").trim();
+        if (trimmed.length < 2 || trimmed.length > 32) {
+          return jsonResponse({ error: "Nickname must be 2-32 characters" }, 400);
+        }
+        nickname = trimmed;
+      }
+
+      const { data, error } = await supabase
         .from("votes")
         .select("voter_name, claimed, created_at")
         .eq("server_id", server.id)
         .order("created_at", { ascending: false })
-        .limit(limit);
-      if (nickname) query = query.ilike("voter_name", nickname);
+        .order("id", { ascending: false })
+        .limit(nickname ? VOTES_SCAN_CAP : limit);
 
-      const { data, error } = await query;
-      if (error) return jsonResponse({ error: "Could not load votes." }, 500);
-      const rows = ((data ?? []) as { voter_name: string; claimed: boolean; created_at: string }[]).map((vote) => ({
+      if (error) {
+        console.error("Votes reporting query failed:", error);
+        return jsonResponse({ error: "Could not load votes." }, 500);
+      }
+
+      let votes = (data ?? []) as { voter_name: string; claimed: boolean; created_at: string }[];
+      if (nickname) {
+        const wanted = nickname.toLowerCase();
+        votes = votes.filter((vote) => vote.voter_name.toLowerCase() === wanted).slice(0, limit);
+      }
+
+      const rows = votes.map((vote) => ({
         nickname: vote.voter_name,
         claimed: vote.claimed,
         date: vote.created_at,
@@ -274,7 +368,7 @@ async function handleRequest(request: NextRequest) {
           rows.map((vote) => [vote.nickname, vote.claimed ? "Yes" : "No", vote.date]),
         );
       }
-      return jsonResponse({ server: server.name, votes: rows }, 200, "public, max-age=180");
+      return jsonResponse({ server: server.name, votes: rows }, 200, REPORTING_CACHE);
     }
 
     return jsonResponse(

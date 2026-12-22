@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getSiteUrl } from "@/lib/supabase/env";
 import { safeNextPath } from "@/lib/utils";
+import { escapeLikePattern } from "@/lib/validation";
 import type { ActionState } from "@/lib/types";
 
 const USERNAME_RE = /^[A-Za-z0-9_]{3,24}$/;
@@ -57,7 +58,7 @@ export async function registerAction(_prev: ActionState, formData: FormData): Pr
   const { data: existing } = await supabase
     .from("profiles")
     .select("id")
-    .ilike("username", username)
+    .ilike("username", escapeLikePattern(username))
     .maybeSingle();
   if (existing) return { error: "That username is already taken. Try another one." };
 

@@ -2,6 +2,7 @@ import type { Database } from "@/lib/database.types";
 
 export type ServerRow = Database["public"]["Tables"]["servers"]["Row"];
 export type ServerPublic = Omit<ServerRow, "api_key">;
+export type AdminServer = ServerRow & { api_key: string | null };
 export type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
 export type ReviewRow = Database["public"]["Tables"]["reviews"]["Row"];
 export type PostRow = Database["public"]["Tables"]["posts"]["Row"];
@@ -48,8 +49,8 @@ export type ActionState = {
   fieldErrors?: Record<string, string>;
 };
 
-export function stripServerSecret<T extends { api_key?: string }>(server: T): Omit<T, "api_key"> {
-  const copy = { ...server };
+export function stripServerSecret<T extends object>(server: T): Omit<T, "api_key"> {
+  const copy = { ...server } as T & { api_key?: string };
   delete copy.api_key;
-  return copy;
+  return copy as Omit<T, "api_key">;
 }
