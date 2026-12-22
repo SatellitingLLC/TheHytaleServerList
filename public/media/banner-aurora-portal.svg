@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="500" viewBox="0 0 1600 500" role="img" aria-label="The Hytale Server List — aurora portal banner">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#06122c"/>
+      <stop offset="0.55" stop-color="#0f2c5a"/>
+      <stop offset="1" stop-color="#1d5870"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe08a"/>
+      <stop offset="0.5" stop-color="#5be8d1"/>
+      <stop offset="1" stop-color="#7d7bff"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.2" cy="0.5" r="0.42">
+      <stop offset="0" stop-color="#58e6cf" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#0f2c5a" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="16"/></filter>
+  </defs>
+  <rect width="1600" height="500" fill="url(#bg)"/>
+  <rect width="1600" height="500" fill="url(#halo)"/>
+  <g fill="#d9f6ff" opacity="0.75">
+    <circle cx="650" cy="80" r="1.6"/><circle cx="760" cy="150" r="1.2"/><circle cx="900" cy="60" r="1.8"/><circle cx="1040" cy="130" r="1.3"/>
+    <circle cx="1200" cy="70" r="1.5"/><circle cx="1370" cy="160" r="1.2"/><circle cx="1500" cy="90" r="1.7"/><circle cx="700" cy="410" r="1.1"/>
+  </g>
+  <!-- portal motif -->
+  <circle cx="310" cy="250" r="196" fill="#58e6cf" opacity="0.22" filter="url(#blur)"/>
+  <circle cx="310" cy="250" r="164" fill="none" stroke="url(#ring)" stroke-width="8" opacity="0.28"/>
+  <circle cx="310" cy="250" r="136" fill="#0a1d44" stroke="url(#ring)" stroke-width="5"/>
+  <circle cx="310" cy="250" r="112" fill="none" stroke="#ffe3a1" stroke-width="2" stroke-dasharray="4 14" opacity="0.75"/>
+  <circle cx="310" cy="250" r="88" fill="#163569"/>
+  <path d="M310 174l20 48 52 6-40 34 12 52-44-28-44 28 12-52-40-34 52-6Z" fill="none" stroke="#ffe08a" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M310 86v-34M310 448v-34M146 250h-34M508 250h-34" stroke="#ffe08a" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+  <g font-family="Verdana, Geneva, sans-serif" fill="#7ee8d6">
+    <text x="560" y="178" font-size="21" letter-spacing="8">DISCOVER · COMPARE · VOTE</text>
+  </g>
+  <g font-family="Georgia, 'Times New Roman', serif" fill="#f8f4e8">
+    <text x="555" y="266" font-size="62" font-weight="700">The Hytale</text>
+    <text x="555" y="334" font-size="62" font-weight="700">Server List</text>
+  </g>
+  <g font-family="Verdana, Geneva, sans-serif" fill="#c6d7ee">
+    <text x="560" y="384" font-size="20">Find your next world. Join thousands of adventurers in Orbis.</text>
+  </g>
+  <rect x="560" y="408" width="220" height="42" rx="21" fill="#ffe08a"/>
+  <text x="592" y="435" font-family="Verdana, Geneva, sans-serif" font-size="16" font-weight="700" fill="#0b1b3b">hytaleserverlist.gg</text>
+  <!-- corner ornament -->
+  <path d="M1520 40h40v40M1520 460h40v-40" fill="none" stroke="#ffe08a" stroke-width="3" opacity="0.65"/>
+</svg>

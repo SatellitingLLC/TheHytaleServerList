@@ -1,0 +1,349 @@
+"use server";
+
+import { createHash } from "node:crypto";
+import { headers } from "next/headers";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { getSession, requireAdmin } from "@/lib/auth";
+import {
+  COUNTRY_BY_CODE,
+  GAMEMODES,
+  EXTRA_TAGS,
+  VERSIONS,
+} from "@/lib/constants";
+import { slugify } from "@/lib/utils";
+import type { ActionState } from "@/lib/types";
+
+const ALLOWED_TAGS = new Set([...GAMEMODES.map((g) => g.slug), ...EXTRA_TAGS.map((t) => t.slug)]);
+
+export type VoteState = {
+  ok?: boolean;
+  error?: string;
+  message?: string;
+  monthly_votes?: number;
+  total_votes?: number;
+  next_vote_at?: string;
+};
+
+export type ReviewState = ActionState;
+
+function isHttpUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function isImageRef(value: string) {
+  return value.startsWith("/") || isHttpUrl(value);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Voting                                                                     */
+/* -------------------------------------------------------------------------- */
+
+export async function castVoteAction(_prev: VoteState, formData: FormData): Promise<VoteState> {
+  const serverId = String(formData.get("server_id") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  const username = String(formData.get("username") ?? "").trim();
+
+  if (username.length < 2 || username.length > 32) {
+    return { ok: false, error: "Enter a valid Hytale username (2–32 characters)." };
+  }
+
+  const hdrs = await headers();
+  const forwarded = hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() || hdrs.get("x-real-ip") || "local";
+  const userAgent = hdrs.get("user-agent") ?? "unknown";
+  const ipHash = createHash("sha256").update(`${forwarded}|${userAgent}|hytale-server-list`).digest("hex");
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("cast_vote", {
+    p_server_id: serverId,
+    p_voter_name: username,
+    p_ip_hash: ipHash,
+  });
+
+  if (error) {
+    return { ok: false, error: "Could not record your vote right now. Please try again in a moment." };
+  }
+
+  const result = data as {
+    ok: boolean;
+    message: string;
+    monthly_votes?: number;
+    total_votes?: number;
+    next_vote_at?: string;
+  };
+
+  if (slug) {
+    revalidatePath(`/server/${slug}`);
+    revalidatePath(`/server/${slug}/vote`);
+    revalidatePath("/servers");
+    revalidatePath("/");
+  }
+
+  if (!result.ok) {
+    return { ok: false, error: result.message, next_vote_at: result.next_vote_at };
+  }
+
+  return {
+    ok: true,
+    message: result.message,
+    monthly_votes: result.monthly_votes,
+    total_votes: result.total_votes,
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Reviews                                                                    */
+/* -------------------------------------------------------------------------- */
+
+export async function submitReviewAction(_prev: ReviewState, formData: FormData): Promise<ReviewState> {
+  const session = await getSession();
+  if (!session) return { error: "Please sign in to leave a review." };
+
+  const serverId = String(formData.get("server_id") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  const rating = Number(formData.get("rating") ?? 0);
+  const title = String(formData.get("title") ?? "").trim();
+  const body = String(formData.get("body") ?? "").trim();
+
+  if (!serverId) return { error: "Server not found." };
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) return { error: "Choose a rating between 1 and 5 stars." };
+  if (title.length > 120) return { error: "Keep your review title under 120 characters." };
+  if (body.length < 10) return { error: "Share at least a sentence or two (10+ characters) so your review is useful." };
+  if (body.length > 2000) return { error: "Reviews can be at most 2,000 characters." };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Your session expired. Please sign in again and retry." };
+
+  const { error } = await supabase.from("reviews").insert({
+    server_id: serverId,
+    user_id: user.id,
+    author_name: session.profile?.display_name || session.profile?.username || "Player",
+    rating,
+    title: title || null,
+    body,
+  });
+
+  if (error) {
+    if (error.code === "23505") return { error: "You have already reviewed this server. Delete your existing review to write a new one." };
+    if (error.code === "42501" || error.message.toLowerCase().includes("row-level security")) {
+      return { error: "Your account does not have permission to review this server." };
+    }
+    return { error: "Could not publish your review right now. Please try again." };
+  }
+
+  if (slug) {
+    revalidatePath(`/server/${slug}`);
+    revalidatePath("/servers");
+    revalidatePath("/");
+  }
+  return { ok: true, message: "Review published — thank you for sharing your experience!" };
+}
+
+export async function deleteReviewAction(formData: FormData): Promise<void> {
+  const session = await getSession();
+  if (!session) redirect("/login");
+
+  const reviewId = String(formData.get("review_id") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  if (!reviewId) return;
+
+  const supabase = await createClient();
+  await supabase.from("reviews").delete().eq("id", reviewId);
+
+  if (slug) {
+    revalidatePath(`/server/${slug}`);
+  }
+  revalidatePath("/account");
+  revalidatePath("/servers");
+  revalidatePath("/admin");
+}
+
+/* -------------------------------------------------------------------------- */
+/* Favorites                                                                  */
+/* -------------------------------------------------------------------------- */
+
+export async function toggleFavoriteAction(formData: FormData): Promise<void> {
+  const session = await getSession();
+  const serverId = String(formData.get("server_id") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  if (!session) {
+    redirect(`/login?next=${encodeURIComponent(slug ? `/server/${slug}` : "/account")}`);
+  }
+  if (!serverId) return;
+
+  const supabase = await createClient();
+  const { data: existing } = await supabase
+    .from("favorites")
+    .select("server_id")
+    .eq("user_id", session.user.id)
+    .eq("server_id", serverId)
+    .maybeSingle();
+
+  if (existing) {
+    await supabase.from("favorites").delete().eq("user_id", session.user.id).eq("server_id", serverId);
+  } else {
+    await supabase.from("favorites").insert({ user_id: session.user.id, server_id: serverId });
+  }
+
+  if (slug) revalidatePath(`/server/${slug}`);
+  revalidatePath("/account");
+  revalidatePath("/servers");
+}
+
+/* -------------------------------------------------------------------------- */
+/* Lightweight counters                                                       */
+/* -------------------------------------------------------------------------- */
+
+export async function recordServerJoinAction(slug: string): Promise<number> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("record_server_join", { p_slug: slug });
+  return typeof data === "number" ? data : 0;
+}
+
+export async function incrementServerViewAction(slug: string): Promise<void> {
+  const supabase = await createClient();
+  await supabase.rpc("increment_server_view", { p_slug: slug });
+}
+
+/* -------------------------------------------------------------------------- */
+/* Admin: server create / update / delete                                     */
+/* -------------------------------------------------------------------------- */
+
+export async function saveServerAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const session = await requireAdmin();
+  const id = String(formData.get("id") ?? "").trim();
+  const name = String(formData.get("name") ?? "").trim();
+  const rawSlug = String(formData.get("slug") ?? "").trim();
+  const slug = slugify(rawSlug || name);
+  const ip = String(formData.get("ip") ?? "").trim();
+  const portRaw = String(formData.get("port") ?? "").trim();
+  const tagline = String(formData.get("tagline") ?? "").trim();
+  const description = String(formData.get("description") ?? "").trim();
+  const bannerUrl = String(formData.get("banner_url") ?? "").trim();
+  const iconUrl = String(formData.get("icon_url") ?? "").trim();
+  const countryCode = String(formData.get("country_code") ?? "").trim().toUpperCase();
+  const version = String(formData.get("version") ?? "").trim();
+  const status = String(formData.get("status") ?? "online");
+  const tags = [...new Set(formData.getAll("tags").map(String).filter((tag) => ALLOWED_TAGS.has(tag)))];
+  const playersOnline = Number(formData.get("players_online") ?? 0);
+  const maxPlayers = Number(formData.get("max_players") ?? 100);
+  const uptime = Number(formData.get("uptime") ?? 100);
+  const websiteUrl = String(formData.get("website_url") ?? "").trim();
+  const discordUrl = String(formData.get("discord_url") ?? "").trim();
+  const youtubeUrl = String(formData.get("youtube_url") ?? "").trim();
+  const twitterUrl = String(formData.get("twitter_url") ?? "").trim();
+  const videoUrl = String(formData.get("video_url") ?? "").trim();
+  const featured = formData.get("featured") === "on";
+  const sponsored = formData.get("sponsored") === "on";
+  const published = formData.get("published") === "on";
+
+  if (name.length < 2 || name.length > 60) return { error: "Server name must be 2–60 characters." };
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return { error: "Slug may only contain lowercase letters, numbers and single hyphens." };
+  if (!ip || /\s/.test(ip) || ip.length > 120) return { error: "Enter a valid hostname or IP address (no spaces)." };
+  const port = portRaw ? Number(portRaw) : null;
+  if (port !== null && (!Number.isInteger(port) || port < 1 || port > 65535)) return { error: "Port must be a whole number between 1 and 65535, or left blank." };
+  if (tagline.length < 4 || tagline.length > 280) return { error: "Tagline must be 4–280 characters." };
+  if (description.length > 20000) return { error: "Description is too long (20,000 character limit)." };
+  if (bannerUrl && !isImageRef(bannerUrl)) return { error: "Banner must be a site path (starting with /) or an http(s) URL." };
+  if (iconUrl && !isImageRef(iconUrl)) return { error: "Icon must be a site path (starting with /) or an http(s) URL." };
+  const country = COUNTRY_BY_CODE.get(countryCode);
+  if (!country) return { error: "Choose a valid country." };
+  if (!VERSIONS.includes(version)) return { error: "Choose a supported Hytale version." };
+  if (!["online", "offline"].includes(status)) return { error: "Status must be online or offline." };
+  if (tags.length === 0) return { error: "Select at least one gamemode or tag." };
+  if (!Number.isFinite(playersOnline) || playersOnline < 0) return { error: "Players online must be 0 or more." };
+  if (!Number.isFinite(maxPlayers) || maxPlayers < 1) return { error: "Max players must be at least 1." };
+  if (playersOnline > maxPlayers) return { error: "Players online cannot exceed max players." };
+  if (!Number.isFinite(uptime) || uptime < 0 || uptime > 100) return { error: "Uptime must be between 0 and 100." };
+
+  for (const [label, value] of [
+    ["Website", websiteUrl],
+    ["Discord", discordUrl],
+    ["YouTube", youtubeUrl],
+    ["X / Twitter", twitterUrl],
+    ["Video", videoUrl],
+  ] as const) {
+    if (value && !isHttpUrl(value)) return { error: `${label} must be a full http(s) URL.` };
+  }
+
+  const payload = {
+    slug,
+    name,
+    ip,
+    port,
+    tagline,
+    description,
+    banner_url: bannerUrl || null,
+    icon_url: iconUrl || null,
+    country_code: country.code,
+    country_name: country.name,
+    version,
+    tags,
+    status,
+    players_online: Math.round(playersOnline),
+    max_players: Math.round(maxPlayers),
+    uptime: Math.round(uptime * 100) / 100,
+    website_url: websiteUrl || null,
+    discord_url: discordUrl || null,
+    youtube_url: youtubeUrl || null,
+    twitter_url: twitterUrl || null,
+    video_url: videoUrl || null,
+    featured,
+    sponsored,
+    published,
+    updated_at: new Date().toISOString(),
+    last_ping_at: new Date().toISOString(),
+  };
+
+  const supabase = await createClient();
+
+  if (id) {
+    const { error } = await supabase.from("servers").update(payload).eq("id", id);
+    if (error) {
+      if (error.code === "23505") return { error: "A server with that slug already exists. Choose a different slug." };
+      return { error: `Could not save server: ${error.message}` };
+    }
+  } else {
+    const { error } = await supabase.from("servers").insert({
+      ...payload,
+      owner_id: session.user.id,
+    });
+    if (error) {
+      if (error.code === "23505") return { error: "A server with that slug already exists. Choose a different slug." };
+      return { error: `Could not create server: ${error.message}` };
+    }
+  }
+
+  revalidatePath("/");
+  revalidatePath("/servers");
+  revalidatePath("/admin");
+  revalidatePath("/admin/servers");
+  revalidatePath(`/server/${slug}`);
+  redirect(`/admin/servers?saved=${id ? "updated" : "created"}`);
+}
+
+export async function deleteServerAction(formData: FormData): Promise<void> {
+  await requireAdmin("/admin/servers");
+  const id = String(formData.get("id") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  if (!id) return;
+
+  const supabase = await createClient();
+  await supabase.from("servers").delete().eq("id", id);
+
+  revalidatePath("/");
+  revalidatePath("/servers");
+  revalidatePath("/admin");
+  revalidatePath("/admin/servers");
+  if (slug) revalidatePath(`/server/${slug}`);
+  redirect("/admin/servers?deleted=1");
+}

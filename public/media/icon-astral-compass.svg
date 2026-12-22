@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Astral compass icon for The Hytale Server List">
+  <defs>
+    <linearGradient id="ibg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1a3c"/>
+      <stop offset="1" stop-color="#1c4d6e"/>
+    </linearGradient>
+    <linearGradient id="istar" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe9ae"/>
+      <stop offset="1" stop-color="#f2a94c"/>
+    </linearGradient>
+    <linearGradient id="imint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7bf2dc"/>
+      <stop offset="1" stop-color="#4b8df5"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#ibg)"/>
+  <circle cx="256" cy="256" r="188" fill="none" stroke="url(#imint)" stroke-width="10" opacity="0.45"/>
+  <circle cx="256" cy="256" r="154" fill="#102a54" stroke="url(#imint)" stroke-width="6"/>
+  <circle cx="256" cy="256" r="128" fill="none" stroke="#ffe5a3" stroke-width="3" stroke-dasharray="5 16" opacity="0.7"/>
+  <g transform="translate(256 256)">
+    <path d="M0-122L30-30L122 0L30 30L0 122L-30 30L-122 0L-30-30Z" fill="url(#istar)"/>
+    <path d="M0-122L0 122L-30 30L-122 0L-30-30Z" fill="#fff0c4" opacity="0.55"/>
+    <path d="M0-52L52 0L0 52L-52 0Z" fill="#0f2a54" stroke="#7bf2dc" stroke-width="6"/>
+    <circle r="16" fill="#7bf2dc"/>
+    <path d="M0-152V-138M0 152V138M-152 0H-138M152 0H138" stroke="#ffe5a3" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <g fill="#ffe9ae">
+    <circle cx="110" cy="118" r="6"/><circle cx="406" cy="132" r="5"/><circle cx="386" cy="398" r="6"/><circle cx="112" cy="392" r="4"/>
+  </g>
+</svg>

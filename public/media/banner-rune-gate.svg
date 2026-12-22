@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="500" viewBox="0 0 1600 500" role="img" aria-label="The Hytale Server List — rune gate banner">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1c0d36"/>
+      <stop offset="0.5" stop-color="#3a1c5e"/>
+      <stop offset="1" stop-color="#7b2f59"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe6a6"/>
+      <stop offset="1" stop-color="#e59a4b"/>
+    </linearGradient>
+    <radialGradient id="pulse" cx="0.78" cy="0.5" r="0.45">
+      <stop offset="0" stop-color="#ffbf69" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#3a1c5e" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow2"><feGaussianBlur stdDeviation="14"/></filter>
+  </defs>
+  <rect width="1600" height="500" fill="url(#bg2)"/>
+  <rect width="1600" height="500" fill="url(#pulse)"/>
+  <!-- left copy -->
+  <g font-family="Verdana, Geneva, sans-serif" fill="#ffd591">
+    <text x="80" y="150" font-size="20" letter-spacing="8">YOUR WORLD STARTS HERE</text>
+  </g>
+  <g font-family="Georgia, 'Times New Roman', serif" fill="#fff6e6">
+    <text x="76" y="252" font-size="78" font-weight="700">Choose your</text>
+    <text x="76" y="336" font-size="78" font-weight="700" fill="#ffd071">next adventure.</text>
+  </g>
+  <g font-family="Verdana, Geneva, sans-serif" fill="#e9cfea">
+    <text x="82" y="388" font-size="19">Survival, MMORPG, Skyblock, PvP and more — ranked by real players.</text>
+  </g>
+  <rect x="80" y="414" width="232" height="42" rx="21" fill="none" stroke="#ffe0a0" stroke-width="2"/>
+  <text x="112" y="441" font-family="Verdana, Geneva, sans-serif" font-size="15" letter-spacing="1" fill="#ffe6b5">EXPLORE THE LIST →</text>
+  <!-- rune gate motif on the right -->
+  <g transform="translate(1220 250)">
+    <circle r="200" fill="#ffbf69" opacity="0.18" filter="url(#glow2)"/>
+    <path d="M-118 150V-30c0-74 52-122 118-122s118 48 118 122V150H88V-24c0-44-32-76-88-76S-88-68-88-24V150Z" fill="#2a1248" stroke="url(#gold)" stroke-width="7"/>
+    <path d="M-70 150V-20c0-44 30-76 70-76s70 32 70 76v170" fill="none" stroke="#ffcf86" stroke-width="3" stroke-dasharray="5 14" opacity="0.8"/>
+    <path d="M0 108L-40 60l22-42L-6-20l30 38-22 42L40 60Z" fill="none" stroke="#ffe3a6" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="0" cy="58" r="9" fill="#ffe3a6"/>
+    <path d="M-150 170h300M-170 186h340" stroke="url(#gold)" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+    <path d="M-180 40l-28-18v44ZM180 40l28-18v44Z" fill="#ffe0a0" opacity="0.7"/>
+  </g>
+  <g fill="#ffe6b5" opacity="0.75">
+    <circle cx="980" cy="80" r="2"/><circle cx="1100" cy="420" r="1.6"/><circle cx="1450" cy="100" r="2.2"/><circle cx="1510" cy="360" r="1.4"/><circle cx="1060" cy="160" r="1.4"/>
+  </g>
+  <path d="M36 36h34v34M36 464h34v-34M1564 36h-34v34M1564 464h-34v-34" fill="none" stroke="#ffe0a0" stroke-width="3" opacity="0.55"/>
+</svg>

@@ -1,0 +1,57 @@
+import {
+  Boxes,
+  Castle,
+  Cloud,
+  Coffee,
+  Coins,
+  Compass,
+  Crown,
+  Drama,
+  Flag,
+  Flame,
+  Gamepad2,
+  Hammer,
+  HeartHandshake,
+  Leaf,
+  ScrollText,
+  Shield,
+  Skull,
+  Sparkles,
+  Swords,
+  Trees,
+  Users,
+  Wrench,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
+
+const ICONS: Record<string, LucideIcon> = {
+  Trees,
+  Crown,
+  Swords,
+  Shield,
+  Wrench,
+  Cloud,
+  Users,
+  Gamepad2,
+  Compass,
+  Drama,
+  Flag,
+  Castle,
+  Flame,
+  Skull,
+  Hammer,
+  Leaf,
+  Coins,
+  Coffee,
+  HeartHandshake,
+  ScrollText,
+  Zap,
+  Boxes,
+  Sparkles,
+};
+
+export function TagIcon({ name, className }: { name: string; className?: string }) {
+  const Icon = ICONS[name] ?? Sparkles;
+  return <Icon className={className} aria-hidden="true" />;
+}

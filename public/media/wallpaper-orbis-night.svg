@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="Orbis Awaits — night sky wallpaper with a glowing portal above floating islands">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#040714"/>
+      <stop offset="0.48" stop-color="#0c1a44"/>
+      <stop offset="1" stop-color="#193b63"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.72" cy="0.42" r="0.55">
+      <stop offset="0" stop-color="#58e6cf" stop-opacity="0.55"/>
+      <stop offset="0.38" stop-color="#3b6df2" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#0c1a44" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="portal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe08a"/>
+      <stop offset="0.45" stop-color="#55e7cf"/>
+      <stop offset="1" stop-color="#7d7bff"/>
+    </linearGradient>
+    <linearGradient id="hillA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#102858"/>
+      <stop offset="1" stop-color="#050b1d"/>
+    </linearGradient>
+    <linearGradient id="hillB" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e4b6a"/>
+      <stop offset="1" stop-color="#07122b"/>
+    </linearGradient>
+    <linearGradient id="island" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2e6f7f"/>
+      <stop offset="1" stop-color="#0a2038"/>
+    </linearGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <rect width="1920" height="1080" fill="url(#glow)"/>
+  <!-- stars -->
+  <g fill="#d9f6ff">
+    <circle cx="120" cy="140" r="1.7" opacity=".7"/><circle cx="242" cy="320" r="1.2" opacity=".5"/><circle cx="360" cy="110" r="2.1" opacity=".8"/>
+    <circle cx="510" cy="240" r="1.3" opacity=".55"/><circle cx="655" cy="90" r="1.6" opacity=".7"/><circle cx="780" cy="300" r="1.1" opacity=".5"/>
+    <circle cx="905" cy="150" r="2.2" opacity=".85"/><circle cx="1010" cy="380" r="1.3" opacity=".5"/><circle cx="1130" cy="90" r="1.4" opacity=".6"/>
+    <circle cx="1250" cy="250" r="1.8" opacity=".75"/><circle cx="1395" cy="130" r="1.2" opacity=".5"/><circle cx="1505" cy="330" r="2" opacity=".7"/>
+    <circle cx="1620" cy="170" r="1.3" opacity=".55"/><circle cx="1760" cy="270" r="1.6" opacity=".7"/><circle cx="1840" cy="100" r="1.1" opacity=".5"/>
+    <circle cx="80" cy="430" r="1.2" opacity=".45"/><circle cx="420" cy="410" r="1.1" opacity=".4"/><circle cx="700" cy="490" r="1.4" opacity=".5"/>
+    <circle cx="1680" cy="460" r="1.2" opacity=".45"/><circle cx="980" cy="560" r="1" opacity=".4"/>
+  </g>
+  <!-- portal / moon -->
+  <circle cx="1360" cy="430" r="290" fill="#58e6cf" opacity="0.22" filter="url(#soft)"/>
+  <circle cx="1360" cy="430" r="232" fill="none" stroke="url(#portal)" stroke-width="10" opacity="0.26"/>
+  <circle cx="1360" cy="430" r="196" fill="#0c1c44" stroke="url(#portal)" stroke-width="5" opacity="0.95"/>
+  <circle cx="1360" cy="430" r="168" fill="none" stroke="#ffe4a1" stroke-width="2" stroke-dasharray="4 18" opacity="0.7"/>
+  <circle cx="1360" cy="430" r="148" fill="#18356d" opacity="0.85"/>
+  <path d="M1232 392c52-46 102-58 162-42 44 12 76 42 114 82-54-20-92-24-146-10-48 12-84 24-130-30Z" fill="#4fd8c4" opacity="0.3"/>
+  <path d="M1262 486c46 16 92 16 140 2 26-8 48-6 76 8-40 26-86 34-138 22-34-8-56-16-78-32Z" fill="#6d7cff" opacity="0.28"/>
+  <path d="M1360 232v-38M1360 666v-38M1112 430h-38M1646 430h-38" stroke="#ffe08a" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+  <path d="M1502 288l26-26M1218 572l26-26M1218 288l26 26M1502 572l26 26" stroke="#ffe08a" stroke-width="4" stroke-linecap="round" opacity="0.65"/>
+  <!-- floating islands -->
+  <g>
+    <path d="M270 520c70-58 160-76 248-64 64 10 104 34 150 54-50 14-98 18-140 44-50 32-94 38-146 18-40-16-76-24-112-52Z" fill="url(#island)"/>
+    <path d="M386 566l-24 112 34-42 28 76 22-92 44 44-12-88Z" fill="#081a33"/>
+    <path d="M304 512c22-36 54-56 96-66M542 512c-22-30-56-46-98-54" fill="none" stroke="#5de4cf" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+    <rect x="342" y="446" width="42" height="44" rx="4" fill="#17345e"/><path d="M336 450l27-28 27 28Z" fill="#f4b85e"/><rect x="358" y="464" width="10" height="26" fill="#ffd98a" opacity="0.8"/>
+    <rect x="458" y="456" width="34" height="36" rx="3" fill="#1c3e6a"/><path d="M452 460l25-24 25 24Z" fill="#62d8cc"/>
+    <path d="M326 486c22-40 72-72 140-84" fill="none" stroke="#3d7fb5" stroke-width="3" opacity="0.6"/>
+  </g>
+  <g opacity="0.9">
+    <path d="M1600 690c54-42 124-56 190-48 46 6 76 24 110 38-40 12-72 16-104 34-38 22-70 26-110 12-30-10-58-16-86-36Z" fill="url(#island)"/>
+    <path d="M1686 722l-18 86 28-34 20 54 18-70 34 34-12-66Z" fill="#071a32"/>
+    <path d="M1716 652l20-34 20 34Z" fill="#f4b85e"/>
+  </g>
+  <!-- distant mountains -->
+  <path d="M0 800l170-190 110 112 150-214 190 232 120-120 150 168 140-104 170 140 150-180 160 164 130-92 150 98 150-70v480H0Z" fill="#0b1d40" opacity="0.72"/>
+  <path d="M0 880l210-148 160 102 190-140 210 160 180-106 190 124 200-112 210 128 190-76 180 74v300H0Z" fill="url(#hillA)"/>
+  <!-- foreground pines / silhouette -->
+  <path d="M0 1080V960c90-26 170-20 250 8l24-52 28 60 36-22 34 44c110-32 220-26 330 18l20-62 34 74 30-24 38 44c130-24 250-14 360 22l24-70 32 80 34-22 36 44c120-18 230-8 334 24l20-56 30 66 32-18 36 40c100-18 200-8 280 14v380Z" fill="#040915"/>
+  <!-- title -->
+  <g font-family="Georgia, 'Times New Roman', serif" fill="#f7f3e8">
+    <text x="96" y="900" font-size="26" letter-spacing="10" fill="#7ee8d6" font-family="Verdana, Geneva, sans-serif">THE HYTALE SERVER LIST</text>
+    <text x="92" y="986" font-size="96" font-weight="700">ORBIS AWAITS.</text>
+  </g>
+  <g font-family="Verdana, Geneva, sans-serif" fill="#c6d5ee">
+    <text x="98" y="1030" font-size="23" letter-spacing="1">Find your people. Pick your world. Write your legend.</text>
+  </g>
+  <g transform="translate(1770 900)" fill="none" stroke="#ffe08a" stroke-width="3" opacity="0.85">
+    <circle r="44"/><circle r="30" stroke-dasharray="5 8"/><path d="M0-58V58M-58 0H58M-41-41L41 41M41-41L-41 41" opacity="0.7"/>
+  </g>
+</svg>

@@ -1,0 +1,101 @@
+import type { Metadata, Viewport } from "next";
+import Script from "next/script";
+import { Cinzel, Manrope } from "next/font/google";
+import "./globals.css";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
+import { ThemePicker } from "@/components/theme-picker";
+import { getSession } from "@/lib/auth";
+import { getSiteUrl } from "@/lib/supabase/env";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
+
+const cinzel = Cinzel({
+  subsets: ["latin"],
+  weight: ["600", "700", "800", "900"],
+  variable: "--font-cinzel",
+  display: "swap",
+});
+
+const manrope = Manrope({
+  subsets: ["latin"],
+  variable: "--font-manrope",
+  display: "swap",
+});
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
+  title: {
+    default: `${SITE_NAME} — Find the best Hytale servers`,
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    "Hytale servers",
+    "Hytale server list",
+    "best Hytale servers",
+    "Hytale multiplayer",
+    "Hytale MMORPG",
+    "Hytale PvP",
+    "Hytale Skyblock",
+    "vote Hytale servers",
+  ],
+  authors: [{ name: SITE_NAME }],
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    description: SITE_DESCRIPTION,
+    url: "/",
+    images: [{ url: "/media/promo-launch.svg", width: 1200, height: 630, alt: SITE_NAME }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    images: ["/media/promo-launch.svg"],
+  },
+  icons: {
+    icon: "/icon.svg",
+    apple: "/icon.svg",
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f4f0fb" },
+    { media: "(prefers-color-scheme: dark)", color: "#1f1f1f" },
+  ],
+};
+
+const THEME_BOOTSTRAP = `(function(){try{var k='hytale-theme';var s=localStorage.getItem(k);var m=window.matchMedia('(prefers-color-scheme: dark)').matches;var t=(s&&s!=='system')?s:(m?'business':'fantasy');document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme',window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'business':'fantasy');}})();`;
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const session = await getSession();
+
+  return (
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+      className={`${cinzel.variable} ${manrope.variable}`}
+    >
+      <body className="font-sans">
+        <Script id="theme-bootstrap" strategy="beforeInteractive">
+          {THEME_BOOTSTRAP}
+        </Script>
+        <div className="page-aurora" aria-hidden="true" />
+        <div className="flex min-h-screen flex-col">
+          <SiteHeader session={session} />
+          <main className="flex-1">{children}</main>
+          <SiteFooter />
+        </div>
+        <ThemePicker />
+      </body>
+    </html>
+  );
+}

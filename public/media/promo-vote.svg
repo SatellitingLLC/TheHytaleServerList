@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Vote for your favourite Hytale server promo card">
+  <defs>
+    <linearGradient id="vbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a0b32"/>
+      <stop offset="0.55" stop-color="#3c1c5e"/>
+      <stop offset="1" stop-color="#7d2f55"/>
+    </linearGradient>
+    <radialGradient id="vflare" cx="0.2" cy="0.3" r="0.55">
+      <stop offset="0" stop-color="#ffb75e" stop-opacity="0.46"/>
+      <stop offset="1" stop-color="#3c1c5e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="vgold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe9b0"/><stop offset="1" stop-color="#ee9e48"/>
+    </linearGradient>
+    <filter id="vb"><feGaussianBlur stdDeviation="16"/></filter>
+  </defs>
+  <rect width="1200" height="630" fill="url(#vbg)"/>
+  <rect width="1200" height="630" fill="url(#vflare)"/>
+  <g transform="translate(940 300)">
+    <circle r="190" fill="#ffb75e" opacity="0.2" filter="url(#vb)"/>
+    <circle r="144" fill="#2a1248" stroke="url(#vgold)" stroke-width="8"/>
+    <circle r="112" fill="none" stroke="#ffe9b0" stroke-width="3" stroke-dasharray="5 14" opacity="0.7"/>
+    <!-- hand / vote crystal -->
+    <path d="M-52 62c-8-46 4-96 28-150 10-22 36-14 34 12l-4 42 14-92c4-24 38-18 36 8l-6 84 16-72c6-22 40-12 36 14l-14 86 16-46c8-22 38-8 32 16l-26 100c-8 30-30 48-66 48h-16c-38 0-70-18-80-50Z" fill="url(#vgold)"/>
+    <path d="M-20-92l12-40 28 24 20-42 26 38 34-20 4 44Z" fill="#fff0c4" opacity="0.9"/>
+    <circle cx="52" cy="66" r="16" fill="#7ee6d2" stroke="#1a0b32" stroke-width="5"/>
+  </g>
+  <g font-family="Verdana, Geneva, sans-serif" fill="#ffd591">
+    <text x="72" y="108" font-size="19" letter-spacing="7">EVERY VOTE COUNTS</text>
+  </g>
+  <g font-family="Georgia, 'Times New Roman', serif" fill="#fff6e6">
+    <text x="68" y="224" font-size="78" font-weight="700">Back the servers</text>
+    <text x="68" y="310" font-size="78" font-weight="700" fill="#ffd071">you love.</text>
+  </g>
+  <g font-family="Verdana, Geneva, sans-serif" fill="#e9cfea">
+    <text x="74" y="368" font-size="21">Vote once every 24 hours and help your favourite</text>
+    <text x="74" y="398" font-size="21">Hytale community climb the rankings.</text>
+  </g>
+  <rect x="72" y="452" width="252" height="52" rx="26" fill="url(#vgold)"/>
+  <text x="106" y="485" font-family="Verdana, Geneva, sans-serif" font-size="18" font-weight="700" fill="#2a1248">VOTE ON THE LIST</text>
+  <g fill="#ffd591" opacity="0.8">
+    <circle cx="600" cy="520" r="3"/><circle cx="690" cy="470" r="2"/><circle cx="560" cy="140" r="2.4"/><circle cx="1140" cy="100" r="2.4"/><circle cx="1120" cy="540" r="2"/>
+  </g>
+</svg>
