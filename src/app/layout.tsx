@@ -38,7 +38,7 @@ const robotoSlab = Roboto_Slab({
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   title: {
-    default: `${SITE_NAME} — Find the best Hytale servers`,
+    default: `${SITE_NAME} — Hytale server directory`,
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
   keywords: [
     "Hytale servers",
     "Hytale server list",
-    "best Hytale servers",
+    "Hytale server directory",
     "Hytale multiplayer",
     "Hytale MMORPG",
     "Hytale PvP",

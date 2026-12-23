@@ -130,7 +130,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
                 <span className="text-left">
                   <span className="block text-sm font-bold text-base-content">{post.author_name}</span>
                   <span className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-base-content/45">
-                    <ShieldCheck className="h-3 w-3 text-primary" aria-hidden="true" /> Admin team
+                    <ShieldCheck className="h-3 w-3 text-primary" aria-hidden="true" /> The Hytale Server List team
                   </span>
                 </span>
               </span>
@@ -185,12 +185,11 @@ export default async function BlogPostPage({ params }: { params: Params }) {
                 <p className="flex flex-wrap items-center gap-2 font-display text-lg font-extrabold">
                   {post.author_name}
                   <span className="chip border-primary/30 bg-primary/10 text-[10px] uppercase tracking-wider text-primary">
-                    <ShieldCheck className="h-3 w-3" aria-hidden="true" /> Admin team
+                    <ShieldCheck className="h-3 w-3" aria-hidden="true" /> The Hytale Server List team
                   </span>
                 </p>
                 <p className="mt-1 text-sm leading-relaxed text-base-content/62">
-                  Writing and reviewing Hytale news, patch breakdowns and community guides for The
-                  Hytale Server List. Only administrators can author articles on this site.
+                  Writes Hytale news, patch breakdowns, and guides for The Hytale Server List.
                 </p>
               </div>
               <Link href="/servers" className="btn btn-primary btn-sm shrink-0 rounded-xl font-bold">
@@ -206,7 +205,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
           <div className="section-shell">
             <SectionHeading
               eyebrow="Keep reading"
-              title="More from the journal"
+              title="Related articles"
               href="/blog"
               linkLabel="All articles"
             />

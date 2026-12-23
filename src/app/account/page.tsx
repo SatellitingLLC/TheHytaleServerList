@@ -32,7 +32,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const error = firstParam(sp.error);
 
   const profile = session.profile;
-  const displayName = profile?.display_name || profile?.username || session.user.email || "Adventurer";
+  const displayName = profile?.display_name || profile?.username || session.user.email || "Player";
   const [favorites, reviews] = await Promise.all([
     getUserFavorites(session.user.id),
     getUserReviews(session.user.id),
@@ -47,7 +47,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             Welcome back, <span className="text-gradient">{displayName.split(" ")[0]}</span>
           </>
         }
-        description="Manage your profile, revisit the worlds you saved and write, delete or rewrite the reviews you have shared with the community."
+        description="Manage your profile, revisit the servers you saved and write, delete or rewrite the reviews you have shared with the community."
         crumbs={[{ label: "Home", href: "/" }, { label: "Account" }]}
       />
 
@@ -165,7 +165,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                     <h2 className="font-display text-2xl font-extrabold">Saved servers</h2>
                   </div>
                   <Link href="/servers" className="text-xs font-extrabold text-primary hover:underline">
-                    Find more worlds →
+                    Find more servers →
                   </Link>
                 </div>
                 {favorites.length > 0 ? (

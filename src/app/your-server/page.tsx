@@ -23,21 +23,21 @@ import { SITE_EMAIL, SUBMISSIONS_EMAIL } from "@/lib/constants";
 export const metadata: Metadata = {
   title: "List Your Hytale Server",
   description:
-    "Get your Hytale server listed on The Hytale Server List. Free listings, reviewed and published by our admin team, with voting, reviews and native Votifier vote push (plus an optional HTTP pull/claim API).",
+    "Submit your Hytale server to The Hytale Server List. Email your details for admin review; listings include voting, reviews and optional vote rewards.",
 };
 
 const REQUIREMENTS = [
   "An active Hytale server with a valid hostname or IP address (and port if needed)",
-  "Server name, short tagline and a description of what makes your world unique",
-  "A wide banner (displayed at 468×60 on listings) and square icon to make your listing stand out",
+  "Server name, short tagline and a description of what your server offers",
+  "A wide banner (displayed at 468×60 on listings) and a square icon",
   "Your Hytale version, country/region and the gamemodes or features you offer",
   "Optional links: website, Discord, YouTube, X / Twitter and a gameplay video",
 ];
 
 const STEPS = [
-  { n: "01", title: "Send us your details", text: `Email ${SUBMISSIONS_EMAIL} with your server name, address, tagline, description, tags, version, region and artwork.`, icon: Mail },
-  { n: "02", title: "Admin review", text: "Our admin team checks that the server is online, details are accurate and artwork is suitable for the directory.", icon: ShieldCheck },
-  { n: "03", title: "Listing goes live", text: "We publish your page and can enable native Votifier vote push to your listener mod (V2 token or V1 RSA key, configured in Admin → Servers). Prefer HTTP polling? An optional API key powers the pull/claim API instead. Players can vote, review and favourite your world.", icon: Sparkles },
+  { n: "01", title: "Send us your details", text: `Email ${SUBMISSIONS_EMAIL} with your server name, address, tagline, description, tags, version, region and artwork. The email link above opens a pre-filled message with the fields we need.`, icon: Mail },
+  { n: "02", title: "Admin review", text: "Our admin team checks that the server is online, that the details are accurate and that the artwork is suitable for the directory.", icon: ShieldCheck },
+  { n: "03", title: "Listing goes live", text: "We publish your listing, and players can then vote, leave reviews and save it to their favourites. If you want vote rewards, pick one path: native Votifier push (V2 token or V1 RSA public key, configured by the admin team in Admin → Servers) or the optional HTTP pull/claim API with a server API key. Do not use both for the same server.", icon: Sparkles },
 ];
 
 export default async function YourServerPage() {
@@ -51,7 +51,7 @@ export default async function YourServerPage() {
       <PageHero
         eyebrow="For server owners"
         title="Get your Hytale server listed"
-        description="Reach new players, collect votes, gather reviews and grow your community. Listings on The Hytale Server List are free and curated by our admin team to keep the directory trustworthy."
+        description="Send us your server details and our admin team will review them before publishing. Listings are free and include a page for your server where players can vote, leave reviews and find your address."
         crumbs={[{ label: "Home", href: "/" }, { label: "Your Server" }]}
         aside={
           <div className="surface flex items-center gap-4 rounded-3xl p-4 pr-6">
@@ -69,10 +69,10 @@ export default async function YourServerPage() {
                 <Server className="h-5.5 w-5.5" aria-hidden="true" />
               </span>
               <p className="eyebrow mb-1.5">I already have a server</p>
-              <h2 className="font-display text-2xl font-extrabold sm:text-3xl">Submit your world for review</h2>
+              <h2 className="font-display text-2xl font-extrabold sm:text-3xl">Submit your server for review</h2>
               <p className="mt-3 text-sm leading-relaxed text-base-content/65">
-                Send us everything we need and the admin team will publish your listing, usually within a
-                couple of days. Listing is completely free — there is no paid queue.
+                Email us the details below and the admin team will review your server, usually within
+                a couple of days. Listing is free, and there is no paid queue.
               </p>
               <div className="mt-5 flex flex-wrap gap-2.5">
                 <a href={mailto} className="btn btn-primary rounded-xl gap-2 font-bold">
@@ -94,10 +94,10 @@ export default async function YourServerPage() {
               </div>
               <ul className="mt-6 space-y-2.5 text-sm">
                 {[
-                  "Free listing, fair visibility — rankings come from player votes",
+                  "Free listing; monthly rankings come from player votes, not payment",
                   "Dedicated page with banner, icon, description, FAQ and social links",
-                  "Player reviews and favourites plus monthly and all-time vote counts",
-                  "Native Votifier vote push (default): install a Votifier listener mod, open its TCP port (default 8192), then configure host, port and V2 token or V1 RSA public key in Admin → Servers",
+                  "Player reviews and favourites, plus monthly and all-time vote counts",
+                  "Native Votifier vote push (default): install a Votifier listener mod, open its TCP port (default 8192), then send the admin team your listener's host, port and a V2 token or V1 RSA public key",
                   "Optional HTTP pull/claim API key for hosts that cannot open a listener port or need reporting",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2.5 text-base-content/72">
@@ -121,10 +121,10 @@ export default async function YourServerPage() {
                 <Globe2 className="h-5.5 w-5.5" aria-hidden="true" />
               </span>
               <p className="eyebrow mb-1.5">I don&apos;t have a server yet</p>
-              <h2 className="font-display text-2xl font-extrabold sm:text-3xl">Start your own world in Orbis</h2>
+              <h2 className="font-display text-2xl font-extrabold sm:text-3xl">Start a Hytale server</h2>
               <p className="mt-3 text-sm leading-relaxed text-base-content/65">
-                New to hosting? Read our plain-English guide to Hytale server hosting — hardware,
-                configuration, mods and how to pick a reliable host with a free trial.
+                New to hosting? Our guide to Hytale server hosting covers hardware, configuration,
+                mods, backups and what to look for in a host.
               </p>
               <div className="mt-5 flex flex-wrap gap-2.5">
                 <Link href="/hosting" className="btn btn-primary rounded-xl gap-2 font-bold">
@@ -136,9 +136,9 @@ export default async function YourServerPage() {
               </div>
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 {[
-                  { icon: Vote, title: "Vote rewards", text: "Native Votifier push is the default: add a listener mod on your Hytale server and configure V2 token or V1 RSA key with the admin team. An optional HTTP pull/claim API is available for hosts that cannot open a port." },
-                  { icon: MessageSquareText, title: "Reviews", text: "Collect honest feedback from players on your listing." },
-                  { icon: ImageIcon, title: "Media kit", text: "Use our banners and icons to promote your world." },
+                  { icon: Vote, title: "Vote rewards", text: "Native Votifier push is the default: add a listener mod on your Hytale server and set up a V2 token or V1 RSA public key with the admin team. An optional HTTP pull/claim API is available for hosts that cannot open a listener port." },
+                  { icon: MessageSquareText, title: "Reviews", text: "Signed-in players can leave reviews and ratings on your listing." },
+                  { icon: ImageIcon, title: "Media kit", text: "Use our banners, icons and wallpapers to promote your server." },
                   { icon: KeyRound, title: "Public API", text: "Optional pull/claim rewards and reporting: fetch voters, votes and server details programmatically." },
                 ].map((item) => (
                   <div key={item.title} className="rounded-2xl border border-base-content/10 bg-base-100/60 p-3.5">
@@ -157,9 +157,10 @@ export default async function YourServerPage() {
             <p className="flex items-start gap-2.5 text-sm leading-relaxed text-base-content/65">
               <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
               <span>
-                <b className="text-base-content">A note on accounts:</b> server management (adding, editing and removing
-                listings) is restricted to administrators. Player accounts can vote, save favourites and write
-                reviews, but cannot add or change server listings.
+                <b className="text-base-content">A note on accounts:</b> server management (adding, editing
+                and removing listings) is handled by administrators. Player accounts can save favourites and
+                write reviews, but cannot add or change server listings. Voting for servers does not require
+                an account.
               </span>
             </p>
           </div>
@@ -191,8 +192,9 @@ export default async function YourServerPage() {
               <p className="eyebrow mb-2">Checklist</p>
               <h2 className="font-display text-2xl font-extrabold">What to include in your email</h2>
               <p className="mt-2 text-sm leading-relaxed text-base-content/65">
-                The more complete your submission, the faster we can publish it. You can also attach
-                banner and icon files to the email or upload them first and send links.
+                Include as much as you can in the first email so we can review your submission without
+                going back and forth. You can attach banner and icon files to the email or upload them
+                first and send links.
               </p>
               <div className="mt-4 flex items-center gap-2 text-xs text-base-content/55">
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" /> Typical review time: 1–2 business days

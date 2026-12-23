@@ -13,7 +13,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: "Media Kit — Banners, Icons, Wallpapers & Promo Art",
   description:
-    "Free official banners, icons, wallpapers and social promo cards for The Hytale Server List. Promote your Hytale community with high-quality brand assets.",
+    "Free banners, icons, wallpapers, and promotional graphics for The Hytale Server List. Use them to promote your Hytale server or community.",
 };
 
 export default async function MediaPage() {
@@ -23,9 +23,9 @@ export default async function MediaPage() {
   return (
     <>
       <PageHero
-        eyebrow="Press & community kit"
+        eyebrow="Media kit"
         title="Media & Brand Assets"
-        description="Official art for The Hytale Server List — banners for Discord and forums, square icons, desktop wallpapers and social share cards. Free to download and use when promoting your Hytale community."
+        description="Download banners, icons, wallpapers, and promotional graphics for The Hytale Server List. Use them on your server page, Discord, or social media to let people know your community is listed here."
         crumbs={[{ label: "Home", href: "/" }, { label: "Media" }]}
         aside={
           <div className="surface flex items-center gap-5 rounded-3xl p-4 pr-6">
@@ -50,21 +50,21 @@ export default async function MediaPage() {
               <span className="icon-tile mb-4">
                 <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
               </span>
-              <h2 className="font-display text-xl font-extrabold">Free for the community</h2>
+              <h2 className="font-display text-xl font-extrabold">Free to use</h2>
               <p className="mt-2 text-sm leading-relaxed text-base-content/65">
-                Use these assets on your server page, Discord, forum signature, video thumbnail or
-                social profile to show that your community is part of The Hytale Server List.
+                Use these assets on your server page, Discord, forum signature, video thumbnail, or
+                social profile to show that your community is listed on The Hytale Server List.
               </p>
             </div>
             <div className="surface rounded-3xl p-6">
               <span className="icon-tile mb-4">
                 <Share2 className="h-5 w-5" aria-hidden="true" />
               </span>
-              <h2 className="font-display text-xl font-extrabold">Link back when you can</h2>
+              <h2 className="font-display text-xl font-extrabold">Link back when possible</h2>
               <p className="mt-2 text-sm leading-relaxed text-base-content/65">
-                If you share an asset publicly, linking back to{" "}
-                <span className="font-bold text-base-content">hytaleserverlist</span> helps other
-                players discover the directory. Please do not sell the artwork or claim it as your own.
+                If you share an asset publicly, link back to{" "}
+                <Link href="/" className="font-bold text-base-content hover:underline">The Hytale Server List</Link>.
+                It helps other players find the directory. Please don&apos;t sell the artwork or claim it as your own.
               </p>
             </div>
             <div className="surface rounded-3xl p-6">
@@ -73,8 +73,8 @@ export default async function MediaPage() {
               </span>
               <h2 className="font-display text-xl font-extrabold">Need something custom?</h2>
               <p className="mt-2 text-sm leading-relaxed text-base-content/65">
-                Server owners listed in our directory can request a co-branded banner or featured
-                spotlight. Reach out to the admin team from the{" "}
+                Listed server owners can ask the team about co-branded banners or featured
+                spotlights through the{" "}
                 <Link href="/about" className="font-bold text-primary hover:underline">
                   about page
                 </Link>

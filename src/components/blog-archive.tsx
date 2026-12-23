@@ -85,9 +85,9 @@ export function BlogArchive({ posts }: { posts: PostRow[] }) {
   return (
     <>
       <PageHero
-        eyebrow="The admin journal"
+        eyebrow="Blog & news"
         title="Hytale News & Guides"
-        description="Patch breakdowns, connection troubleshooting, server spotlights and practical guides for getting the most out of Orbis. Every article is written and reviewed by our admin team."
+        description="News, game updates, server guides, and community spotlights related to Hytale. All articles are written by The Hytale Server List team."
         crumbs={[{ label: "Home", href: "/" }, { label: "Blog" }]}
         aside={
           <div className="surface flex items-center gap-4 rounded-3xl p-4 pr-6">
@@ -95,8 +95,10 @@ export function BlogArchive({ posts }: { posts: PostRow[] }) {
               <ShieldCheck className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <p className="font-display text-lg font-extrabold leading-tight">Admin-authored only</p>
-              <p className="mt-0.5 text-xs text-base-content/55">No user posts. Ever.</p>
+              <p className="font-display text-3xl font-extrabold leading-none">{posts.length}</p>
+              <p className="mt-1 text-xs font-bold uppercase tracking-wider text-base-content/50">
+                {posts.length === 1 ? "Article published" : "Articles published"}
+              </p>
             </div>
           </div>
         }
@@ -122,15 +124,24 @@ export function BlogArchive({ posts }: { posts: PostRow[] }) {
         <div className="section-shell">
           {pagePosts.length === 0 ? (
             <div className="surface rounded-3xl p-12 text-center">
-              <h2 className="font-display text-2xl font-bold">No articles in this category yet</h2>
-              <p className="mt-2 text-sm text-base-content/60">Try another category or browse all articles.</p>
-              <Link
-                href="/blog"
-                onClick={(event) => handleNav(event, "", 1)}
-                className="btn btn-primary btn-sm mt-4 rounded-xl font-bold"
-              >
-                All articles
-              </Link>
+              {posts.length === 0 ? (
+                <>
+                  <h2 className="font-display text-2xl font-bold">No articles have been published yet</h2>
+                  <p className="mt-2 text-sm text-base-content/60">Check back for new guides and updates.</p>
+                </>
+              ) : (
+                <>
+                  <h2 className="font-display text-2xl font-bold">No articles in this category yet</h2>
+                  <p className="mt-2 text-sm text-base-content/60">Try another category or browse all articles.</p>
+                  <Link
+                    href="/blog"
+                    onClick={(event) => handleNav(event, "", 1)}
+                    className="btn btn-primary btn-sm mt-4 rounded-xl font-bold"
+                  >
+                    All articles
+                  </Link>
+                </>
+              )}
             </div>
           ) : (
             <>
@@ -254,15 +265,15 @@ export function BlogArchive({ posts }: { posts: PostRow[] }) {
                 <ShieldCheck className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="font-display text-lg font-extrabold">Editorial standards</h2>
+                <h2 className="font-display text-lg font-extrabold">How this site works</h2>
                 <p className="mt-1 max-w-2xl text-sm leading-relaxed text-base-content/65">
-                  Articles on The Hytale Server List are authored exclusively by our admin team. Player
-                  accounts can vote and review servers, but cannot publish or edit blog posts.
+                  Read how server listings are reviewed, how rankings work, and how we handle sponsored
+                  placements.
                 </p>
               </div>
             </div>
             <Link href="/about" className="btn btn-outline btn-sm shrink-0 rounded-xl font-bold">
-              About the team
+              About the site
             </Link>
           </div>
         </div>

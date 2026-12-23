@@ -29,7 +29,7 @@ const resourceLinks = [
   { href: "/votifier-setup", label: "Votifier Setup" },
   { href: "/hosting", label: "Server Hosting" },
   { href: "/hytale", label: "About Hytale" },
-  { href: "/about", label: "About the List" },
+  { href: "/about", label: "About Us" },
   { href: "/partners", label: "Partners" },
 ];
 
@@ -42,15 +42,16 @@ export function SiteFooter() {
           <div className="lg:col-span-4">
             <BrandLogo />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-base-content/65">
-              The independent directory for Hytale multiplayer. Discover communities worth your
-              evenings, compare them by real player votes and help great worlds rise to the top.
+              A directory of Hytale multiplayer servers maintained by a small team. Browse listings
+              by gamemode, version and country, compare votes and reviews, and vote for the servers
+              you play on.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               <span className="chip">
-                <Sparkles className="h-3.5 w-3.5 text-[var(--brand-gold)]" aria-hidden="true" /> Independent &amp; community-run
+                <Sparkles className="h-3.5 w-3.5 text-[var(--brand-gold)]" aria-hidden="true" /> Independent fan directory
               </span>
               <span className="chip">
-                <ShieldCheck className="h-3.5 w-3.5 text-[var(--brand-teal)]" aria-hidden="true" /> Admin-curated listings
+                <ShieldCheck className="h-3.5 w-3.5 text-[var(--brand-teal)]" aria-hidden="true" /> Admin-reviewed listings
               </span>
             </div>
             <div className="mt-6 space-y-2 text-sm">

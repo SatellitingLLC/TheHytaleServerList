@@ -6,7 +6,7 @@ import { LogoMark } from "@/components/logo";
 export const metadata: Metadata = {
   title: "Page not found",
   description:
-    "The page you were looking for could not be found. Search the Hytale server directory or head back to familiar ground.",
+    "The page you were looking for could not be found. Search the Hytale server directory or head back to the homepage.",
 };
 
 export default function NotFound() {
@@ -25,16 +25,16 @@ export default function NotFound() {
           </span>
         </div>
 
-        <p className="eyebrow mb-2.5">Lost in the portal</p>
+        <p className="eyebrow mb-2.5">Not on the list</p>
         <h1
           id="not-found-title"
           className="max-w-3xl text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl"
         >
-          This world doesn&apos;t exist <span className="text-gradient">— yet.</span>
+          This page doesn&apos;t exist <span className="text-gradient">— yet.</span>
         </h1>
         <p className="mt-4 max-w-xl text-sm leading-relaxed text-base-content/65 sm:text-base">
-          The page you&apos;re looking for may have been moved, unpublished or never existed in Orbis.
-          Search the directory below or head back to familiar ground.
+          The page you&apos;re looking for may have been moved, unpublished or never existed.
+          Search the Hytale server directory below or head back to the homepage.
         </p>
 
         <form

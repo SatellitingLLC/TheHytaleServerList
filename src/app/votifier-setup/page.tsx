@@ -3,7 +3,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   CheckCircle2,
-  CircleDollarSign,
   Code2,
   KeyRound,
   LifeBuoy,
@@ -16,15 +15,12 @@ import {
   Vote,
 } from "lucide-react";
 import { PageHero } from "@/components/ui";
-import { getSiteUrl } from "@/lib/supabase/env";
 
 export const metadata: Metadata = {
   title: "Votifier & Vote Rewards Setup",
   description:
-    "Set up native Votifier vote push for your Hytale server — V2 token/HMAC (recommended) or V1 RSA (legacy) — or use the optional HTTP pull/claim vote-rewards API.",
+    "Set up Votifier vote push for your Hytale server (V2 token/HMAC recommended, V1 RSA legacy), or use the optional HTTP pull/claim vote-rewards API for hosts that cannot accept incoming connections.",
 };
-
-const base = `${getSiteUrl()}/api/v1`;
 
 export default function VotifierSetupPage() {
   return (
@@ -32,7 +28,7 @@ export default function VotifierSetupPage() {
       <PageHero
         eyebrow="Server owner guide"
         title="Votifier & Vote Rewards Setup"
-        description="Native Votifier push is the standard way to reward voters on The Hytale Server List. When a player votes, we push the vote straight to your Hytale server's Votifier listener — V2 (token/HMAC, recommended) or V1 (RSA, legacy). An optional HTTP pull/claim API is available for hosts that cannot open a listener port."
+        description="Set up vote rewards for your Hytale server. Native Votifier push sends each vote to your server's Votifier listener over TCP; V2 (token and HMAC) is recommended and V1 (RSA) is supported for older listeners. If your host cannot accept incoming connections, use the optional HTTP pull/claim API instead."
         crumbs={[{ label: "Home", href: "/" }, { label: "Votifier Setup" }]}
         aside={
           <div className="surface flex items-center gap-4 rounded-3xl p-4 pr-6">
@@ -51,33 +47,39 @@ export default function VotifierSetupPage() {
         <div className="section-shell grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_19rem]">
           <div className="min-w-0 space-y-6">
             <section className="surface rounded-3xl p-6 sm:p-8">
-              <p className="eyebrow mb-2">The big picture</p>
-              <h2 className="font-display text-2xl font-extrabold">How vote rewards work</h2>
-              <p className="mt-3 text-sm leading-relaxed text-base-content/65">
-                There are two sides to every vote reward: the player needs a way to vote (your listing page
-                on this site), and your server needs to learn about the vote and deliver the reward. The
-                Hytale Server List handles the second part with <b>native Votifier push</b>: after a vote is
-                recorded, the site connects to your server&apos;s Votifier-compatible listener over TCP and
-                sends the vote packet.
-              </p>
-              <div className="mt-5 rounded-2xl border border-primary/25 bg-primary/8 p-4 text-sm leading-relaxed text-base-content/75" role="note">
-                <p className="flex items-center gap-2 font-extrabold text-base-content">
-                  <ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                  Standard Votifier push is supported — no separate polling script required
-                </p>
-                <p className="mt-1">
-                  The site acts as a Votifier client. <b>V2</b> (token + HMAC-SHA256 + challenge/ack) is
-                  recommended. <b>V1</b> (legacy RSA) is supported for older listeners. Install a
-                  Votifier-compatible mod on your Hytale server, open its TCP port, and configure the target
-                  in Admin → Servers.
-                </p>
+              <div className="mb-4 flex items-start gap-3">
+                <span className="icon-tile shrink-0">
+                  <Vote className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="eyebrow mb-0.5">How it works</p>
+                  <h2 className="font-display text-2xl font-extrabold">What Votifier does</h2>
+                </div>
               </div>
-              <div className="mt-6 grid gap-3 md:grid-cols-4">
+              <p className="text-sm leading-relaxed text-base-content/65">
+                When a player votes for your server on The Hytale Server List, the site records the
+                vote and then connects to your server&apos;s Votifier-compatible listener over TCP to
+                deliver it. Your listener mod reads the vote and runs your reward command, such as
+                giving a crate key, currency or perk. Native Votifier push is the default reward path
+                and needs no polling script on your side.
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-base-content/65">
+                Votifier push is not the only option. If your host or plugin cannot accept incoming
+                connections, you can use the optional{" "}
+                <Link href="/help/api" className="font-bold text-primary hover:underline">
+                  HTTP pull/claim API
+                </Link>{" "}
+                instead: your script checks whether a player voted in the last 24 hours, grants the
+                reward, then marks the vote as claimed. Use one reward path per server. Do not set
+                up both Votifier push and pull/claim for the same server, or players may receive the
+                reward twice.
+              </p>
+              <div className="mt-5 grid gap-3 md:grid-cols-4">
                 {[
                   { n: "1", title: "Install a listener", text: "Add a Votifier-compatible mod to your Hytale server. It listens on TCP port 8192 by default." },
-                  { n: "2", title: "Configure in Admin", text: "Enable Votifier vote push and enter the host, port, protocol and V2 token or V1 public key." },
-                  { n: "3", title: "Player votes", text: "The site records the vote, then pushes it to your listener after the voter's confirmation." },
-                  { n: "4", title: "Listener rewards", text: "Your mod grants the in-game perk. Check last delivery status on the admin server page." },
+                  { n: "2", title: "Admin configures push", text: "Send the admin team your listener host, port and V2 token or V1 RSA public key; a site admin enables Votifier vote push in Admin." },
+                  { n: "3", title: "Player votes", text: "The site records the vote, then pushes it to your listener after the voter submits it." },
+                  { n: "4", title: "Listener rewards", text: "Your mod grants the in-game perk. Ask a site admin to check the last delivery status if a reward doesn't arrive." },
                 ].map((step) => (
                   <div key={step.n} className="surface-soft rounded-2xl p-4">
                     <span className="step-number !text-2xl">{step.n}</span>
@@ -91,69 +93,89 @@ export default function VotifierSetupPage() {
             <section className="surface rounded-3xl p-6 sm:p-8">
               <div className="mb-4 flex items-start gap-3">
                 <span className="icon-tile shrink-0">
-                  <Server className="h-5 w-5" aria-hidden="true" />
+                  <ListChecks className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="eyebrow mb-0.5">Step 1</p>
-                  <h2 className="font-display text-2xl font-extrabold">Install a Votifier listener mod</h2>
+                  <p className="eyebrow mb-0.5">Before you start</p>
+                  <h2 className="font-display text-2xl font-extrabold">What you need</h2>
                 </div>
               </div>
-              <p className="text-sm leading-relaxed text-base-content/65">
-                Install a Votifier-compatible listener mod on your Hytale server — for example a HyVotifier
-                or HSL_Votifier-style mod, or any listener that speaks Votifier v2 or v1. The mod opens a
-                TCP listener (default port <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-xs">8192</code>)
-                and runs your reward command when a valid vote arrives.
-              </p>
               <ul className="mt-4 space-y-3 text-sm leading-relaxed text-base-content/68">
-                {[
-                  "Use a port separate from your Hytale game port (for example game port 5520, Votifier port 8192). Do not point Votifier at the game port.",
-                  "Open the Votifier TCP port in your host panel, firewall and any NAT/port forwarding so the site can reach it from the internet. If your host supports source-IP allow-listing, restrict the port to the site's outbound IP.",
-                  "Use a public hostname or IP that resolves to your server. The site rejects loopback, private, link-local, CGNAT, multicast, unspecified and reserved addresses, and rejects ports below 1024 when sending.",
-                  "The host must be reachable over outbound TCP from the Next.js server. On serverless platforms, make sure outbound TCP and background work after the response are supported (see the README).",
-                  "Configure the reward command in the listener mod (give a crate key, currency or perk). Reward commands are mod-specific — see your mod's documentation.",
-                ].map((item) => (
-                  <li key={item} className="flex items-start gap-2.5">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                    <span>{item}</span>
-                  </li>
-                ))}
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  <span>
+                    A published listing on The Hytale Server List. If you are not listed yet, start
+                    with the{" "}
+                    <Link href="/your-server" className="font-bold text-primary hover:underline">
+                      Get listed
+                    </Link>{" "}
+                    page.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  <span>
+                    A Votifier-compatible listener mod on your Hytale server, such as HyVotifier or an
+                    HSL_Votifier-style mod.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  <span>
+                    A public hostname or IP that resolves to the machine running the listener, and a
+                    TCP port of 1024 or higher, separate from your Hytale game port (UDP 5520 by
+                    default). The Votifier listener uses TCP 8192 by default. The site rejects ports
+                    below 1024 and any hostname that resolves to a loopback, private, link-local,
+                    CGNAT, multicast, unspecified or reserved address. Do not point Votifier at the
+                    game port.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  <span>
+                    The Votifier TCP port open in your host panel, firewall and any NAT or port
+                    forwarding so the site can reach it from the internet. If your host supports
+                    source-IP allow-listing, restrict the port to the site&apos;s outbound IP.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  <span>
+                    Your listener publicly reachable on that TCP port. The site sends each push from
+                    its own server to your listener; if your host or network blocks incoming
+                    connections, votes cannot be delivered and the HTTP pull/claim API is the
+                    alternative.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  <span>
+                    Your reward command configured in the listener mod (for example a crate key,
+                    currency or perk). Reward commands are mod-specific; see your mod&apos;s
+                    documentation.
+                  </span>
+                </li>
               </ul>
             </section>
 
             <section className="surface rounded-3xl p-6 sm:p-8">
               <div className="mb-4 flex items-start gap-3">
                 <span className="icon-tile shrink-0">
-                  <Settings2 className="h-5 w-5" aria-hidden="true" />
+                  <Server className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="eyebrow mb-0.5">Step 2</p>
-                  <h2 className="font-display text-2xl font-extrabold">Configure Votifier push in Admin</h2>
+                  <p className="eyebrow mb-0.5">Step 1</p>
+                  <h2 className="font-display text-2xl font-extrabold">Configure Votifier in your server</h2>
                 </div>
               </div>
-              <ol className="space-y-3 text-sm leading-relaxed text-base-content/68">
-                <li className="flex items-start gap-2.5">
-                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-[11px] font-extrabold text-primary">1</span>
-                  <span>
-                    Make sure your server is listed and published, then open{" "}
-                    <Link href="/admin/servers" className="font-bold text-primary hover:underline">
-                      Admin → Servers
-                    </Link>{" "}
-                    → [server] → <b>Votifier vote push</b>.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-[11px] font-extrabold text-primary">2</span>
-                  <span>
-                    Enable <b>Votifier vote push</b>, choose <b>V2</b> (recommended) or <b>V1</b> (legacy), enter your listener&apos;s public hostname/IP and TCP port (default 8192), and save the server.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-[11px] font-extrabold text-primary">3</span>
-                  <span>
-                    Keep the service name exactly as shown: <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-xs font-bold">The Hytale Server List</code>. It is the token key in V2 listener configs and the service name in V1 vote packets.
-                  </span>
-                </li>
-              </ol>
+              <p className="text-sm leading-relaxed text-base-content/65">
+                Install a Votifier-compatible listener mod on your Hytale server, such as HyVotifier or
+                an HSL_Votifier-style mod, or any listener that speaks Votifier v2 or v1. The mod opens
+                a TCP listener on port{" "}
+                <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-xs">8192</code>{" "}
+                by default and runs your reward command when a valid vote arrives. Configure the reward
+                command in the mod; commands are mod-specific.
+              </p>
 
               <div className="mt-5 rounded-2xl border border-base-content/10 bg-base-200/50 p-4">
                 <div className="flex flex-wrap items-center gap-2">
@@ -161,6 +183,10 @@ export default function VotifierSetupPage() {
                   <span className="badge badge-primary badge-sm font-bold">V2 key</span>
                 </div>
                 <code className="mt-1.5 block break-all font-mono text-sm font-bold text-primary">The Hytale Server List</code>
+                <p className="mt-1.5 text-xs leading-relaxed text-base-content/55">
+                  Keep the service name exactly as shown. It is the token key in V2 listener configs
+                  and the service name in V1 vote packets.
+                </p>
               </div>
 
               <div className="mt-5 grid gap-4 lg:grid-cols-2">
@@ -170,26 +196,22 @@ export default function VotifierSetupPage() {
                     V2 — token + HMAC (recommended)
                   </p>
                   <p className="mt-2 text-xs leading-relaxed text-base-content/65">
-                    In Admin, click <b>Generate</b> (or paste your own secret of at least 16 characters) and
-                    copy the token. Add it to your listener config under the key{" "}
+                    Use V2 when your listener supports it. The token is 16–512 printable ASCII
+                    characters with no spaces; a site admin can click <b>Generate</b> in Admin →
+                    Servers → [server] → <b>Votifier vote push</b>, or paste one you supply. Add the
+                    same token to your listener config under the key{" "}
                     <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">The Hytale Server List</code>.
-                    The token is stored privately on the site and is never exposed publicly; it is not sent in
-                    plaintext over the wire — it keys the HMAC-SHA256 signature over the challenge-bound vote
-                    payload.
+                    The token is stored privately on the site and is not sent over the wire; it keys
+                    the HMAC-SHA256 signature over the challenge-bound vote payload.
                   </p>
-                  <p className="mt-3 text-[11px] font-extrabold uppercase tracking-wider text-base-content/50">Listener JSON config snippet</p>
+                  <p className="mt-3 text-[11px] font-extrabold uppercase tracking-wider text-base-content/50">HSL_Votifier / HyVotifier config.json example</p>
                   <pre className="thin-scroll mt-2 overflow-x-auto rounded-2xl border border-white/8 bg-[#0c1428] p-4 text-xs leading-relaxed text-slate-200">
                     <code>{`{ "Tokens": { "The Hytale Server List": "<token>" } }`}</code>
                   </pre>
-                  <p className="mt-3 text-[11px] font-extrabold uppercase tracking-wider text-base-content/50">NuVotifier-style config.yml equivalent</p>
-                  <pre className="thin-scroll mt-2 overflow-x-auto rounded-2xl border border-white/8 bg-[#0c1428] p-4 text-xs leading-relaxed text-slate-200">
-                    <code>{`tokens:\n  The Hytale Server List: "<token>"`}</code>
-                  </pre>
-                  <p className="mt-3 text-xs leading-relaxed text-base-content/60">
-                    V2 handshake: the listener greets with <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">VOTIFIER 2 &lt;challenge&gt;</code>,
-                    the site signs <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">{`{"serviceName","username","address","timestamp","challenge"}`}</code> with
-                    HMAC-SHA256 using the token, sends the framed packet, and waits for a JSON acknowledgement
-                    such as <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">{`{"status":"ok"}`}</code>.
+                  <p className="mt-2 text-[11px] leading-relaxed text-base-content/50">
+                    This JSON shape is the <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">config.json</code>{" "}
+                    format for HSL_Votifier and HyVotifier. Other Votifier-compatible listeners use
+                    their own config layout; check your mod&apos;s documentation.
                   </p>
                 </div>
 
@@ -199,19 +221,68 @@ export default function VotifierSetupPage() {
                     V1 — legacy RSA
                   </p>
                   <p className="mt-2 text-xs leading-relaxed text-base-content/65">
-                    In Admin, choose protocol <b>V1</b> and paste the full contents of your listener mod&apos;s{" "}
+                    Choose V1 only if your listener does not support V2. Send the admin team the full
+                    contents of your listener mod&apos;s{" "}
                     <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">mods/HSL_Votifier/rsa/public.key</code>{" "}
-                    file into the <b>V1 RSA public key</b> field. PEM or bare base64 is accepted; the key must be
-                    RSA 2048-bit or stronger. Never paste a private key.
+                    file; a site admin sets protocol <b>V1</b> and pastes it into the <b>V1 RSA public key</b>{" "}
+                    field. PEM or bare base64 is accepted; the key must be RSA 2048-bit or stronger.
+                    Never send a private key.
                   </p>
                   <p className="mt-3 text-xs leading-relaxed text-base-content/60">
-                    V1 encrypts a newline-delimited <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">VOTE</code>{" "}
-                    packet with RSA PKCS#1 v1.5 and sends it to the listener. There is no token, no challenge
-                    and no acknowledgement, so the site can only report best-effort delivery after the packet
-                    is written. V1 is less secure and less verifiable — use V2 whenever your listener supports it.
+                    V1 encrypts a newline-delimited{" "}
+                    <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">VOTE</code>{" "}
+                    packet with RSA PKCS#1 v1.5 and sends it to the listener. There is no token, no
+                    challenge and no acknowledgement, so the site can only report best-effort delivery
+                    after the packet is written. V1 is less secure and less verifiable; use V2 whenever
+                    your listener supports it.
                   </p>
                 </div>
               </div>
+            </section>
+
+            <section className="surface rounded-3xl p-6 sm:p-8">
+              <div className="mb-4 flex items-start gap-3">
+                <span className="icon-tile shrink-0">
+                  <Settings2 className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="eyebrow mb-0.5">Step 2</p>
+                  <h2 className="font-display text-2xl font-extrabold">Connect your server to The Hytale Server List</h2>
+                </div>
+              </div>
+              <p className="text-sm leading-relaxed text-base-content/65">
+                Listings are managed by the site administrators. Send the admin team your
+                listener&apos;s public hostname or IP, TCP port, protocol (V2 or V1), and the V2 token
+                or V1 RSA public key. Everything below is done by site admins in Admin:
+              </p>
+              <ol className="mt-4 space-y-3 text-sm leading-relaxed text-base-content/68">
+                <li className="flex items-start gap-2.5">
+                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-[11px] font-extrabold text-primary">1</span>
+                  <span>
+                    Confirm the server is listed and published, then open{" "}
+                    <Link href="/admin/servers" className="font-bold text-primary hover:underline">
+                      Admin → Servers
+                    </Link>{" "}
+                    → [server] → <b>Votifier vote push</b>.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-[11px] font-extrabold text-primary">2</span>
+                  <span>
+                    Enable <b>Votifier vote push</b>, choose <b>V2</b> (recommended) or <b>V1</b>{" "}
+                    (legacy), enter the listener&apos;s public hostname or IP and TCP port (default
+                    8192), and add the V2 token or V1 RSA public key.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-[11px] font-extrabold text-primary">3</span>
+                  <span>
+                    Save the server. After the next vote, the Votifier section shows the last delivery
+                    status (ok or error), timestamp and any error message. Leave Votifier vote push
+                    disabled if the server uses the pull/claim API instead.
+                  </span>
+                </li>
+              </ol>
             </section>
 
             <section className="surface rounded-3xl p-6 sm:p-8">
@@ -221,15 +292,15 @@ export default function VotifierSetupPage() {
                 </span>
                 <div>
                   <p className="eyebrow mb-0.5">Step 3</p>
-                  <h2 className="font-display text-2xl font-extrabold">Test the full flow</h2>
+                  <h2 className="font-display text-2xl font-extrabold">Test vote delivery</h2>
                 </div>
               </div>
               <ul className="space-y-3 text-sm leading-relaxed text-base-content/68">
                 {[
-                  "Open your server's vote page on this site, enter a test Hytale username and submit. The monthly vote count should increase immediately — push delivery happens after your confirmation and never blocks or fails the vote.",
-                  "Return to Admin → Servers → [server]. The Votifier section shows the last delivery status (ok or error), timestamp and any safe error message.",
+                  "Open your server's vote page on this site, enter a test Hytale username and submit. The monthly vote count should increase immediately; push delivery happens after the vote is recorded and never blocks or fails the vote.",
+                  "(Site admin) Open Admin → Servers → [server]. The Votifier section shows the last delivery status (ok or error), timestamp and any error message.",
                   "Check your listener mod's logs and confirm the reward command ran. With V2, status ok means the listener acknowledged the signed packet; with V1 there is no acknowledgement, so only a completed write is reported.",
-                  "Repeat the vote test with the same username and network — it should be rejected by the 24-hour cooldown.",
+                  "Repeat the vote from the same network — it should be rejected by the 24-hour cooldown.",
                   "Pushes are attempted once and are not retried automatically. If the listener was offline during a vote, the vote still counts but that push is not replayed.",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
@@ -254,70 +325,39 @@ export default function VotifierSetupPage() {
                   <Terminal className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="eyebrow mb-0.5">Alternative</p>
-                  <h2 className="font-display text-2xl font-extrabold">Optional HTTP pull/claim API</h2>
+                  <p className="eyebrow mb-0.5">Common problems</p>
+                  <h2 className="font-display text-2xl font-extrabold">Troubleshooting</h2>
                 </div>
               </div>
-              <p className="text-sm leading-relaxed text-base-content/65">
-                If your host or plugin cannot open a listener port, or you need reporting and an explicit
-                claim step, you can use the optional HTTP pull/claim API instead of Votifier push. Each listed
-                server has a private API key under Admin → Servers → [server] → <b>Server API key</b>. Your
-                script or plugin checks whether a username voted in the last 24 hours, delivers the reward,
-                then marks the vote as claimed.
-              </p>
-              <div className="mt-4 rounded-2xl border border-warning/35 bg-warning/10 p-4 text-sm leading-relaxed text-base-content/75" role="note">
-                <p className="font-extrabold text-base-content">Pick one reward path per server</p>
-                <p className="mt-1">
-                  Do not enable Votifier push and also poll/claim votes for the same server — players could
-                  receive the reward twice. If you switch paths, disable the old one first.
-                </p>
-              </div>
-              <div className="mt-4 rounded-2xl border border-primary/25 bg-primary/8 p-4">
-                <p className="text-[11px] font-extrabold uppercase tracking-wider text-base-content/50">API base URL (optional pull/claim)</p>
-                <code className="mt-1 block break-all font-mono text-sm font-bold text-primary">{base}</code>
-              </div>
-              <p className="mt-4 text-xs leading-relaxed text-base-content/55">
-                Check status:{" "}
-                <code className="break-all rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">GET {base}?object=votes&amp;element=claim&amp;key=YOUR_KEY&amp;username=PLAYER&amp;format=json</code>
-                {" "}→ status 0 (none), 1 (unclaimed) or 2 (claimed). After rewarding, mark it claimed with a POST to the same URL. Votes are claimable for 24 hours. See the{" "}
-                <Link href="/help/api" className="font-bold text-primary hover:underline">
-                  full API documentation
-                </Link>{" "}
-                for parameters, examples and reporting endpoints.
-              </p>
-            </section>
-
-            <section className="surface rounded-3xl p-6 sm:p-8">
-              <h2 className="font-display text-2xl font-extrabold">Troubleshooting</h2>
               <div className="mt-4 space-y-3">
                 {[
                   {
                     q: "The last delivery status says error / connection refused or timed out",
-                    a: "Confirm the listener mod is running, the host resolves to the right machine, the port matches the mod's listener port (default 8192), and that the TCP port is open in your host firewall, panel and NAT. Also check that your host allows outbound TCP from the site. Pushes are single-attempt and not retried automatically, so cast another test vote after fixing the target.",
+                    a: "Confirm the listener mod is running, the host resolves to the right machine, the port matches the mod's listener port (default 8192), and that the TCP port is open in your host firewall, panel and NAT. Pushes are single-attempt and not retried automatically, so cast another test vote after fixing the target.",
                   },
                   {
                     q: "The delivery error mentions a blocked or private target, or an invalid port",
-                    a: "The site only sends to public IP addresses and ports 1024 or higher. A hostname that resolves to loopback, private, link-local, CGNAT, multicast, unspecified or reserved addresses is rejected. Use the server's public hostname/IP and a port such as 8192 — not the game port.",
+                    a: "The site only sends to public IP addresses and ports 1024 or higher. A hostname that resolves to loopback, private, link-local, CGNAT, multicast, unspecified or reserved addresses is rejected. Use the server's public hostname or IP and a port such as 8192 — not the game port.",
                   },
                   {
                     q: "V2 vote is rejected / invalid signature / token mismatch",
-                    a: "Make sure the token in Admin exactly matches the token configured for the key \"The Hytale Server List\" in your listener, including case and punctuation. Regenerate or copy the token again from Admin → Servers → [server] → Votifier vote push and paste it into the listener config, then reload the mod. Check that the service name is exactly \"The Hytale Server List\".",
+                    a: "Make sure the token saved in Admin exactly matches the token configured for the key \"The Hytale Server List\" in your listener, including case and punctuation. Ask a site admin to copy or regenerate the token under Admin → Servers → [server] → Votifier vote push. Paste that token into your listener config under the key \"The Hytale Server List\" and reload the mod. Check that the service name is exactly \"The Hytale Server List\".",
                   },
                   {
                     q: "V1 vote fails / invalid public key",
-                    a: "Paste the full contents of the listener's rsa/public.key file (PEM or bare base64). The key must be RSA 2048-bit or stronger; never paste a private key. Make sure the listener is using the matching key pair. Remember V1 has no acknowledgement, so a successful status only means the encrypted packet was written to the socket.",
+                    a: "Send the admin team the full contents of the listener's rsa/public.key file (PEM or bare base64). The key must be RSA 2048-bit or stronger; never send a private key. Make sure the listener is using the matching key pair. Remember V1 has no acknowledgement, so a successful status only means the encrypted packet was written to the socket.",
                   },
                   {
                     q: "The vote counted but the player did not get a reward",
-                    a: "Check the last delivery status and error in Admin, then check your listener mod's logs and reward command. Confirm the player typed the exact username they use in-game. With V2, status ok means the listener accepted the packet; a problem after that is inside the mod or reward command. With V1 there is no ack. Also check you have not enabled both Votifier push and pull/claim for the same server.",
+                    a: "Ask a site admin for the last delivery status and error in Admin, then check your listener mod's logs and reward command. Confirm the player typed the exact username they use in-game. With V2, status ok means the listener accepted the packet; a problem after that is inside the mod or reward command. With V1 there is no acknowledgement. Also make sure Votifier push and pull/claim are not both enabled for the same server.",
                   },
                   {
                     q: "Pull/claim API always returns 0",
-                    a: "Confirm the API key belongs to the right server, the username matches exactly what was typed on the vote page (case-insensitive), and the vote was cast within the last 24 hours. Also remember votes reset for the monthly leaderboard, but individual votes remain claimable for 24 hours. If you use Votifier push, you do not need to poll or claim at all.",
+                    a: "Confirm the API key belongs to the right server, the username matches what was typed on the vote page (case-insensitive), and the vote was cast within the last 24 hours. Monthly vote resets do not affect individual votes, which stay claimable for 24 hours. If you use Votifier push, you do not need to poll or claim at all.",
                   },
                   {
                     q: "What does the site store and send?",
-                    a: "Votifier host, port, protocol and token/public key are stored privately and readable only by administrators and trusted server-side code. When a server enables Votifier push, the voter's username, a network address (the voter's IP, or 127.0.0.1 when no trusted proxy address is available) and the vote timestamp are sent to that server's listener as part of the Votifier protocol. The site's own vote table still stores only an HMAC fingerprint of the voter's address. Delivery attempts are logged in an admin-only audit table.",
+                    a: "Votifier host, port, protocol and the token or public key are stored privately and are only readable by administrators and trusted server-side code. When Votifier push is enabled, the site sends the voter's username, a network address (the voter's IP, or 127.0.0.1 as a placeholder when no trusted proxy address is available, as required by the Votifier protocol) and the vote timestamp to your listener. The site does not store the raw IP address in its vote records; votes are tracked with a one-way fingerprint, and delivery attempts are logged in an admin-only audit log.",
                   },
                 ].map((item) => (
                   <details key={item.q} className="collapse collapse-plus surface-soft rounded-2xl">
@@ -327,6 +367,115 @@ export default function VotifierSetupPage() {
                     </div>
                   </details>
                 ))}
+              </div>
+            </section>
+
+            <section className="surface rounded-3xl p-6 sm:p-8">
+              <div className="mb-4 flex items-start gap-3">
+                <span className="icon-tile shrink-0">
+                  <Code2 className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="eyebrow mb-0.5">Reference</p>
+                  <h2 className="font-display text-2xl font-extrabold">Advanced protocol details</h2>
+                </div>
+              </div>
+              <p className="text-sm leading-relaxed text-base-content/65">
+                You do not need this section to set up vote rewards. It is useful if you are writing
+                or debugging a Votifier-compatible listener.
+              </p>
+              <div className="mt-4 space-y-4 text-sm leading-relaxed text-base-content/68">
+                <div>
+                  <h3 className="font-display text-lg font-extrabold">Connection behaviour</h3>
+                  <ul className="mt-2 space-y-2">
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                      <span>
+                        The site connects over TCP to your listener on the configured host and port.
+                        The default timeout is 3 seconds. Each push is attempted once; there are no
+                        automatic retries. Delivery runs after the vote response is sent, so a failed
+                        push never blocks or invalidates the vote.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                      <span>
+                        Ports below 1024 are rejected, and every DNS answer for the hostname must be a
+                        public address. Loopback, private, link-local, CGNAT, multicast, unspecified
+                        and reserved ranges are blocked.
+                      </span>
+                    </li>
+                  </ul>
+                </div>
+                <div>
+                  <h3 className="font-display text-lg font-extrabold">V2 (token + HMAC-SHA256)</h3>
+                  <ul className="mt-2 space-y-2">
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                      <span>
+                        The listener sends a greeting line:{" "}
+                        <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">VOTIFIER 2 &lt;challenge&gt;</code>.
+                        The challenge is 1–128 printable ASCII characters.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                      <span>
+                        The site builds a JSON payload with{" "}
+                        <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">serviceName</code>,{" "}
+                        <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">username</code>,{" "}
+                        <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">address</code>,{" "}
+                        <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">timestamp</code>{" "}
+                        (milliseconds since the Unix epoch) and{" "}
+                        <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">challenge</code>,
+                        then signs the exact payload string with HMAC-SHA256 using the token and
+                        Base64-encodes the digest. It sends{" "}
+                        <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">{`{ "payload": "<payload JSON>", "signature": "<base64 HMAC>" }`}</code>{" "}
+                        as a frame: a 2-byte big-endian magic{" "}
+                        <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">0x733a</code>,
+                        a 2-byte big-endian message length, then the UTF-8 JSON message.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                      <span>
+                        The listener replies with a JSON acknowledgement such as{" "}
+                        <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">{`{"status":"ok"}`}</code>{" "}
+                        (a trailing newline is optional). Any other status, an invalid response, or a
+                        connection that closes without a response is reported as an error.
+                      </span>
+                    </li>
+                  </ul>
+                </div>
+                <div>
+                  <h3 className="font-display text-lg font-extrabold">V1 (legacy RSA)</h3>
+                  <ul className="mt-2 space-y-2">
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                      <span>
+                        The public key must be RSA 2048-bit or stronger. PEM (SPKI or PKCS#1) and bare
+                        base64 are accepted.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                      <span>
+                        The site encrypts a newline-delimited plaintext{" "}
+                        <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">{`VOTE\\n<serviceName>\\n<username>\\n<address>\\n<timestamp>\\n`}</code>{" "}
+                        (timestamp in milliseconds) with RSA PKCS#1 v1.5 padding and writes the
+                        encrypted block to the listener.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                      <span>
+                        V1 has no token, challenge or acknowledgement. A completed write is reported as
+                        best-effort success; the site cannot confirm that the listener accepted or
+                        processed the vote.
+                      </span>
+                    </li>
+                  </ul>
+                </div>
               </div>
             </section>
           </div>
@@ -340,10 +489,10 @@ export default function VotifierSetupPage() {
                   "Server is listed and published",
                   "Votifier listener mod installed on the Hytale server",
                   "TCP port open and reachable on a public hostname/IP (default 8192)",
-                  "V2 token or V1 RSA public key saved in Admin",
+                  "V2 token or V1 RSA public key sent to the admin team",
                   "Service name is exactly The Hytale Server List",
-                  "Test vote delivered — last status shows ok",
-                  "Only one reward path enabled (push or pull/claim)",
+                  "Test vote delivered; site admin confirms last status shows ok",
+                  "Only one reward path chosen (push or pull/claim)",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2">
                     <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
@@ -356,7 +505,7 @@ export default function VotifierSetupPage() {
               <p className="eyebrow mb-1.5">Helpful links</p>
               <div className="space-y-2">
                 <Link href="/help/api" className="btn btn-outline btn-sm w-full justify-start gap-2 rounded-xl font-bold">
-                  <Terminal className="h-4 w-4" aria-hidden="true" /> Optional API docs
+                  <Terminal className="h-4 w-4" aria-hidden="true" /> API documentation
                 </Link>
                 <Link href="/your-server" className="btn btn-ghost btn-sm w-full justify-start gap-2 rounded-xl font-bold">
                   <Server className="h-4 w-4" aria-hidden="true" /> Get listed
@@ -364,8 +513,8 @@ export default function VotifierSetupPage() {
                 <Link href="/help" className="btn btn-ghost btn-sm w-full justify-start gap-2 rounded-xl font-bold">
                   <LifeBuoy className="h-4 w-4" aria-hidden="true" /> Help &amp; FAQ
                 </Link>
-                <Link href="/blog/best-hytale-servers-this-week-most-voted" className="btn btn-ghost btn-sm w-full justify-start gap-2 rounded-xl font-bold">
-                  <CircleDollarSign className="h-4 w-4" aria-hidden="true" /> Why votes matter
+                <Link href="/blog/7/best-hytale-servers-this-week-most-voted" className="btn btn-ghost btn-sm w-full justify-start gap-2 rounded-xl font-bold">
+                  <Vote className="h-4 w-4" aria-hidden="true" /> Most-voted servers this week
                 </Link>
               </div>
             </div>
@@ -373,8 +522,8 @@ export default function VotifierSetupPage() {
               <p className="eyebrow mb-1.5">Good to know</p>
               <h2 className="font-display text-lg font-extrabold">Rewards are optional</h2>
               <p className="mt-2 text-xs leading-relaxed text-base-content/65">
-                You are not required to reward votes. Many communities simply ask players to support them
-                because it helps new players discover the world.
+                You do not have to offer rewards. Many servers simply ask players to vote to help the
+                listing grow.
               </p>
               <Link href="/servers" className="btn btn-primary btn-sm mt-3 w-full rounded-xl gap-2 font-bold">
                 Browse servers <ArrowRight className="h-4 w-4" aria-hidden="true" />

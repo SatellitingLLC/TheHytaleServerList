@@ -128,7 +128,7 @@ export async function getAllServersLite(): Promise<ServerLite[]> {
   const { data, error } = await supabase
     .from("servers")
     .select(
-      "id,server_number,slug,name,tagline,banner_url,icon_url,status,players_online,max_players,monthly_votes,total_votes,rating_average,rating_count,tags,version,country_code,country_name,created_at",
+      "id,server_number,slug,name,tagline,banner_url,icon_url,status,players_online,max_players,monthly_votes,total_votes,rating_average,rating_count,tags,version,country_code,country_name,created_at,updated_at",
     )
     .eq("published", true)
     .order("monthly_votes", { ascending: false });
@@ -595,6 +595,8 @@ export const getDirectoryStats = cache(async () => {
   let totalVotes = 0;
   let ratingSum = 0;
   let ratingCount = 0;
+  let lastUpdatedAt: string | null = null;
+  let lastUpdatedTime = Number.NEGATIVE_INFINITY;
 
   for (const server of servers) {
     if (server.status === "online") online += 1;
@@ -605,6 +607,12 @@ export const getDirectoryStats = cache(async () => {
     totalVotes += server.total_votes;
     ratingSum += server.rating_average * server.rating_count;
     ratingCount += server.rating_count;
+
+    const updatedTime = Date.parse(server.updated_at);
+    if (Number.isFinite(updatedTime) && updatedTime > lastUpdatedTime) {
+      lastUpdatedTime = updatedTime;
+      lastUpdatedAt = server.updated_at;
+    }
 
     const c = countryMap.get(server.country_code) ?? {
       code: server.country_code,
@@ -633,6 +641,7 @@ export const getDirectoryStats = cache(async () => {
   return {
     servers,
     totalServers: servers.length,
+    lastUpdatedAt,
     online,
     offline,
     playersOnline,

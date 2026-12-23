@@ -44,6 +44,7 @@ export type ServerLite = Pick<
   | "country_code"
   | "country_name"
   | "created_at"
+  | "updated_at"
 >;
 
 export type SessionInfo = {
