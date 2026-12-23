@@ -10,7 +10,6 @@ import {
   Handshake,
   HeartHandshake,
   Mail,
-  Server,
   ShieldCheck,
   Wrench,
 } from "lucide-react";
@@ -20,29 +19,29 @@ import { SITE_EMAIL } from "@/lib/constants";
 export const metadata: Metadata = {
   title: "Partners",
   description:
-    "Partnerships at The Hytale Server List are with websites and companies — hosting providers, community sites, media outlets and tools. See what we look for and how to get in touch. Server owners should use the server listing page instead.",
+    "Partnership information for The Hytale Server List: who we work with, what we look for, and how to get in touch. Partnerships are with websites, companies, and creators, not individual server listings.",
 };
 
 const PARTNER_AREAS = [
   {
     icon: Cloud,
     title: "Hosting providers",
-    text: "Hytale server hosts that want to support server owners with practical resources or clearly labelled placements — never by changing the organic, vote-driven order.",
+    text: "Hytale server hosts that want to offer practical resources or clearly labelled placements. Commercial placements never change the vote-based directory order.",
   },
   {
     icon: Globe2,
     title: "Community websites & directories",
-    text: "Fan sites, wikis, news pages and other Hytale directories interested in cross-promotion, shared resources or accurate links between our audiences.",
+    text: "Fan sites, wikis, news pages, and other Hytale directories interested in cross-promotion, shared resources, or linking to each other.",
   },
   {
     icon: Clapperboard,
     title: "Creators & media",
-    text: "Video creators, streamers, podcasters and editorial sites that cover Hytale and would like to use our media kit, reference directory data or discuss coverage.",
+    text: "Video creators, streamers, podcasters, and news sites that cover Hytale and want to use our media kit, reference directory data, or discuss coverage.",
   },
   {
     icon: Wrench,
     title: "Tools & companies",
-    text: "Developers of server panels, APIs, mods and other services that help people run or enjoy Hytale worlds, and who want to collaborate on useful guides or resources.",
+    text: "Developers of server panels, APIs, mods, and other services that help people run or enjoy Hytale servers, and who want to collaborate on guides or resources.",
   },
 ];
 
@@ -51,34 +50,34 @@ const STEPS = [
     n: "01",
     icon: Mail,
     title: "Send an introduction",
-    text: "Email us with who you are, a link to your website or company, and the kind of collaboration you have in mind. A short, honest note is plenty.",
+    text: "Email us with who you are, a link to your website or company, and the kind of collaboration you have in mind. A short note is enough.",
   },
   {
     n: "02",
     icon: ShieldCheck,
-    title: "Fit & review",
-    text: "We look at your site or product, how it relates to Hytale and whether it would genuinely help our visitors. We are a small team, so we pass on ideas that are not a fit.",
+    title: "Review and talk",
+    text: "We look at your site or product and how it relates to Hytale. We're a small team, so we pass on ideas that aren't a good fit for our visitors.",
   },
   {
     n: "03",
     icon: Handshake,
-    title: "Agree the scope",
-    text: "Before anything goes live we confirm what each side will do, how any commercial element will be labelled and how either side can end the arrangement.",
+    title: "Agree on the details",
+    text: "Before anything goes live, we confirm what each side will do, how any commercial element will be labelled, and how either side can end the arrangement.",
   },
   {
     n: "04",
     icon: CheckCircle2,
-    title: "Launch & check in",
-    text: "Once live, we keep an eye on how it is going and update or remove anything that turns out to be inaccurate or no longer useful.",
+    title: "Launch and check in",
+    text: "Once it's live, we keep an eye on how it's going and update or remove anything that turns out to be inaccurate or no longer useful.",
   },
 ];
 
 const WHAT_WE_LOOK_FOR = [
   "A real, maintained website or company with a clear owner and purpose.",
-  "Genuine relevance to Hytale players, server owners or the wider community.",
-  "Accurate claims — no misleading rankings, fake numbers or implied official Hytale status.",
-  "Respect for users: no spam, deceptive downloads, malware or shady data practices.",
-  "Clear disclosure of anything commercial, with organic rankings left to player votes.",
+  "Genuine relevance to Hytale players, server owners, or the wider community.",
+  "Accurate claims — no misleading rankings, fake numbers, or implied official Hytale status.",
+  "Respect for users: no spam, deceptive downloads, malware, or misleading data practices.",
+  "Clear disclosure of anything commercial, with the main rankings left to player votes.",
 ];
 
 export default function PartnersPage() {
@@ -89,9 +88,9 @@ export default function PartnersPage() {
   return (
     <>
       <PageHero
-        eyebrow="Work with the list"
+        eyebrow="Partnerships"
         title="Partners"
-        description="Partnerships at The Hytale Server List are with websites and companies — hosting providers, community sites, media outlets and tools that work alongside the directory. Partners are websites and companies, not Hytale servers or communities: if you run a server, use the server listing page instead."
+        description="We're interested in working with websites, hosting providers, content creators, and developers who support the Hytale community. If you have a service or resource that could benefit our visitors, we'd like to hear from you. Partnerships are with websites, companies, and creators, not individual Hytale server listings."
         crumbs={[{ label: "Home", href: "/" }, { label: "Partners" }]}
         aside={
           <div className="surface flex items-center gap-4 rounded-3xl p-4 pr-6">
@@ -108,38 +107,11 @@ export default function PartnersPage() {
 
       <section className="section-pad !pt-10">
         <div className="section-shell">
-          <div className="surface-strong grid gap-6 rounded-[2rem] p-6 sm:p-8 lg:grid-cols-[1fr_22rem] lg:items-center">
-            <div>
-              <p className="eyebrow mb-2">What partners means here</p>
-              <h2 className="font-display text-2xl font-extrabold sm:text-3xl">Partners of the site, not partnered servers</h2>
-              <p className="mt-3 text-sm leading-relaxed text-base-content/65">
-                A partnership is a working relationship between The Hytale Server List and a website or
-                company that serves the Hytale community — a hosting provider, a fan directory, a media
-                outlet or a tool maker. It is never a way to change the organic, vote-driven directory
-                order. Server listings, including any clearly labelled sponsored placements, are handled
-                separately.
-              </p>
-            </div>
-            <div className="surface-soft rounded-2xl p-5">
-              <span className="icon-tile mb-3">
-                <Server className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <h3 className="font-display text-lg font-extrabold">Run a Hytale server?</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-base-content/65">
-                Server listings are not partnerships. Submit your world through the server listing page
-                and our admin team will review it.
-              </p>
-              <Link href="/your-server" className="btn btn-primary btn-sm mt-4 rounded-xl gap-1.5 font-bold">
-                List your server <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-
-          <div className="mt-16">
+          <div>
             <SectionHeading
               eyebrow="Partnership areas"
               title="Websites and companies we can work with"
-              description="We are open to conversations with websites and companies that make the Hytale ecosystem more useful. These are the areas where a collaboration makes the most sense."
+              description="These are the areas where a partnership usually makes sense."
             />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {PARTNER_AREAS.map((area) => (
@@ -158,7 +130,7 @@ export default function PartnersPage() {
             <SectionHeading
               eyebrow="How it works"
               title="From first email to launch"
-              description="A simple, human process — we agree what each side will do before anything goes live."
+              description="We agree on what each side will do before anything goes live."
             />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {STEPS.map((step) => (
@@ -178,11 +150,11 @@ export default function PartnersPage() {
 
           <div className="mt-16 grid gap-6 lg:grid-cols-[1fr_22rem]">
             <section className="surface rounded-[2rem] p-6 sm:p-8">
-              <p className="eyebrow mb-2">What we look for</p>
-              <h2 className="font-display text-2xl font-extrabold sm:text-3xl">Good partnerships start with trust</h2>
+              <p className="eyebrow mb-2">Before we say yes</p>
+              <h2 className="font-display text-2xl font-extrabold sm:text-3xl">What we look for</h2>
               <p className="mt-3 text-sm leading-relaxed text-base-content/65">
-                We are a small, independent team, so we only take on collaborations we can genuinely
-                stand behind. A few things we check before saying yes:
+                We&apos;re a small, independent team, so we only take on collaborations we can stand
+                behind. A few things we check:
               </p>
               <ul className="mt-6 grid gap-3 sm:grid-cols-2">
                 {WHAT_WE_LOOK_FOR.map((item) => (
@@ -202,9 +174,8 @@ export default function PartnersPage() {
                 <p className="eyebrow mb-2 !text-[var(--brand-gold-soft)]">Partnership enquiries</p>
                 <h2 className="font-display text-2xl font-extrabold text-white">Tell us about your site or company</h2>
                 <p className="mt-3 text-sm leading-relaxed text-white/70">
-                  Email the admin team with who you are, what you run and what kind of collaboration you
-                  have in mind. Website and company partnerships only — server owners should use the
-                  listing page.
+                  Email the team with who you are, what you run, and the kind of collaboration you
+                  have in mind.
                 </p>
               </div>
               <div className="mt-6 space-y-2">
@@ -214,6 +185,7 @@ export default function PartnersPage() {
                 >
                   <Mail className="h-4 w-4" aria-hidden="true" /> Email the team
                 </a>
+                <p className="text-center text-[11px] font-semibold text-white/55">{SITE_EMAIL}</p>
                 <Link href="/media" className="btn btn-outline w-full rounded-xl border-white/25 font-bold text-white hover:border-white hover:bg-white/10">
                   Browse the media kit <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </Link>

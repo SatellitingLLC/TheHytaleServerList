@@ -40,38 +40,38 @@ import { parseDirectoryParams } from "@/lib/search-params";
 import { formatCompact, formatNumber } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: { absolute: `${SITE_NAME} — Find the best Hytale servers` },
+  title: { absolute: `${SITE_NAME} — Hytale server directory` },
   description: SITE_DESCRIPTION,
 };
 
 const FAQS = [
   {
     q: "What is a Hytale server list and how does it work?",
-    a: "A Hytale server list is a directory that helps players discover, compare and join multiplayer communities. The Hytale Server List collects worlds from around the globe and ranks them by player votes, activity and community feedback. Browse by gamemode, country, version or tag, then copy a server's IP and connect from Hytale.",
+    a: "A Hytale server list is a directory of multiplayer servers you can browse and compare in one place. The Hytale Server List groups servers by gamemode, country, version and tag, and shows each listing's monthly votes, reviews and player counts. Status and player counts come from admin-maintained listing snapshots rather than live server pings, so treat them as a guide instead of a real-time reading. When you find a server you like, copy its address from the listing and add it in Hytale's Servers tab.",
   },
   {
     q: "How are servers ranked?",
-    a: "The default ranking is driven by player votes cast during the current calendar month — not by paid placement. Votes reset at the beginning of each month so new and growing communities can compete for the top spots. Sponsored placements are clearly labelled and never change the organic ranking.",
+    a: "The default ranking is sorted by votes cast in the current calendar month, not by payment. Monthly vote totals reset on the 1st of each month, while all-time totals stay on record. Featured and sponsored placements carry a visible label and do not change the monthly vote ranking.",
   },
   {
     q: "How often can I vote for a server?",
-    a: "You can vote once every 24 hours per server. You only need to enter your Hytale username — no account is required. Many servers push verified votes directly to their own Votifier-compatible listener to reward them with in-game items, currency or perks; owners who cannot open a listener port can use our optional HTTP pull/claim API instead.",
+    a: "You can vote once every 24 hours per server. You only need to enter your Hytale username — no account is required. If the server owner has set up native Votifier push or our optional HTTP pull/claim API, your vote can trigger an in-game reward on their server.",
   },
   {
     q: "Are Hytale servers free to join?",
-    a: "Yes. Every server in the directory is free to join — you only need to own Hytale. Some communities offer optional cosmetics or donation perks, but the best servers keep gameplay fair for everyone.",
+    a: "Yes. Every server in the directory is free to join; you only need a copy of Hytale. Some servers offer optional cosmetics or perks, so check with the server directly before paying for anything.",
   },
   {
     q: "How do I join a Hytale server?",
-    a: "Open Hytale, go to the Servers tab, choose Add Server and enter the server name and address from its listing. Pick a server in a region close to you for the smoothest connection, and check the version badge so your game client matches.",
+    a: "Open Hytale, go to the Servers tab, choose Add Server and enter the server's address from its listing. Check the version badge so your game client matches, and pick a server in a region close to you for a steadier connection.",
   },
   {
     q: "Can I list my own Hytale server?",
-    a: "Absolutely. Our admin team reviews and publishes every listing to keep the directory trustworthy. Send us your server details through the Add Your Server page and we will get back to you. Listing is free.",
+    a: "Yes. Send your server details through the List Your Server page and we'll review them before publishing. Listing is free.",
   },
   {
     q: "Is The Hytale Server List affiliated with Hytale?",
-    a: "No. We are an independent, community-run fan directory. Hytale and associated imagery are copyright of Hypixel Studios. We are not approved by or associated with Hypixel Studios.",
+    a: "No. We are an independent, community-run fan directory. Hytale and associated imagery are copyright of Hypixel Studios, and we are not approved by or associated with Hypixel Studios.",
   },
 ];
 
@@ -79,7 +79,7 @@ const STEPS = [
   {
     n: "01",
     title: "Get Hytale",
-    text: "Pick up Hytale from the official store and install the launcher. Create your character and jump into Orbis.",
+    text: "Get Hytale from the official store, install the launcher and create your character.",
     icon: Download,
     href: "https://hytale.com",
     link: "hytale.com",
@@ -87,8 +87,8 @@ const STEPS = [
   },
   {
     n: "02",
-    title: "Pick your world",
-    text: "Filter by gamemode, region, version or listed player counts. Read reviews and compare votes to find your fit.",
+    title: "Pick a server",
+    text: "Filter by gamemode, country, version or tag, then compare monthly votes, reviews and listing details to find a server that suits you.",
     icon: Compass,
     href: "/servers",
     link: "Search & filter servers",
@@ -96,8 +96,8 @@ const STEPS = [
   },
   {
     n: "03",
-    title: "Copy IP & join",
-    text: "Add the server in Hytale's Servers tab, paste the address and start playing. Vote daily to support the community.",
+    title: "Copy the address & join",
+    text: "Open Hytale's Servers tab, choose Add Server and paste the address from the listing. If you enjoy the server, come back and vote once every 24 hours.",
     icon: Gamepad2,
     href: "/servers",
     link: "Browse servers",
@@ -109,23 +109,23 @@ const FEATURES = [
   {
     icon: Vote,
     title: "Vote for servers",
-    text: "Rankings are powered by players. Cast your vote once every 24 hours to push the communities you love up the monthly list.",
+    text: "The monthly ranking comes from player votes. You can vote once every 24 hours per server with just your Hytale username — no account is needed.",
     href: "/servers",
-    link: "Vote for a server",
+    link: "Find a server to vote for",
   },
   {
     icon: MessageSquareText,
-    title: "Leave honest reviews",
-    text: "Share what a world is really like — the community, progression and staff. Real reviews help other players choose well.",
+    title: "Leave reviews",
+    text: "Signed-in players can leave one review per server. Reviews and ratings help other players judge what a server is like before they join.",
     href: "/servers",
-    link: "Read player reviews",
+    link: "Browse servers",
   },
   {
     icon: Zap,
     title: "Reward your voters",
-    text: "Server owners can push votes straight to their server with native Votifier (V2 recommended) or use the optional HTTP pull/claim API to deliver in-game rewards for verified votes.",
+    text: "Server owners can use native Votifier push (V2 recommended, V1 still supported) or the optional HTTP pull/claim API to deliver in-game rewards for votes. Pick one path per server.",
     href: "/votifier-setup",
-    link: "Vote rewards setup guide",
+    link: "Votifier & vote rewards setup",
   },
 ];
 
@@ -143,6 +143,7 @@ export default async function HomePage() {
   const tagCounts = new Map(stats.tags.map((t) => [t.tag, t.count]));
   const popularModes = ["survival", "mmorpg", "pvp", "skyblock", "modded", "anarchy"];
   const topCountries = stats.countries.slice(0, 8);
+  const hasRatings = stats.ratingCount > 0;
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -167,23 +168,20 @@ export default async function HomePage() {
         <div className="section-shell relative grid items-center gap-10 pb-10 pt-6 lg:grid-cols-[1.04fr_0.96fr] lg:gap-8 lg:pb-14 lg:pt-8">
           <div className="relative z-10">
             <div className="mb-5 flex flex-wrap items-center gap-2">
-              <span className="chip border-[var(--brand-gold)]/35 bg-[var(--brand-gold)]/10 text-[var(--brand-gold)]">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Update 5 ready
-              </span>
               <span className="chip">
-                <span className="live-dot" /> {formatNumber(stats.playersOnline)} players online in latest listings
+                <span className="live-dot" /> {formatNumber(stats.playersOnline)} listed players online
               </span>
             </div>
 
             <h1 className="font-display text-[2.65rem] font-extrabold leading-[1.02] tracking-tight sm:text-6xl xl:text-[4.6rem]">
-              Find your world.
+              Find a Hytale server
               <br />
-              Write your <span className="text-gradient">legend.</span>
+              that <span className="text-gradient">fits how you play.</span>
             </h1>
 
             <p className="mt-5 max-w-xl text-base leading-relaxed text-base-content/68 sm:text-lg">
-              The independent Hytale server directory. Compare communities by real player votes and
-              the latest listing snapshots, filter by playstyle, then copy an IP and step into Orbis.
+              Browse Hytale multiplayer servers by gamemode, country, version or tag. Compare
+              votes, reviews and listing details, then copy the address and connect from Hytale.
             </p>
 
             <form
@@ -198,7 +196,7 @@ export default async function HomePage() {
                 <input
                   type="search"
                   name="q"
-                  placeholder="Search servers, worlds or keywords…"
+                  placeholder="Search by server name, tag or keyword…"
                   className="h-11 w-full min-w-0 bg-transparent text-sm font-semibold outline-none placeholder:text-base-content/40"
                 />
               </label>
@@ -219,7 +217,7 @@ export default async function HomePage() {
 
             <dl className="mt-8 grid max-w-xl grid-cols-2 gap-x-6 gap-y-4 border-t border-base-content/10 pt-6 sm:grid-cols-4">
               {[
-                { icon: Globe2, label: "Worlds listed", value: formatNumber(stats.totalServers) },
+                { icon: Globe2, label: "Servers listed", value: formatNumber(stats.totalServers) },
                 { icon: Users, label: "Listed players online", value: formatNumber(stats.playersOnline) },
                 { icon: Vote, label: "Votes this month", value: formatCompact(stats.monthlyVotes) },
                 { icon: MapPin, label: "Countries", value: formatNumber(stats.countries.length) },
@@ -244,12 +242,13 @@ export default async function HomePage() {
                 <span className="grid h-24 w-24 place-items-center rounded-[1.6rem] border border-primary/20 bg-base-100/70 shadow-[0_22px_44px_-26px_var(--color-primary)]">
                   <LogoMark size={68} />
                 </span>
-                <p className="eyebrow mt-5">Built by the community</p>
+                <p className="eyebrow mt-5">Hytale server directory</p>
                 <h2 className="mt-2 font-display text-2xl font-extrabold leading-tight tracking-tight xl:text-[1.85rem]">
-                  One home for every Hytale world.
+                  Hytale servers in one place.
                 </h2>
                 <p className="mt-3 max-w-xs text-sm leading-relaxed text-base-content/65">
-                  Vote for your favourites, discover new communities and help great servers climb the list.
+                  Browse by gamemode, version and country. Monthly rankings come from player votes,
+                  and every listing is reviewed before it goes live.
                 </p>
               </div>
             </div>
@@ -268,22 +267,22 @@ export default async function HomePage() {
         showPagination={false}
         heading={
           <SectionHeading
-            eyebrow="Ranked by real players"
+            eyebrow="Most votes this month"
             title="Top Hytale Servers"
-            description="The most-voted communities this month. Every vote comes from a player &mdash; rankings are never bought."
+            description="The servers with the most votes in the current calendar month. Vote totals reset on the 1st, and labelled featured or sponsored placements do not change this ranking."
             href="/servers"
             linkLabel="Browse all servers"
           />
         }
         empty={{
-          title: "No servers published yet",
-          description: "Once the admin team publishes worlds, they will appear here.",
+          title: "No servers listed yet",
+          description: "New listings appear here once our team has reviewed and published them.",
         }}
         footer={
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-base-content/10 bg-base-200/40 px-5 py-4">
             <p className="text-sm text-base-content/65">
               Showing the top <b className="text-base-content">{topServers.length}</b> of{" "}
-              <b className="text-base-content">{formatNumber(stats.totalServers)}</b> listed worlds.
+              <b className="text-base-content">{formatNumber(stats.totalServers)}</b> listed servers.
             </p>
             <Link href="/servers" className="btn btn-outline btn-sm rounded-xl font-bold">
               View all servers <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -295,7 +294,7 @@ export default async function HomePage() {
             <div className="surface rounded-3xl p-5">
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
-                  <p className="eyebrow mb-1">Community favourites</p>
+                  <p className="eyebrow mb-1">Highest player ratings</p>
                   <h3 className="font-display text-xl font-extrabold">Top Rated</h3>
                 </div>
                 <span className="icon-tile h-10 w-10 rounded-xl">
@@ -315,7 +314,7 @@ export default async function HomePage() {
             <div className="surface rounded-3xl p-5">
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
-                  <p className="eyebrow mb-1">Most listed players</p>
+                  <p className="eyebrow mb-1">Listed players online</p>
                   <h3 className="font-display text-xl font-extrabold">Most Played</h3>
                 </div>
                 <span className="icon-tile h-10 w-10 rounded-xl">
@@ -328,7 +327,7 @@ export default async function HomePage() {
                 ))}
               </div>
               <Link href="/servers?sort=players" className="btn btn-ghost btn-sm mt-3 w-full rounded-xl font-bold text-primary">
-                See most played <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                See most players online <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
 
@@ -338,17 +337,18 @@ export default async function HomePage() {
               <span className="icon-tile mb-3 h-10 w-10 rounded-xl">
                 <Vote className="h-5 w-5" aria-hidden="true" />
               </span>
-              <h3 className="font-display text-xl font-extrabold">Your vote shapes the list</h3>
+              <h3 className="font-display text-xl font-extrabold">Vote once every 24 hours</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-base-content/65">
-                Help the communities you love climb the monthly rankings. One vote every 24 hours is all it takes.
+                Enter your Hytale username on a server&apos;s vote page — no account needed. Votes
+                count toward the current month&apos;s ranking and reset on the 1st.
               </p>
               <Link href="/servers" className="btn btn-primary btn-sm mt-4 w-full rounded-xl font-bold">
-                Find a server to vote for
+                Browse servers
               </Link>
               <div className="mt-3 flex items-center justify-center gap-4 text-[11px] font-semibold text-base-content/50">
-                <Link href="/servers/random" className="hover:text-primary">Surprise me</Link>
+                <Link href="/servers/random" className="hover:text-primary">Random server</Link>
                 <span className="opacity-30">&bull;</span>
-                <Link href="/stats" className="hover:text-primary">Directory statistics</Link>
+                <Link href="/stats" className="hover:text-primary">Network statistics</Link>
               </div>
             </div>
           </>
@@ -361,9 +361,9 @@ export default async function HomePage() {
       <section className="relative border-y border-base-content/10 bg-base-200/35 section-pad">
         <div className="section-shell">
           <SectionHeading
-            eyebrow="Find your playstyle"
-            title="Explore popular gamemodes"
-            description="From relaxed survival to lawless anarchy, every kind of Hytale world lives here. Pick a lane or mix them all."
+            eyebrow="Browse by gamemode"
+            title="Popular Hytale gamemodes"
+            description="Survival, MMORPG, PvP, Skyblock, modded and more. Pick a gamemode to see servers that run it, or combine several tags in the server filters."
             href="/gamemode"
             linkLabel="All gamemodes"
           />
@@ -390,7 +390,7 @@ export default async function HomePage() {
                   </h3>
                   <p className="clamp-3 mt-1.5 text-sm leading-relaxed text-base-content/62">{mode.description}</p>
                   <span className="mt-4 inline-flex items-center gap-1 text-xs font-extrabold text-primary">
-                    Explore {mode.name} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                    View {mode.name} servers <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                   </span>
                 </Link>
               );
@@ -414,9 +414,9 @@ export default async function HomePage() {
       <section className="section-pad">
         <div className="section-shell">
           <SectionHeading
-            eyebrow="Low latency, local vibes"
-            title="Find servers by country"
-            description="Pick a world hosted near you for smoother connections and a community in your timezone."
+            eyebrow="Browse by country"
+            title="Hytale servers by country"
+            description="Each listing includes a country so you can find a server hosted near you. That usually means a steadier connection and players in a similar timezone."
             href="/countries"
             linkLabel="All countries"
           />
@@ -435,7 +435,7 @@ export default async function HomePage() {
                     {country.name}
                   </span>
                   <span className="mt-0.5 block text-xs text-base-content/55">
-                    {country.count} {country.count === 1 ? "server" : "servers"} · {formatNumber(country.players)} online
+                    {country.count} {country.count === 1 ? "server" : "servers"} · {formatNumber(country.players)} listed players
                   </span>
                 </span>
                 <ChevronRight className="h-4 w-4 shrink-0 text-base-content/35 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
@@ -455,7 +455,7 @@ export default async function HomePage() {
             <SectionHeading
               eyebrow="New to Hytale?"
               title="How to join a Hytale server"
-              description="Three steps between you and your first adventure in Orbis."
+              description="Three steps from installing Hytale to joining a server."
               align="center"
             />
             <div className="grid gap-4 md:grid-cols-3">
@@ -501,9 +501,9 @@ export default async function HomePage() {
       <section className="section-pad">
         <div className="section-shell">
           <SectionHeading
-            eyebrow="More than a directory"
-            title="Support the servers you love"
-            description="Votes, reviews and rewards keep the Hytale multiplayer scene healthy and growing."
+            eyebrow="Votes, reviews and vote rewards"
+            title="How you can support a server"
+            description="Voting and reviews help other players judge a server, and vote rewards give players a reason to come back. Here is how each part works."
           />
           <div className="grid gap-4 md:grid-cols-3">
             {FEATURES.map((feature) => (
@@ -524,7 +524,11 @@ export default async function HomePage() {
             {[
               { icon: BarChart3, label: "Votes counted this month", value: formatNumber(stats.monthlyVotes) },
               { icon: Heart, label: "Player reviews", value: formatNumber(stats.ratingCount) },
-              { icon: CheckCircle2, label: "Average community rating", value: `${stats.averageRating.toFixed(2)} / 5` },
+              {
+                icon: CheckCircle2,
+                label: hasRatings ? "Average server rating" : "No ratings yet",
+                value: hasRatings ? `${stats.averageRating.toFixed(2)} / 5` : "—",
+              },
             ].map((item) => (
               <div key={item.label} className="surface-soft flex items-center gap-4 rounded-2xl px-5 py-4">
                 <span className="icon-tile h-10 w-10 rounded-xl">
@@ -547,9 +551,9 @@ export default async function HomePage() {
         <section className="border-y border-base-content/10 bg-base-200/35 section-pad">
           <div className="section-shell">
             <SectionHeading
-              eyebrow="From the admin desk"
+              eyebrow="From the blog"
               title="Hytale news & guides"
-              description="Patch breakdowns, connection tips and community stories, written by our admin team."
+              description="Patch breakdowns, connection tips and community stories, written by our team."
               href="/blog"
               linkLabel="Read the blog"
             />
@@ -561,7 +565,7 @@ export default async function HomePage() {
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-base-content/15 px-5 py-4">
               <p className="inline-flex items-center gap-2 text-sm text-base-content/65">
                 <Sparkles className="h-4 w-4 text-[var(--brand-gold)]" aria-hidden="true" />
-                Promoting a community? Grab official banners, icons and wallpapers from our media kit.
+                Promoting a server? Grab banners, icons and wallpapers from our media kit.
               </p>
               <Link href="/media" className="btn btn-outline btn-sm rounded-xl font-bold">
                 Open the media kit <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -577,11 +581,11 @@ export default async function HomePage() {
       <section className="section-pad">
         <div className="section-shell grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
           <div className="lg:sticky lg:top-28">
-            <div className="eyebrow mb-2.5">Good to know</div>
+            <div className="eyebrow mb-2.5">FAQ</div>
             <h2 className="font-display text-3xl font-extrabold leading-tight sm:text-4xl">Hytale server FAQ</h2>
             <p className="mt-3 text-[0.95rem] leading-relaxed text-base-content/65">
-              Everything you need to know about the list, voting and joining your first server. Still
-              stuck? Our full help centre has you covered.
+              Quick answers about the list, voting and joining a server. If your question
+              isn&apos;t answered here, the help centre goes into more detail.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               <Link href="/help" className="btn btn-primary btn-sm rounded-xl font-bold">
@@ -596,11 +600,11 @@ export default async function HomePage() {
                 <Swords className="h-5 w-5" aria-hidden="true" />
               </span>
               <p className="text-xs leading-relaxed text-base-content/60">
-                PvP or PvE? Survival or Skyblock? Use{" "}
+                Use{" "}
                 <Link href="/servers" className="font-bold text-primary hover:underline">
                   search and filters
                 </Link>{" "}
-                to compare every world side by side.
+                to compare servers by gamemode, version, country and tags side by side.
               </p>
             </div>
           </div>
@@ -631,28 +635,29 @@ export default async function HomePage() {
         <div className="cta-band rounded-[2rem] px-6 py-10 sm:px-10 lg:px-14 lg:py-14">
           <div className="grid items-center gap-8 lg:grid-cols-[1fr_auto]">
             <div>
-              <p className="eyebrow mb-3 !text-[var(--brand-gold-soft)]">Run a world worth finding?</p>
+              <p className="eyebrow mb-3 !text-[var(--brand-gold-soft)]">For server owners</p>
               <h2 className="font-display text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-[2.75rem]">
-                Put your community on the map.
+                List your Hytale server
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/70 sm:text-base">
-                Listings are curated by our admin team to keep the directory trustworthy. Send us your
-                world and we will help players find it.
+                Send us your server details and we&apos;ll review them before publishing.
+                Listing is free, and every listing gets its own page with your banner, icon,
+                description, tags and vote count.
               </p>
               <div className="mt-6 flex flex-wrap gap-2.5">
                 <Link href="/your-server" className="btn rounded-xl border-0 bg-[var(--brand-gold)] font-bold text-[#2a1a05] hover:bg-[var(--brand-gold-soft)]">
                   List your server <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link href="/servers" className="btn btn-outline rounded-xl border-white/25 font-bold text-white hover:border-white hover:bg-white/10">
-                  Explore the list
+                  Browse servers
                 </Link>
               </div>
             </div>
             <div className="flex items-center gap-4 rounded-3xl border border-white/12 bg-white/6 p-4 pr-6 backdrop-blur">
               <LogoMark size={62} />
               <div>
-                <p className="font-display text-lg font-extrabold text-white">{formatNumber(stats.totalServers)} worlds</p>
-                <p className="text-xs text-white/60">and counting — free to browse, free to list.</p>
+                <p className="font-display text-lg font-extrabold text-white">{formatNumber(stats.totalServers)} servers listed</p>
+                <p className="text-xs text-white/60">Free to browse, free to list.</p>
               </div>
             </div>
           </div>

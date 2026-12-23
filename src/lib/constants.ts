@@ -2,9 +2,9 @@ import type { MediaType } from "@/lib/types";
 
 export const SITE_NAME = "The Hytale Server List";
 export const SITE_SHORT_NAME = "Hytale Server List";
-export const SITE_TAGLINE = "Discover. Compare. Vote. Find your next world in Orbis.";
+export const SITE_TAGLINE = "Browse, compare and vote for Hytale servers";
 export const SITE_DESCRIPTION =
-  "Browse the best Hytale servers, compare communities by votes and player activity, and filter by gamemode, version or country. Vote for your favourite worlds and join the adventure.";
+  "Browse Hytale servers by gamemode, version and country. Compare votes, reviews and listing details, copy a server address and vote once every 24 hours.";
 export const SITE_EMAIL = "admin@hytaleserverlist.gg";
 export const SUBMISSIONS_EMAIL = "submissions@hytaleserverlist.gg";
 

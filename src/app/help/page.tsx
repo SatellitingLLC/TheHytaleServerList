@@ -17,7 +17,7 @@ import { SITE_EMAIL, SUBMISSIONS_EMAIL } from "@/lib/constants";
 export const metadata: Metadata = {
   title: "Help & FAQ",
   description:
-    "Help centre for The Hytale Server List: joining servers, voting, reviews, listing snapshots, Votifier vote rewards, the optional HTTP vote-rewards API and account support.",
+    "Help and FAQ for The Hytale Server List: joining servers, voting, reviews, listing information, Votifier vote rewards, the optional HTTP vote-rewards API and account support.",
 };
 
 const SECTIONS = [
@@ -29,7 +29,7 @@ const SECTIONS = [
     faqs: [
       {
         q: "What is The Hytale Server List?",
-        a: "We are an independent, community-run directory for Hytale multiplayer servers. You can browse communities by gamemode, country, version and tags, compare them by player votes and reviews, and copy a server's address to join from Hytale.",
+        a: "The Hytale Server List is an independent, community-run directory of Hytale multiplayer servers. You can filter servers by gamemode, country, version and tags, compare them by player votes and reviews, and copy a server's address to join from Hytale.",
       },
       {
         q: "How do I join a server from the list?",
@@ -37,43 +37,93 @@ const SECTIONS = [
       },
       {
         q: "Do I need an account to use the site?",
-        a: "No. Browsing, searching and voting for servers work without an account. A free account lets you save favourite servers, write reviews and manage your profile. Accounts are powered by Supabase Auth.",
+        a: "No. You can browse, search and vote for servers without an account. A free account lets you save favourite servers, leave reviews and manage your profile.",
       },
       {
         q: "Why can't I connect to a server?",
-        a: "Check the address and port, confirm your game version matches the server's listed version, and check whether the server shows online. Whitelisted communities may require you to apply in their Discord first. Our blog has a full troubleshooting guide.",
+        a: (
+          <>
+            Check the address and port, make sure your game version matches the server&apos;s listed
+            version, and check whether the server shows online. Whitelisted communities may ask you
+            to apply in their Discord first. If you still can&apos;t get in, our guide to{" "}
+            <Link
+              href="/blog/2/cant-join-hytale-server-how-to-fix"
+              className="font-bold text-primary hover:underline"
+            >
+              fixing Hytale connection problems
+            </Link>{" "}
+            covers the common causes.
+          </>
+        ),
       },
     ],
   },
   {
     id: "voting",
     eyebrow: "Votes & reviews",
-    title: "How rankings and feedback work",
+    title: "How rankings and reviews work",
     icon: Vote,
     faqs: [
       {
         q: "How are servers ranked?",
-        a: "The main ranking is ordered by votes cast during the current calendar month. A scheduled job resets monthly vote totals to zero at 00:00 UTC on the first of each month, giving new and growing communities a fair chance to reach the top. All-time votes are kept separately.",
+        a: "The main ranking is ordered by votes cast during the current calendar month. A scheduled job resets monthly vote totals to zero at 00:00 UTC on the first of each month, so new and growing communities have a chance to reach the top. All-time votes are kept separately.",
       },
       {
         q: "How often can I vote?",
-        a: "Once every 24 hours per server. You only need to enter your Hytale username on the vote page — there is no account requirement. Votes are limited using an HMAC fingerprint of your network address; abuse may result in votes being reset.",
+        a: "Once every 24 hours per server. You only need to enter your Hytale username on the vote page; no account is required. Votes are limited using a one-way HMAC fingerprint of your network address, so your raw IP address is not stored in the application database. We may remove votes that break the rules.",
       },
       {
         q: "Do servers reward votes?",
-        a: "Many do. Native Votifier push is the standard reward path: the site pushes each successful vote to the server's Votifier-compatible listener (V2 token/HMAC recommended, V1 RSA legacy), configured by admins under Admin → Servers → [server] → Votifier vote push. For hosts that cannot open a listener port, an optional HTTP pull/claim API lets owners check whether a username voted in the last 24 hours and mark the vote as claimed after granting the reward. Owners should use only one reward path per server to avoid double rewards. See the Votifier setup guide for details.",
+        a: (
+          <>
+            Many do. Native Votifier push is the default reward path: after a player votes, the site
+            sends the vote to the server&apos;s Votifier listener (V2 with a token and HMAC is
+            recommended; V1 with an RSA key is supported for older listeners). Servers whose hosts
+            cannot accept incoming connections can use the optional HTTP pull/claim API instead. Use
+            only one reward path per server to avoid double rewards. See the{" "}
+            <Link href="/votifier-setup" className="font-bold text-primary hover:underline">
+              Votifier setup guide
+            </Link>{" "}
+            and the{" "}
+            <Link href="/help/api" className="font-bold text-primary hover:underline">
+              API documentation
+            </Link>{" "}
+            for details.
+          </>
+        ),
       },
       {
-        q: "How does Votifier vote rewards setup work?",
-        a: "Install a Votifier-compatible listener mod on your Hytale server, open its TCP port (default 8192), then ask the admin team to enable Votifier vote push for your listing with your listener hostname/IP, port and protocol. V2 is recommended: generate a token in Admin, add it under the key \"The Hytale Server List\" in your listener config, and the site signs each vote with HMAC-SHA256. V1 legacy uses the RSA public key from your listener's rsa/public.key. Votes are pushed once and never block the vote itself; see the Votifier setup guide for the full walkthrough.",
+        q: "How do I set up vote rewards for my server?",
+        a: (
+          <>
+            Install a Votifier-compatible listener mod on your server and open its TCP port (8192 by
+            default). Then ask the admin team to enable Votifier vote push for your listing under
+            Admin → Servers → [server] → Votifier vote push, giving them your public hostname or IP,
+            port and protocol. For V2, use a token of 16–512 printable ASCII characters with no
+            spaces and add it under the key{" "}
+            <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">
+              The Hytale Server List
+            </code>{" "}
+            in your listener config; send the same token to the admin team so they can save it in
+            Admin. For V1, send the admin team the RSA public key from your listener&apos;s{" "}
+            <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">
+              rsa/public.key
+            </code>{" "}
+            file. Votes are pushed once and never block or fail the vote itself. The{" "}
+            <Link href="/votifier-setup" className="font-bold text-primary hover:underline">
+              Votifier setup guide
+            </Link>{" "}
+            walks through the full process.
+          </>
+        ),
       },
       {
         q: "Who can write reviews?",
-        a: "Any signed-in member can leave one review per server with a 1–5 star rating. Reviews cannot be edited in place: you can delete your own review at any time from the server page or your account and submit a new one. Administrators may remove reviews that break the rules.",
+        a: "Any signed-in member can leave one review per server with a 1–5 star rating. Reviews cannot be edited in place: you can delete your own review from the server page or your account and submit a new one. Administrators may remove reviews that break the rules.",
       },
       {
         q: "Who writes the blog articles?",
-        a: "Only administrators can author, edit or publish blog posts. Player accounts cannot create blog content — this is enforced both in the application and in database row-level security policies.",
+        a: "Only administrators can write, edit or publish blog articles. Player accounts cannot create blog posts.",
       },
     ],
   },
@@ -85,27 +135,39 @@ const SECTIONS = [
     faqs: [
       {
         q: "How do I get my server listed?",
-        a: `Listings are curated by our admin team. Email ${SUBMISSIONS_EMAIL} with your server name, address, version, country, tagline, description, tags, banner and icon. We review each submission to keep the directory accurate and safe. Listing is free.`,
+        a: `Listings are curated by the admin team. Email ${SUBMISSIONS_EMAIL} with your server name, address, version, country, tagline, description, tags, banner and icon. We review each submission before publishing it. Listing is free.`,
       },
       {
         q: "Can I manage my own listing?",
-        a: "Listings are managed by site administrators, not by public accounts. Send updates to the admin team by email and we will apply them. If you are an administrator, sign in and open the admin dashboard to add or edit servers directly.",
+        a: "Listings are managed by site administrators, not by player accounts. Email the admin team with any changes and we will apply them. Administrators can sign in and edit servers from the admin dashboard.",
       },
       {
         q: "How are player counts and status updated?",
-        a: "Server status, player counts, version and uptime are maintained by our admin team as listing snapshots when listings are reviewed or updated; they are not automatic live server pings or query-plugin checks. Player numbers shown are snapshots and may lag behind real-time values during peak hours or restarts, so verify in-game or in the community's Discord before connecting.",
+        a: "Server status, player counts, version and uptime are updated by the admin team when a listing is reviewed or edited. They are snapshots rather than live server pings, so they can lag behind during peak hours or restarts. Check in-game or in the community's Discord before connecting.",
       },
       {
         q: "Which query plugins are supported?",
-        a: "The directory does not run automatic query-plugin checks. Status, player counts and uptime are admin-maintained listing snapshots. If you use a query plugin such as HyQuery, One Query or a Nitrado WebServer + Query setup, you can mention it in your listing request for context, but the numbers displayed here are not live query results.",
+        a: "The directory does not query game servers directly, so plugins such as HyQuery, One Query or a Nitrado WebServer + Query setup do not feed live numbers into your listing. You can mention your setup in your listing request for context, but the numbers shown come from the listing snapshot.",
       },
       {
         q: "How does uptime tracking work?",
-        a: "The directory does not automatically track uptime over time. Uptime is a percentage maintained by our admin team as part of the listing snapshot and may be out of date; servers that remain offline for extended periods may be unpublished or removed to keep the directory useful for players.",
+        a: "Uptime is a percentage the admin team records as part of the listing snapshot. It is not measured automatically over time and may be out of date. Servers that stay offline for long periods may be unpublished or removed to keep the directory useful for players.",
       },
       {
-        q: "I need to get or change my server's API key.",
-        a: "API keys are generated per server and stored in a private table readable only by administrators and trusted server-side code. They are used by the optional HTTP pull/claim API (checking/claiming votes and fetching voter lists/reports); native Votifier push uses the Votifier settings in Admin instead and does not need the API key. Administrators see each key under Admin → Servers → [server] → Server API key. Server owners should ask the admin team for their key. If a key is exposed or abused, contact the admin team; replacing it is an admin-side database operation rather than a self-service screen.",
+        q: "How do I get or change my server's API key?",
+        a: (
+          <>
+            Each server has its own API key, used by the optional HTTP pull/claim API to check and
+            claim votes and to fetch voter lists and reports. Native Votifier push uses the Votifier
+            settings in Admin instead and does not need the key. Administrators can view the key
+            under Admin → Servers → [server] → Server API key; ask the admin team if you need it. If
+            a key is exposed, contact the admin team to have it replaced. See the{" "}
+            <Link href="/help/api" className="font-bold text-primary hover:underline">
+              API documentation
+            </Link>{" "}
+            for endpoints and parameters.
+          </>
+        ),
       },
     ],
   },
@@ -117,7 +179,17 @@ const SECTIONS = [
     faqs: [
       {
         q: "How do I reset my password?",
-        a: "Use the Forgot password link on the sign-in page. We will email you a secure reset link. If it expires, request a new one. On local development the email is captured by the Mailpit inbox at http://127.0.0.1:55324 rather than sent externally (confirm the URL with supabase status → MAILPIT_URL). The checked-in local config disables email confirmations, so registration signs in immediately.",
+        a: (
+          <>
+            Open the{" "}
+            <Link href="/forgot-password" className="font-bold text-primary hover:underline">
+              Forgot password page
+            </Link>{" "}
+            from the sign-in screen and enter the email address linked to your account. If an account
+            exists for that email, a reset link is sent to it. Check your inbox and spam folder, and
+            request a new link if the old one expires.
+          </>
+        ),
       },
       {
         q: "How do I report a server or review?",
@@ -125,7 +197,7 @@ const SECTIONS = [
       },
       {
         q: "Is The Hytale Server List affiliated with Hytale?",
-        a: "No. We are an independent fan project. Hytale and associated Hytale images are copyright of Hypixel Studios. We are not approved by or associated with Hypixel Studios. For game support, contact the official Hytale team.",
+        a: "No. We are an independent fan project, not approved by or associated with Hypixel Studios. Hytale and associated Hytale images are copyright of Hypixel Studios. For game support, contact the official Hytale team.",
       },
     ],
   },
@@ -137,7 +209,7 @@ export default function HelpPage() {
       <PageHero
         eyebrow="Help centre"
         title="How can we help?"
-        description="Answers to the most common questions about browsing servers, voting, reviews, accounts and getting your community listed. Can't find what you need? The admin team is one email away."
+        description="Answers to common questions about browsing servers, voting, reviews, accounts and getting your server listed. If you can't find what you need, email the admin team."
         crumbs={[{ label: "Home", href: "/" }, { label: "Help & FAQ" }]}
         aside={
           <div className="surface flex items-center gap-4 rounded-3xl p-4 pr-6">
@@ -203,10 +275,10 @@ export default function HelpPage() {
                 <Link href="/help/api" className="btn btn-outline btn-sm w-full justify-start gap-2 rounded-xl font-bold">
                   <Code2 className="h-4 w-4" aria-hidden="true" /> API documentation
                 </Link>
-                <Link href="/blog/why-am-i-lagging-in-hytale-fix-guide" className="btn btn-ghost btn-sm w-full justify-start gap-2 rounded-xl font-bold">
+                <Link href="/blog/3/why-am-i-lagging-in-hytale-fix-guide" className="btn btn-ghost btn-sm w-full justify-start gap-2 rounded-xl font-bold">
                   <MessageCircleQuestion className="h-4 w-4" aria-hidden="true" /> Fixing Hytale lag
                 </Link>
-                <Link href="/blog/cant-join-hytale-server-how-to-fix" className="btn btn-ghost btn-sm w-full justify-start gap-2 rounded-xl font-bold">
+                <Link href="/blog/2/cant-join-hytale-server-how-to-fix" className="btn btn-ghost btn-sm w-full justify-start gap-2 rounded-xl font-bold">
                   <MessageCircleQuestion className="h-4 w-4" aria-hidden="true" /> Can&apos;t join a server?
                 </Link>
               </div>
@@ -216,8 +288,8 @@ export default function HelpPage() {
               <p className="eyebrow mb-1.5">Still stuck?</p>
               <h2 className="font-display text-lg font-extrabold">Contact the admin team</h2>
               <p className="mt-2 text-sm leading-relaxed text-base-content/62">
-                Send us a message and we will get back to you as soon as we can. For listing requests,
-                include your server details.
+                Email the admin team for listing changes, API keys, reports or anything else.
+                Include your server details for listing requests.
               </p>
               <a href={`mailto:${SITE_EMAIL}`} className="btn btn-primary btn-sm mt-4 w-full rounded-xl gap-2 font-bold">
                 <Mail className="h-4 w-4" aria-hidden="true" /> {SITE_EMAIL}

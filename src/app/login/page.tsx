@@ -24,7 +24,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <AuthShell
       eyebrow="Welcome back"
       title="Sign in to your account"
-      description="Pick up where you left off — manage your favourites, post reviews and support your favourite worlds."
+      description="Sign in to save favourite servers, write reviews and manage your profile."
     >
       {errorParam && (
         <div className="alert alert-warning mb-4 rounded-2xl text-sm" role="alert">

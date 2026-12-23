@@ -170,15 +170,30 @@ export function MediaGallery({ assets, isAdmin = false }: { assets: MediaAssetRo
           ))}
         </div>
         <p className="text-xs font-semibold text-base-content/65">
-          {filtered.length} {filtered.length === 1 ? "asset" : "assets"} · click any card to preview
+          {filtered.length === 0
+            ? "Nothing to preview"
+            : `${filtered.length} ${filtered.length === 1 ? "asset" : "assets"} · click any card to preview`}
         </p>
       </div>
 
       {filtered.length === 0 ? (
         <div className="surface mt-6 rounded-3xl p-12 text-center">
           <ImageIcon className="mx-auto h-8 w-8 text-base-content/40" aria-hidden="true" />
-          <h3 className="mt-3 font-display text-xl font-bold">No assets in this category yet</h3>
-          <p className="mt-1 text-sm text-base-content/60">Our admin team adds new promotional art regularly.</p>
+          {assets.length === 0 ? (
+            <>
+              <h3 className="mt-3 font-display text-xl font-bold">No assets have been added yet</h3>
+              <p className="mt-1 text-sm text-base-content/60">
+                Check back later for banners, icons, wallpapers, and promotional graphics.
+              </p>
+            </>
+          ) : (
+            <>
+              <h3 className="mt-3 font-display text-xl font-bold">No assets in this category yet</h3>
+              <p className="mt-1 text-sm text-base-content/60">
+                Choose another category to see the rest of the kit.
+              </p>
+            </>
+          )}
         </div>
       ) : (
         <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

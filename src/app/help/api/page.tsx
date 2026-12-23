@@ -7,7 +7,7 @@ import { getSiteUrl } from "@/lib/supabase/env";
 export const metadata: Metadata = {
   title: "API Documentation",
   description:
-    "Optional HTTP pull/claim API for The Hytale Server List: check vote status, claim votes, list voters and votes, and fetch server details using your server API key. Native Votifier push is the standard reward path.",
+    "API documentation for The Hytale Server List: check vote status, mark votes as claimed, retrieve voter lists and votes, and fetch server details using your server API key.",
 };
 
 function Code({ children }: { children: string }) {
@@ -61,7 +61,7 @@ export default function ApiDocsPage() {
       <PageHero
         eyebrow="Developer docs"
         title="Server List API"
-        description="An optional HTTP pull/claim API and reporting interface for Hytale server owners. Check whether a player voted, mark votes as claimed for rewards, pull voter lists for leaderboards and fetch your server's listing details. For the standard reward path, use native Votifier push."
+        description="Retrieve vote information and manage vote rewards for your Hytale server. Check whether a player has voted, mark a vote as claimed after issuing a reward, read voter lists for leaderboards, and fetch your listing details."
         crumbs={[{ label: "Home", href: "/" }, { label: "Help & FAQ", href: "/help" }, { label: "API Documentation" }]}
         aside={
           <div className="surface flex items-center gap-4 rounded-3xl p-4 pr-6">
@@ -69,7 +69,7 @@ export default function ApiDocsPage() {
               <Terminal className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <p className="font-display text-lg font-extrabold leading-tight">HTTP over HTTPS</p>
+              <p className="font-display text-lg font-extrabold leading-tight">HTTP API</p>
               <p className="mt-0.5 text-xs text-base-content/55">JSON &amp; HTML · CORS enabled</p>
             </div>
           </div>
@@ -83,31 +83,38 @@ export default function ApiDocsPage() {
               <p className="eyebrow mb-2">01 · Getting started</p>
               <h2 className="font-display text-2xl font-extrabold">Overview &amp; authentication</h2>
               <p className="mt-3 text-sm leading-relaxed text-base-content/65">
-                Every request targets a single endpoint and is authenticated with your server&apos;s private{" "}
-                <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">key</code> query
-                parameter. Each listed server gets its own key, stored in a private table readable only by
-                administrators and trusted server-side code. Administrators see it under{" "}
+                The Hytale Server List API lets server owners retrieve vote information and manage
+                vote rewards. You can use it to check whether a player has voted, mark a vote as
+                claimed after issuing a reward, retrieve voter lists, and access your server&apos;s
+                listing information. The API is an alternative to native Votifier push; most servers
+                should use Votifier unless their hosting environment prevents incoming connections.
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-base-content/65">
+                Every request goes to a single endpoint and is authenticated with your server&apos;s
+                private{" "}
+                <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">key</code>{" "}
+                query parameter. Each listed server has its own key. Administrators can view it under{" "}
                 <Link href="/admin/servers" className="font-bold text-primary hover:underline">
                   Admin → Servers
                 </Link>{" "}
-                → [server] → <b>Server API key</b>. Server owners should ask the admin team for their key;
-                requests without a valid key are rejected.
+                → [server] → <b>Server API key</b>; ask the admin team if you need your key. Requests
+                without a valid key are rejected with HTTP 401.
               </p>
 
               <div className="mt-4 rounded-2xl border border-warning/35 bg-warning/10 p-4" role="note">
                 <p className="text-xs font-extrabold uppercase tracking-wider text-base-content/60">
-                  HTTP pull/claim API (optional alternative to Votifier push)
+                  Optional alternative to Votifier push
                 </p>
                 <p className="mt-1.5 text-sm leading-relaxed text-base-content/72">
-                  Native Votifier push (V2 token/HMAC recommended, V1 RSA legacy) is the standard reward
-                  path for Hytale servers — see the{" "}
+                  Native Votifier push (V2 token/HMAC recommended, V1 RSA legacy) is the default
+                  reward path for Hytale servers; see the{" "}
                   <Link href="/votifier-setup" className="font-bold text-primary hover:underline">
                     Votifier setup guide
                   </Link>
-                  . This API is an optional alternative for hosts or plugins that cannot open a listener
-                  port, or that need reporting and an explicit claim step. Pick one reward path per server:
-                  do not enable Votifier push and poll/claim for the same server, or players may be
-                  rewarded twice.
+                  . Use this API instead when your host or plugin cannot open a listener port, or
+                  when you need reporting and an explicit claim step. Pick one reward path per
+                  server: do not use Votifier push and pull/claim for the same server, or players
+                  may be rewarded twice.
                 </p>
               </div>
 
@@ -117,6 +124,7 @@ export default function ApiDocsPage() {
                 <p className="mt-1.5 text-xs leading-relaxed text-base-content/55">
                   Compatibility alias: <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">/api</code>{" "}
                   routes to the same handlers as <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">/api/v1</code>.
+                  Use HTTPS in production.
                 </p>
               </div>
 
@@ -148,9 +156,9 @@ export default function ApiDocsPage() {
               <p className="eyebrow mb-2">02 · Votes</p>
               <h2 className="font-display text-2xl font-extrabold">Check if a player has voted</h2>
               <p className="mt-3 text-sm leading-relaxed text-base-content/65">
-                Use this endpoint from your poller, script or plugin. It checks whether the given Hytale
-                username has voted for your server in the last 24 hours and whether that vote has already
-                been claimed. Usernames are trimmed, must be 2–32 characters, and are matched
+                Checks whether the given Hytale username has voted for your server in the last 24
+                hours and whether that vote is unclaimed or already claimed. Use it from your poller,
+                script or plugin. Usernames are trimmed, must be 2–32 characters, and are matched
                 case-insensitively.
               </p>
               <div className="mt-4 space-y-2">
@@ -202,12 +210,18 @@ export default function ApiDocsPage() {
               <p className="eyebrow mb-2">03 · Votes</p>
               <h2 className="font-display text-2xl font-extrabold">Mark a vote as claimed</h2>
               <p className="mt-3 text-sm leading-relaxed text-base-content/65">
-                After granting the in-game reward, mark the player&apos;s most recent unclaimed vote within
-                the last 24 hours as claimed. <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">POST</code>{" "}
-                is the canonical method; a <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">GET</code>{" "}
-                request with <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">action=post</code>{" "}
-                remains supported for simple HTTP clients. Claims are atomic, so a vote cannot be consumed
-                twice. Usernames follow the same 2–32 character, case-insensitive rule;{" "}
+                Marks the player&apos;s most recent unclaimed vote from the last 24 hours as claimed.
+                Call this after delivering the in-game reward.{" "}
+                <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">POST</code>{" "}
+                is the canonical method; a{" "}
+                <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">GET</code>{" "}
+                request with{" "}
+                <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">action=post</code>{" "}
+                is also supported for simple HTTP clients. Any{" "}
+                <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">POST</code>{" "}
+                to <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">object=votes&amp;element=claim</code>{" "}
+                is treated as a claim. Claims are atomic, so the same vote cannot be claimed twice.
+                Usernames follow the same 2–32 character, case-insensitive rule;{" "}
                 <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">identifier</code>{" "}
                 is optional and limited to 200 characters.
               </p>
@@ -216,8 +230,13 @@ export default function ApiDocsPage() {
                 <Code>{`POST ${base}?action=post&object=votes&element=claim&key={ServerKey}&username={Username}`}</Code>
                 <Code>{`GET  ${base}?action=post&object=votes&element=claim&key={ServerKey}&username={Username}`}</Code>
                 <p className="text-xs leading-relaxed text-base-content/55">
-                  Use <code>format=json</code> (or pass <code>identifier</code>) for JSON output; otherwise the
-                  response is plain numeric text.
+                  On a POST request you can send parameters in the query string, in a JSON object
+                  body, or in a form body; the GET alternative uses the query string only. JSON body
+                  values must be strings, numbers or booleans (arrays and nested objects return 400;
+                  null values are skipped), and form body values must be strings. Unsupported POST
+                  content types return 415. Use <code>format=json</code> (or pass{" "}
+                  <code>identifier</code>) for JSON output; otherwise the response is plain numeric
+                  text.
                 </p>
               </div>
               <div className="mt-4 grid gap-4 md:grid-cols-2">
@@ -245,9 +264,11 @@ export default function ApiDocsPage() {
               <p className="eyebrow mb-2">04 · Reporting</p>
               <h2 className="font-display text-2xl font-extrabold">Get the list of voters</h2>
               <p className="mt-3 text-sm leading-relaxed text-base-content/65">
-                Returns voters for the current or previous UTC calendar month, ranked by vote count then
-                nickname. Usernames are grouped case-insensitively. Use this for monthly leaderboards and
-                top-voter rewards; each response returns at most the top 1,000 voters.
+                Returns voters for the current or previous UTC calendar month, ranked by vote count
+                and then nickname. Usernames are grouped case-insensitively. Use this for monthly
+                leaderboards and top-voter rewards; each response returns at most the top 1,000
+                voters, and <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">total_voters</code>{" "}
+                is the number of distinct voters for the month before that limit is applied.
               </p>
               <p className="mt-3 text-xs leading-relaxed text-base-content/55">
                 Compatibility note: the optional <code>rank</code> parameter is accepted only with the value{" "}
@@ -284,10 +305,12 @@ export default function ApiDocsPage() {
               <p className="eyebrow mb-2">05 · Reporting</p>
               <h2 className="font-display text-2xl font-extrabold">Get the list of votes</h2>
               <p className="mt-3 text-sm leading-relaxed text-base-content/65">
-                Returns individual votes for your server, newest first. Results are limited to the last
-                1,000 votes. Optionally filter by nickname for a single player&apos;s history: the value is
-                trimmed, must be 2–32 characters, and is matched literally (case-insensitive, no wildcard
-                semantics).
+                Returns individual votes for your server, newest first. Results are limited to the
+                last 1,000 votes. Use <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">nickname</code>{" "}
+                to filter for a single player&apos;s history: the value is trimmed, must be 2–32
+                characters, and is matched case-insensitively as a literal string (no wildcard
+                matching). The filter scans the most recent 1,000 votes, then applies limit (default
+                100).
               </p>
               <div className="mt-4">
                 <Code>{`GET ${base}?object=servers&element=votes&key={ServerKey}&format=json&limit=100&nickname=Orbiter`}</Code>
@@ -369,8 +392,10 @@ export default function ApiDocsPage() {
                 <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">415</code>. This
                 route exports <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">GET</code>,{" "}
                 <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">POST</code> and{" "}
-                <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">OPTIONS</code>;
-                requests with unsupported HTTP methods receive the framework&apos;s default{" "}
+                <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">OPTIONS</code>{" "}
+                (<code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">OPTIONS</code> returns{" "}
+                <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">204</code> with the CORS
+                headers); requests with unsupported HTTP methods receive the framework&apos;s default{" "}
                 <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">405</code> response
                 rather than this JSON error shape.
               </p>
@@ -387,7 +412,7 @@ export default function ApiDocsPage() {
                   <tbody>
                     <tr>
                       <td className="font-mono text-xs font-bold">400</td>
-                      <td className="text-xs text-base-content/65">Missing or invalid parameters, malformed or non-object JSON body, or unsupported object/element combination.</td>
+                      <td className="text-xs text-base-content/65">Missing or invalid parameters, malformed request body, non-object JSON body, non-scalar JSON values, or unsupported object/element combination.</td>
                       <td className="text-xs text-base-content/65"><code>{`{ "error": "…" }`}</code></td>
                     </tr>
                     <tr>
@@ -419,8 +444,8 @@ export default function ApiDocsPage() {
                 <p className="mt-1.5 text-sm leading-relaxed text-base-content/68">
                   Reporting responses (server detail, voters list and votes list) send{" "}
                   <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">Cache-Control: public, max-age=180</code>.
-                  That means responses can be up to 3 minutes old; cache them locally and avoid hammering the
-                  endpoints. Claim checks, claim updates and errors send{" "}
+                  Cached responses can be up to 3 minutes old, so cache them locally where possible.
+                  Claim checks, claim updates and errors send{" "}
                   <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">Cache-Control: no-store</code>{" "}
                   and must not be cached.
                 </p>
@@ -428,15 +453,13 @@ export default function ApiDocsPage() {
 
               <ul className="mt-4 space-y-3 text-sm leading-relaxed text-base-content/68">
                 {[
-                  "Native Votifier push is the standard reward path; use this pull/claim API only as an alternative for the same server. Enabling both paths can reward players twice.",
-                  "A missing or unknown key returns HTTP 401 with JSON { \"error\": \"…\" }.",
-                  "A missing or invalid parameter returns HTTP 400 with JSON { \"error\": \"…\" }. Check usernames are trimmed and 2–32 characters; identifiers are at most 200 characters.",
+                  "A missing, malformed or unknown key returns HTTP 401 with JSON { \"error\": \"…\" }.",
+                  "A missing or invalid parameter returns HTTP 400 with JSON { \"error\": \"…\" }. Usernames are trimmed and must be 2–32 characters; identifiers are at most 200 characters.",
                   "Votes are recorded against a hashed network-address fingerprint (IP-based HMAC). Only one vote per server per 24 hours is accepted from the same network address.",
-                  "Vote claims only apply to votes from the last 24 hours. Older votes can no longer be claimed, but remain visible in reporting endpoints. Claims are atomic and permanent.",
-                  "If you poll for claims, use a sensible interval (10–30 seconds) and only claim after delivering the reward to avoid double rewards.",
-                  "Reporting endpoints are cached by the API for 3 minutes (Cache-Control: public, max-age=180), so cached responses may be up to 3 minutes old. Do not cache claim checks or claims.",
+                  "Vote claims only apply to votes from the last 24 hours. Older votes can no longer be claimed, but they still count in voter totals. Claims are atomic and permanent.",
+                  "If you poll for claims, use a sensible interval (10–30 seconds) and only claim after delivering the reward.",
                   "Voting does not require a site account. The username is supplied by the voter, so treat vote rewards as a community trust system rather than strong identity verification.",
-                  "Server API keys are stored privately and only administrators or trusted server-side code can read them. Keep your key secret and ask the admin team if you need it or believe it has been exposed.",
+                  "Keep your API key secret. Ask the admin team if you need your key or believe it has been exposed.",
                 ].map((tip) => (
                   <li key={tip} className="flex items-start gap-2.5">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
@@ -471,9 +494,11 @@ export default function ApiDocsPage() {
             <div className="flex items-start gap-2.5 text-xs leading-relaxed text-base-content/55">
               <Code2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
               <span>
-                All responses include permissive CORS headers so you can call the API from browser tools,
-                bots and server-side plugins. Use the check endpoint to verify a vote, then the claim
-                endpoint after delivering the reward.
+                Handled responses include{" "}
+                <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[10px]">Access-Control-Allow-Origin: *</code>{" "}
+                and allow GET, POST and OPTIONS; framework 405 responses bypass these route headers.
+                You can call the API from browser tools, bots and server-side plugins. Check a vote,
+                deliver the reward, then mark it as claimed.
               </span>
             </div>
           </aside>

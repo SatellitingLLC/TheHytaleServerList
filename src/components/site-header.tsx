@@ -25,12 +25,12 @@ import { cn, getInitials } from "@/lib/utils";
 
 const SERVER_LINKS = [
   { href: "/servers", label: "Top Voted Servers", hint: "Ranked by monthly votes" },
-  { href: "/servers?sort=players", label: "Most Played", hint: "Most listed players" },
-  { href: "/servers?sort=newest", label: "Newest Servers", hint: "Freshly added worlds" },
+  { href: "/servers?sort=players", label: "Most Played", hint: "Sorted by listed players" },
+  { href: "/servers?sort=newest", label: "Newest Servers", hint: "Most recently listed" },
   { href: "/servers?sort=updated", label: "Recently Updated", hint: "Latest listing changes" },
-  { href: "/servers/random", label: "Random Server", hint: "Let fate pick for you" },
-  { href: "/servers", label: "Search & Filter Servers", hint: "Filter by tag, region, version" },
-  { href: "/countries", label: "Browse by Country", hint: "Find a low-latency world" },
+  { href: "/servers/random", label: "Random Server", hint: "Open a random listing" },
+  { href: "/servers", label: "Search & Filter Servers", hint: "Filter by tag, country, version" },
+  { href: "/countries", label: "Browse by Country", hint: "Find a server near you" },
   { href: "/versions", label: "Browse by Version", hint: "Match your game client" },
   { href: "/tags", label: "Browse by Tag", hint: "Every playstyle and feature" },
 ];
@@ -39,15 +39,15 @@ const COMMUNITY_LINKS = [
   { href: "/blog", label: "Blog & News", hint: "Patch notes and guides" },
   { href: "/media", label: "Media Kit", hint: "Banners, icons and wallpapers" },
   { href: "/stats", label: "Network Statistics", hint: "Directory snapshots and totals" },
-  { href: "/partners", label: "Partners", hint: "Communities we work with" },
+  { href: "/partners", label: "Partners", hint: "Hosting, creator and tool partners" },
   { href: "/about", label: "About Us", hint: "How the list works" },
 ];
 
 const RESOURCE_LINKS = [
   { href: "/help", label: "Help & FAQ", hint: "Answers to common questions" },
-  { href: "/help/api", label: "API Documentation", hint: "Serve vote rewards automatically" },
+  { href: "/help/api", label: "API Documentation", hint: "Optional pull/claim reward API" },
   { href: "/votifier-setup", label: "Votifier Setup", hint: "Reward players for voting" },
-  { href: "/hosting", label: "Server Hosting", hint: "Launch your own world" },
+  { href: "/hosting", label: "Server Hosting", hint: "Guide to running a server" },
   { href: "/hytale", label: "About Hytale", hint: "What is Hytale?" },
 ];
 
@@ -174,7 +174,7 @@ export function SiteHeader() {
           <p className="flex min-w-0 items-center gap-2">
             <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--brand-gold-soft)]" aria-hidden="true" />
             <span className="truncate">
-              Hytale Update 5 is live — discover what changed for servers and creators.
+              Hytale Update 5 is out. Here&apos;s what changed for servers and creators.
             </span>
           </p>
           <Link
@@ -219,7 +219,7 @@ export function SiteHeader() {
                 </div>
                 <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-primary/10 px-3 py-2.5">
                   <span className="text-xs font-semibold text-base-content/75">
-                    Not sure where to start? Let our filters guide you.
+                    Filter listings by gamemode, version or country.
                   </span>
                   <Link href="/servers" onClick={closeDetails} className="btn btn-primary btn-xs rounded-lg">
                     Find a server

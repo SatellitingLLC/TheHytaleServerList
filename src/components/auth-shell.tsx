@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CheckCircle2, ShieldCheck, Sparkles, Vote } from "lucide-react";
+import { CheckCircle2, ShieldCheck, Sparkles, UserRound } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 
 export function AuthShell({
@@ -22,11 +22,11 @@ export function AuthShell({
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> The Hytale Server List
           </div>
           <p className="max-w-xl font-display text-4xl font-extrabold leading-[1.08] tracking-tight xl:text-5xl">
-            Your account is your <span className="text-gradient">passport to Orbis.</span>
+            Save your favourite servers and <span className="text-gradient">write reviews.</span>
           </p>
           <p className="mt-4 max-w-lg text-base leading-relaxed text-base-content/65">
-            Save the worlds you love, share honest reviews with other players and keep track of every
-            server you want to revisit. It is free, and voting never requires an account.
+            A free account lets you save servers to your favourites, write reviews and manage your
+            profile. Voting for servers never requires an account.
           </p>
 
           <div className="relative mt-8 max-w-lg">
@@ -36,16 +36,16 @@ export function AuthShell({
               <div className="flex items-center gap-4">
                 <LogoMark size={64} />
                 <div>
-                  <p className="font-display text-xl font-extrabold">One account, every world</p>
-                  <p className="mt-0.5 text-xs text-base-content/65">Powered by Supabase Auth</p>
+                  <p className="font-display text-xl font-extrabold">Account benefits</p>
+                  <p className="mt-0.5 text-xs text-base-content/65">Free to create</p>
                 </div>
               </div>
               <ul className="mt-6 space-y-3.5 text-sm">
                 {[
-                  { icon: Vote, text: "Vote for your favourite servers every 24 hours" },
                   { icon: CheckCircle2, text: "Save servers to a personal favourites list" },
-                  { icon: Sparkles, text: "Write and manage reviews on any listing" },
-                  { icon: ShieldCheck, text: "Admins can manage servers, blog posts and media" },
+                  { icon: Sparkles, text: "Write reviews on any listed server" },
+                  { icon: UserRound, text: "Update your username, display name, avatar and bio" },
+                  { icon: ShieldCheck, text: "Administrators can manage listings, blog posts and media" },
                 ].map((item) => (
                   <li key={item.text} className="flex items-center gap-3">
                     <span className="icon-tile h-9 w-9 shrink-0 rounded-xl">
