@@ -64,9 +64,15 @@ export default async function VersionsPage() {
                               <Flag code={server.country_code} /> {server.country_name} · {formatNumber(server.players_online)} online
                             </p>
                             <div className="mt-1 flex items-center gap-1.5 text-[11px] text-base-content/60">
-                              <RatingStars value={Number(server.rating_average)} size={11} />
-                              <b>{Number(server.rating_average).toFixed(1)}</b>
-                              <span className="opacity-50">· {formatCompact(server.monthly_votes)} votes</span>
+                              {server.rating_count > 0 ? (
+                                <>
+                                  <RatingStars value={Number(server.rating_average)} size={11} />
+                                  <b>{Number(server.rating_average).toFixed(1)}</b>
+                                </>
+                              ) : (
+                                <span className="opacity-60">No ratings yet</span>
+                              )}
+                              <span className="opacity-50">· {formatCompact(server.monthly_votes)} votes this month</span>
                             </div>
                           </div>
                         </Link>
@@ -109,16 +115,18 @@ export default async function VersionsPage() {
                 Filter by version
               </Link>
             </div>
-            <div className="surface-soft rounded-3xl p-5">
-              <p className="eyebrow mb-2">All versions</p>
-              <div className="flex flex-wrap gap-1.5">
-                {stats.versions.map((version) => (
-                  <Link key={version.version} href={`/servers?version=${encodeURIComponent(version.version)}`} className="chip">
-                    {version.version} <span className="opacity-55">{version.count}</span>
-                  </Link>
-                ))}
+            {stats.versions.length > 0 && (
+              <div className="surface-soft rounded-3xl p-5">
+                <p className="eyebrow mb-2">All versions</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {stats.versions.map((version) => (
+                    <Link key={version.version} href={`/servers?version=${encodeURIComponent(version.version)}`} className="chip">
+                      {version.version} <span className="opacity-55">{version.count}</span>
+                    </Link>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </aside>
         </div>
       </section>

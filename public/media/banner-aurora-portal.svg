@@ -40,8 +40,8 @@
   <g font-family="Verdana, Geneva, sans-serif" fill="#c6d7ee">
     <text x="560" y="384" font-size="20">Find your next world. Join thousands of adventurers in Orbis.</text>
   </g>
-  <rect x="560" y="408" width="220" height="42" rx="21" fill="#ffe08a"/>
-  <text x="592" y="435" font-family="Verdana, Geneva, sans-serif" font-size="16" font-weight="700" fill="#0b1b3b">hytaleserverlist.gg</text>
+  <rect x="560" y="408" width="264" height="42" rx="21" fill="#ffe08a"/>
+  <text x="584" y="435" font-family="Verdana, Geneva, sans-serif" font-size="16" font-weight="700" fill="#0b1b3b">thehytaleserverlist.com</text>
   <!-- corner ornament -->
   <path d="M1520 40h40v40M1520 460h40v-40" fill="none" stroke="#ffe08a" stroke-width="3" opacity="0.65"/>
 </svg>

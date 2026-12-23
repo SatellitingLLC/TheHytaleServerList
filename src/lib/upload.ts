@@ -38,7 +38,8 @@ export async function uploadMediaFile(file: File, folder = "uploads"): Promise<s
     if (error.message.toLowerCase().includes("row-level security") || error.message.toLowerCase().includes("unauthorized")) {
       throw new Error("Only administrators can upload media. Your account does not have permission.");
     }
-    throw new Error(`Upload failed: ${error.message}`);
+    console.error("Media upload failed:", error.message);
+    throw new Error("Upload failed. Please try again.");
   }
 
   const { data } = supabase.storage.from("media").getPublicUrl(path);
@@ -102,7 +103,7 @@ export async function uploadServerImage(file: File, kind: ServerImageKind): Prom
     typeof payload.url !== "string" ||
     !payload.url
   ) {
-    throw new Error("Upload failed: the server returned an unexpected response.");
+    throw new Error("Upload failed. Please try again.");
   }
 
   return payload.url;

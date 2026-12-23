@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CheckCircle2, Server, ShieldCheck, Sparkles, UserRound } from "lucide-react";
+import { CheckCircle2, Server, Sparkles, UserRound } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 
 export function AuthShell({
@@ -47,7 +47,6 @@ export function AuthShell({
                   { icon: Sparkles, text: "Write reviews on any listed server" },
                   { icon: Server, text: "Add and manage your own server listings" },
                   { icon: UserRound, text: "Update your username, display name, avatar and bio" },
-                  { icon: ShieldCheck, text: "Site administrators moderate listings and manage blog posts and media" },
                 ].map((item) => (
                   <li key={item.text} className="flex items-center gap-3">
                     <span className="icon-tile h-9 w-9 shrink-0 rounded-xl">
@@ -70,7 +69,7 @@ export function AuthShell({
             <div className="mt-7">{children}</div>
           </div>
           <p className="mt-4 text-center text-[11px] leading-relaxed text-base-content/65">
-            Protected by Supabase Auth. We never share your email or password with server owners.
+            Your email and password are never shared.
           </p>
         </div>
       </div>

@@ -16,7 +16,7 @@ export default async function AdminUsersPage() {
     <div>
       <AdminPageHeader
         title="Users & roles"
-        description="Accounts are created through Supabase Auth. Promote trusted team members to administrators to let them moderate all servers, blog posts and media."
+        description="Accounts are created when players register. Promote trusted team members to administrators to let them moderate all servers, blog posts and media."
       />
 
       <div className="surface-soft mb-5 flex flex-col gap-3 rounded-2xl p-4 text-xs leading-relaxed text-base-content/62 sm:flex-row sm:items-center sm:justify-between">

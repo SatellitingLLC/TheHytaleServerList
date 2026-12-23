@@ -123,7 +123,7 @@ export default function ApiDocsPage() {
                 <code className="mt-1 block break-all font-mono text-sm font-bold text-primary">{base}</code>
                 <p className="mt-1.5 text-xs leading-relaxed text-base-content/55">
                   Compatibility alias: <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">/api</code>{" "}
-                  routes to the same handlers as <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">/api/v1</code>.
+                  and <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">/api/v1</code> are interchangeable.
                   Use HTTPS in production.
                 </p>
               </div>
@@ -338,10 +338,7 @@ export default function ApiDocsPage() {
               <p className="eyebrow mb-2">06 · Server</p>
               <h2 className="font-display text-2xl font-extrabold">Get your server details</h2>
               <p className="mt-3 text-sm leading-relaxed text-base-content/65">
-                Returns the public details of your listing in JSON. Version, status, player counts,
-                maximum players and uptime are site-maintained listing snapshots, not live server
-                pings — they are currently updated by the site team, with automated server querying
-                planned for later. Listing owners cannot edit these fields. The response includes:
+                Returns the public details of your listing in JSON. The response includes:
               </p>
               <div className="mt-4">
                 <Code>{`GET ${base}?object=servers&element=detail&key={ServerKey}`}</Code>
@@ -385,21 +382,21 @@ export default function ApiDocsPage() {
               <h2 className="font-display text-2xl font-extrabold">Errors, limits &amp; tips</h2>
 
               <p className="mt-3 text-sm leading-relaxed text-base-content/65">
-                Route-generated and handled error responses are JSON with an{" "}
+                Error responses are JSON with an{" "}
                 <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">error</code> message
                 and use <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">Cache-Control: no-store</code>.
-                Use only the documented parameters and formats; invalid or malformed requests are rejected with a{" "}
+                Use only the documented parameters and formats; invalid or malformed requests return a{" "}
                 <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">400</code> JSON error.
-                POST requests with unsupported body content types receive{" "}
-                <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">415</code>. This
-                route exports <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">GET</code>,{" "}
+                POST requests with unsupported body content types return{" "}
+                <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">415</code>. The API
+                supports <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">GET</code>,{" "}
                 <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">POST</code> and{" "}
                 <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">OPTIONS</code>{" "}
                 (<code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">OPTIONS</code> returns{" "}
                 <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">204</code> with the CORS
-                headers); requests with unsupported HTTP methods receive the framework&apos;s default{" "}
+                headers). Other HTTP methods return a plain{" "}
                 <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">405</code> response
-                rather than this JSON error shape.
+                without the JSON error body or CORS headers.
               </p>
 
               <div className="surface-soft mt-4 overflow-x-auto rounded-2xl">
@@ -434,7 +431,7 @@ export default function ApiDocsPage() {
                     </tr>
                     <tr>
                       <td className="font-mono text-xs font-bold">503</td>
-                      <td className="text-xs text-base-content/65">The public API is temporarily unavailable because server-side service configuration is missing.</td>
+                      <td className="text-xs text-base-content/65">The public API is temporarily unavailable.</td>
                       <td className="text-xs text-base-content/65"><code>{`{ "error": "The public API is temporarily unavailable." }`}</code></td>
                     </tr>
                   </tbody>
@@ -496,9 +493,9 @@ export default function ApiDocsPage() {
             <div className="flex items-start gap-2.5 text-xs leading-relaxed text-base-content/55">
               <Code2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
               <span>
-                Handled responses include{" "}
+                Responses include{" "}
                 <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[10px]">Access-Control-Allow-Origin: *</code>{" "}
-                and allow GET, POST and OPTIONS; framework 405 responses bypass these route headers.
+                and allow GET, POST and OPTIONS; plain 405 responses do not include those headers.
                 You can call the API from browser tools, bots and server-side plugins. Check a vote,
                 deliver the reward, then mark it as claimed.
               </span>

@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { PageHero, SectionHeading } from "@/components/ui";
-import { SITE_EMAIL, SUBMISSIONS_EMAIL } from "@/lib/constants";
+import { SITE_EMAIL } from "@/lib/constants";
 
 export const dynamic = "force-static";
 
@@ -84,10 +84,8 @@ export default function AboutPage() {
                 </p>
                 <p>
                   We built The Hytale Server List to fix that. We&apos;re a small, independent team.
-                  Server owners add and manage their own listing content, and we step in to edit or remove
-                  ones that break the rules instead of scraping other sites. We list fewer servers
-                  than some directories, but listings come from real accounts and can be updated when
-                  details change.
+                  Server owners add and manage their own listings, and we step in to edit or remove
+                  ones that break the rules.
                 </p>
               </div>
               <div className="mt-6 flex flex-wrap gap-2.5">
@@ -110,7 +108,7 @@ export default function AboutPage() {
                 {
                   icon: ShieldCheck,
                   title: "How listings are managed",
-                  text: "Server owners add and manage their own listings from Manage servers — description, tags, uploaded banner and icon images, links, FAQ entries, and Votifier/API key settings — and new listings go live immediately. Version, status, player counts, maximum players and uptime are maintained by the site, not edited by owners; they are currently set by the site team as listing snapshots rather than live server queries, and automated querying is planned for later. Site administrators can edit, unpublish, or remove listings that break the rules.",
+                  text: "Server owners add and manage their own listings from Manage servers — description, tags, uploaded banner and icon images, links, FAQ entries, and Votifier/API key settings — and new listings go live immediately. Site administrators can edit, unpublish, or remove listings that break the rules.",
                 },
                 {
                   icon: Scale,
@@ -164,16 +162,9 @@ export default function AboutPage() {
               </p>
               <div className="mt-5 flex flex-wrap gap-2.5">
                 <a
-                  href={`mailto:${SUBMISSIONS_EMAIL}`}
-                  title="Listing corrections"
-                  className="btn btn-primary rounded-xl gap-2 font-bold"
-                >
-                  <Mail className="h-4 w-4" aria-hidden="true" /> {SUBMISSIONS_EMAIL}
-                </a>
-                <a
                   href={`mailto:${SITE_EMAIL}`}
                   title="General enquiries"
-                  className="btn btn-outline rounded-xl gap-2 font-bold"
+                  className="btn btn-primary rounded-xl gap-2 font-bold"
                 >
                   <Mail className="h-4 w-4" aria-hidden="true" /> {SITE_EMAIL}
                 </a>

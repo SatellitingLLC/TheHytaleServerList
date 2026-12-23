@@ -4,12 +4,10 @@ import {
   AtSign,
   CalendarDays,
   CheckCircle2,
-  Clock,
   Eye,
   Globe,
   MessageCircle,
   Pencil,
-  ShieldCheck,
   Star,
   Trophy,
   UserPlus,
@@ -26,7 +24,6 @@ import { ServerMiniCard } from "@/components/server-cards";
 import { SubmitButton } from "@/components/submit-button";
 import {
   Breadcrumbs,
-  EmptyState,
   Flag,
   KeyValue,
   RatingStars,
@@ -58,7 +55,6 @@ import {
   getInitials,
   serverPath,
   serverVotePath,
-  timeAgo,
   youtubeEmbed,
 } from "@/lib/utils";
 
@@ -155,13 +151,7 @@ export async function ServerDetailView({ server }: { server: ServerPublic }) {
                     <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
                       {server.name}
                     </h1>
-                    <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-base-content/55">
-                      <span>{rankMeta}</span>
-                      <span className="opacity-40">•</span>
-                      <span>{server.country_name}</span>
-                      <span className="opacity-40">•</span>
-                      <span>Hytale {server.version}</span>
-                    </p>
+                    <p className="mt-2 text-xs font-semibold text-base-content/55">{rankMeta}</p>
 
                     <p className="mt-4 max-w-2xl text-[0.98rem] leading-relaxed text-base-content/70">{server.tagline}</p>
 
@@ -329,9 +319,7 @@ export async function ServerDetailView({ server }: { server: ServerPublic }) {
                     Reviews &amp; ratings for {server.name}
                   </h2>
                 </div>
-                <span className="chip">
-                  <ShieldCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> Verified community reviews
-                </span>
+                <span className="chip">Reviews from signed-in players</span>
               </div>
 
               {hasRatings ? (
@@ -387,7 +375,7 @@ export async function ServerDetailView({ server }: { server: ServerPublic }) {
                 existingReview={existingReview}
               />
 
-              {reviews.length > 0 ? (
+              {reviews.length > 0 && (
                 <div className="space-y-4">
                   {reviews.map((review) => {
                     const mine = session?.user.id === review.user_id;
@@ -427,11 +415,6 @@ export async function ServerDetailView({ server }: { server: ServerPublic }) {
                     );
                   })}
                 </div>
-              ) : (
-                <EmptyState
-                  title="No reviews yet"
-                  description={`Be the first player to share what ${server.name} is like.`}
-                />
               )}
             </section>
 
@@ -499,11 +482,6 @@ export async function ServerDetailView({ server }: { server: ServerPublic }) {
                   </span>
                 </KeyValue>
                 <KeyValue label="Uptime">{Number(server.uptime).toFixed(1)}%</KeyValue>
-                <KeyValue label="Listing updated">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Clock className="h-3.5 w-3.5 opacity-50" aria-hidden="true" /> {timeAgo(server.updated_at)}
-                  </span>
-                </KeyValue>
                 {server.website_url && (
                   <KeyValue label="Website">
                     <a href={server.website_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">

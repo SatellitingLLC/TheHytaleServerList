@@ -273,15 +273,13 @@ export function VotifierSettings({
             </p>
           )}
           <p className="mt-2 text-[11px] leading-relaxed text-base-content/50">
-            Pushes are single-attempt and not retried automatically. Each attempt is recorded in the
-            admin-only delivery audit log.
+            Pushes are single-attempt and not retried automatically.
           </p>
         </div>
       )}
 
       <p className="mt-3 text-[11px] leading-relaxed text-base-content/50">
-        Standard reward path: native Votifier push. If you also use the optional HTTP pull/claim API,
-        pick only one reward path per server to avoid double rewards.{" "}
+        Use one reward path per server: either Votifier push or the optional HTTP pull/claim API.{" "}
         <Link href="/votifier-setup" target="_blank" className="font-bold text-primary hover:underline">
           Read the setup guide
         </Link>

@@ -64,7 +64,7 @@ export default async function GamemodesPage() {
               <p className="mt-3 text-sm leading-relaxed text-base-content/65">
                 Many communities combine several gamemodes — an MMORPG with factions and an economy, or a
                 survival server with Skyblock and minigames. Use the server directory to combine tags,
-                filter by region or version, and sort by rating, votes or listed player count.
+                filter by region or version, and sort by rating, votes or player count.
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
                 <Link href="/servers" className="btn btn-primary btn-sm rounded-xl font-bold">

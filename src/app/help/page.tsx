@@ -66,11 +66,11 @@ const SECTIONS = [
     faqs: [
       {
         q: "How are servers ranked?",
-        a: "The main ranking is ordered by votes cast during the current calendar month. A scheduled job resets monthly vote totals to zero at 00:00 UTC on the first of each month, so new and growing communities have a chance to reach the top. All-time votes are kept separately.",
+        a: "The main ranking is ordered by votes cast during the current calendar month. Monthly vote totals reset to zero at 00:00 UTC on the first of each month, so new and growing communities have a chance to reach the top. All-time votes are kept separately.",
       },
       {
         q: "How often can I vote?",
-        a: "Once every 24 hours per server. You only need to enter your Hytale username on the vote page; no account is required. Votes are limited using a one-way HMAC fingerprint of your network address, so your raw IP address is not stored in the application database. We may remove votes that break the rules.",
+        a: "Once every 24 hours per server. You only need to enter your Hytale username on the vote page; no account is required. Votes are tracked using a one-way network-address fingerprint, so your raw IP address is not stored in our database. We may remove votes that break the rules.",
       },
       {
         q: "Do servers reward votes?",
@@ -130,7 +130,7 @@ const SECTIONS = [
   {
     id: "server-owners",
     eyebrow: "Server owners",
-    title: "Listing, FAQ, status & uptime",
+    title: "Listing, FAQ & API access",
     icon: Server,
     faqs: [
       {
@@ -145,30 +145,18 @@ const SECTIONS = [
             description of up to 5,000 words (Markdown supported), country/region, up to 5 gamemodes
             or tags, optional links, uploaded banner and icon images (PNG, JPEG, WebP or GIF, up to
             5 MB), and optional FAQ entries built from the site&apos;s question bank with plain-text
-            answers of up to 500 characters. Your URL slug is generated automatically from the
-            server name. Publish and the listing goes live immediately. Listing is free.
+            answers of up to 500 characters. Publish and the listing goes live immediately. Listing
+            is free.
           </>
         ),
       },
       {
         q: "Can I manage my own listing?",
-        a: "Yes. Sign in and open Manage servers to edit or remove listings you added. You can update your listing content yourself — server name, tagline, description, country/region, up to 5 tags, hostname/IP and port, links, uploaded banner and icon images, FAQ entries, Votifier settings and your API key — and changes go live as soon as you save them. The URL slug is generated from the server name automatically. Version, status, player counts, max players and uptime are not owner-editable and are maintained by the site. Site administrators can still edit, unpublish or remove any listing that breaks the rules.",
+        a: "Yes. Sign in and open Manage servers to edit or remove listings you added. You can update your listing content yourself — server name, tagline, description, country/region, up to 5 tags, hostname/IP and port, links, uploaded banner and icon images, FAQ entries, Votifier settings and your API key — and changes go live as soon as you save them. Site administrators can still edit, unpublish or remove any listing that breaks the rules.",
       },
       {
         q: "How do I add an FAQ to my listing?",
-        a: "Open Manage servers → Edit listing and use the FAQ builder. Choose questions from the site's question bank and write your own plain-text answer for each, up to 500 characters (Markdown is not supported). You can add up to 20 entries, and the FAQ appears on your server page once you add at least one, with FAQPage structured data included only when the FAQ is present. The FAQ is no longer generated from listing details; you can edit or remove entries at any time.",
-      },
-      {
-        q: "How are player counts and status updated?",
-        a: "Version, status, player counts, maximum players and uptime are maintained by the site, not edited by listing owners. They are currently set by the site team; automated server querying is planned for later, so these values are listing snapshots rather than live server pings and can lag behind during peak hours or restarts. Check in-game or in the community's Discord before connecting.",
-      },
-      {
-        q: "Which query plugins are supported?",
-        a: "The directory does not query game servers yet. Plugins such as HyQuery, One Query or a Nitrado WebServer + Query setup do not feed live numbers into your listing. Version, status, player counts, maximum players and uptime are currently maintained by the site team from listing snapshots; server querying is planned for later. You can mention your setup in your listing description for context.",
-      },
-      {
-        q: "How does uptime tracking work?",
-        a: "Uptime is a percentage maintained on the listing by the site (currently set by the site team) as part of the listing snapshot. It is not measured automatically over time yet, and owners cannot edit it. Servers that stay offline for long periods may be unpublished or removed to keep the directory useful for players.",
+        a: "Open Manage servers → Edit listing and use the FAQ builder. Choose questions from the site's question bank and write your own plain-text answer for each, up to 500 characters (Markdown is not supported). You can add up to 20 entries, and the FAQ appears on your server page once you add at least one. You can edit or remove entries at any time.",
       },
       {
         q: "How do I get or change my server's API key?",
@@ -305,8 +293,7 @@ export default function HelpPage() {
               <p className="eyebrow mb-1.5">Still stuck?</p>
               <h2 className="font-display text-lg font-extrabold">Contact the admin team</h2>
               <p className="mt-2 text-sm leading-relaxed text-base-content/62">
-                Email the admin team for reports, corrections or anything else. You can configure
-                Votifier and view your API key yourself from Manage servers.
+                Email the admin team for reports, corrections or anything else.
               </p>
               <a href={`mailto:${SITE_EMAIL}`} className="btn btn-primary btn-sm mt-4 w-full rounded-xl gap-2 font-bold">
                 <Mail className="h-4 w-4" aria-hidden="true" /> {SITE_EMAIL}

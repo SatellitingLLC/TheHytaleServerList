@@ -416,7 +416,7 @@ export function ServerForm({ server }: { server?: AdminServer | null }) {
             </>
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-base-content/10 bg-base-200/50 p-3">
-              <p className="text-xs font-semibold text-base-content/60">No API key is available for this server yet.</p>
+              <p className="text-xs font-semibold text-base-content/60">No API key is available for this server.</p>
               <Link href="/help/api" target="_blank" className="btn btn-ghost btn-xs gap-1 rounded-lg font-bold">
                 API docs <ExternalLink className="h-3 w-3" aria-hidden="true" />
               </Link>

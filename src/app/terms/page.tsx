@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Markdown } from "@/components/markdown";
 import { PageHero } from "@/components/ui";
-import { SITE_EMAIL, SUBMISSIONS_EMAIL } from "@/lib/constants";
+import { SITE_EMAIL } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
@@ -19,7 +19,7 @@ The Service is an independent, community-run directory that helps players discov
 
 ## 2. Accounts
 
-You may browse and vote without an account. Some features — saving favourites, writing reviews, adding and managing your own server listings, and managing your profile — require a free account created through Supabase Auth. You must provide a valid email address, keep your password secure and accept responsibility for activity under your account. You must be at least 13 years old (or the minimum digital age in your jurisdiction) to create an account. We may suspend accounts that violate these Terms.
+You may browse and vote without an account. Some features — saving favourites, writing reviews, adding and managing your own server listings, and managing your profile — require a free account. You must provide a valid email address, keep your password secure and accept responsibility for activity under your account. You must be at least 13 years old (or the minimum digital age in your jurisdiction) to create an account. We may suspend accounts that violate these Terms.
 
 ## 3. Roles and permissions
 
@@ -35,7 +35,7 @@ You retain ownership of the reviews and profile content you submit. By posting c
 
 ## 6. Server listings
 
-Server listings are self-service: signed-in members can add, edit and remove their own listings, and published listings go live immediately. Each listing stays linked to the account that added it. Owners manage listing content — including descriptions, tags, uploaded banner and icon images, links and FAQ entries — while version, status, player counts, maximum players and uptime are maintained by the site and are not editable by owners. By adding or editing a listing you confirm you are authorised to represent that server, that the details you provide are accurate, that you own or have the rights to use any uploaded images and FAQ content you submit, and you grant us a non-exclusive, worldwide, royalty-free licence to host, display and distribute that content as part of the Service. Uploaded images are validated and re-encoded before storage, but validation does not guarantee that a file is safe or lawful, and you remain responsible for the content you upload. We may edit, unpublish or remove listings at any time — for example if a server is offline for an extended period, misrepresents its features, infringes rights or breaks these Terms. Featured and sponsored badges are editorial or clearly labelled commercial placements and do not change the organic monthly vote ranking.
+Server listings are self-service: signed-in members can add, edit and remove their own listings, and published listings go live immediately. Each listing stays linked to the account that added it. Owners manage listing content — including descriptions, tags, uploaded banner and icon images, links and FAQ entries. By adding or editing a listing you confirm you are authorised to represent that server, that the details you provide are accurate, that you own or have the rights to use any uploaded images and FAQ content you submit, and you grant us a non-exclusive, worldwide, royalty-free licence to host, display and distribute that content as part of the Service. Uploaded images are validated and re-encoded before storage, but validation does not guarantee that a file is safe or lawful, and you remain responsible for the content you upload. We may edit, unpublish or remove listings at any time — for example if a server is offline for an extended period, misrepresents its features, infringes rights or breaks these Terms. Featured and sponsored badges are editorial or clearly labelled commercial placements and do not change the organic monthly vote ranking.
 
 ## 7. Acceptable use
 
@@ -69,7 +69,7 @@ We may modify, suspend or discontinue the Service or these Terms at any time. Ma
 
 ## 13. Contact
 
-Questions about these Terms or server listings: [${SITE_EMAIL}](mailto:${SITE_EMAIL}) or [${SUBMISSIONS_EMAIL}](mailto:${SUBMISSIONS_EMAIL}).
+Questions about these Terms or server listings: [${SITE_EMAIL}](mailto:${SITE_EMAIL}).
 `;
 
 export default function TermsPage() {

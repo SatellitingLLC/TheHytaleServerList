@@ -5,8 +5,7 @@ export const SITE_SHORT_NAME = "Hytale Server List";
 export const SITE_TAGLINE = "Browse, compare and vote for Hytale servers";
 export const SITE_DESCRIPTION =
   "Browse Hytale servers by gamemode, version and country. Compare votes, reviews and listing details, copy a server address and vote once every 24 hours.";
-export const SITE_EMAIL = "admin@hytaleserverlist.gg";
-export const SUBMISSIONS_EMAIL = "submissions@hytaleserverlist.gg";
+export const SITE_EMAIL = "admin@thehytaleserverlist.com";
 
 export type GamemodeInfo = {
   slug: string;
@@ -165,7 +164,7 @@ export const GAMEMODES: GamemodeInfo[] = [
     plural: "Creative Servers",
     icon: "Hammer",
     description:
-      "Unlimited resources, build plots, WorldEdit tools and space to realise big ideas.",
+      "Unlimited resources, build plots and space to realise big ideas.",
     hero: "Build without limits.",
     gradient: "from-teal-500/25 via-cyan-500/10 to-transparent",
   },
@@ -364,7 +363,7 @@ export type FaqBankItem = {
 /** Curated questions server owners can attach answers to (stored as plain text). */
 export const FAQ_BANK: FaqBankItem[] = [
   { id: "join", question: "How do I join the server?" },
-  { id: "game-modes", question: "What game modes are available?" },
+  { id: "game-modes", question: "What gamemodes are available?" },
   { id: "free-to-play", question: "Is the server free to play?" },
   { id: "mods-plugins", question: "Does the server have mods or plugins?" },
   { id: "rules", question: "Are there server rules?" },

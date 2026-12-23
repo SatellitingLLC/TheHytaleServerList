@@ -33,9 +33,8 @@ export type ServerListProps = {
 };
 
 const DEFAULT_EMPTY: ServerListEmpty = {
-  title: "No servers match those filters",
-  description:
-    "Try removing a filter, searching for a different keyword, or explore every gamemode from the directory.",
+  title: "No servers listed yet",
+  description: "New listings appear here as soon as they are published.",
 };
 
 function ActiveFilterChips({

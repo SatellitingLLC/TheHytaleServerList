@@ -60,13 +60,19 @@ export async function saveMediaAssetAction(_prev: ActionState, formData: FormDat
 
   if (id) {
     const { error } = await supabase.from("media_assets").update(payload).eq("id", id);
-    if (error) return { error: `Could not update asset: ${error.message}` };
+    if (error) {
+      console.error("Could not update media asset:", error.code ?? "database error");
+      return { error: "Could not update asset. Please try again." };
+    }
   } else {
     const { error } = await supabase.from("media_assets").insert({
       ...payload,
       created_by: session.user.id,
     });
-    if (error) return { error: `Could not create asset: ${error.message}` };
+    if (error) {
+      console.error("Could not create media asset:", error.code ?? "database error");
+      return { error: "Could not create asset. Please try again." };
+    }
   }
 
   revalidatePath("/media");

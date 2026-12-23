@@ -17,12 +17,12 @@ const REASONS = [
   {
     icon: Heart,
     title: "Help the community grow",
-    text: "More visibility means more players, bigger events and a healthier world for everyone.",
+    text: "More visibility means more players, bigger events and a more active community.",
   },
   {
     icon: Gift,
     title: "Unlock possible rewards",
-    text: "Many servers grant in-game perks for verified votes; owners receive them via native Votifier push or our optional HTTP vote-rewards API.",
+    text: "Many servers grant in-game perks for voting — check the listing or the server's Discord for details.",
   },
 ];
 

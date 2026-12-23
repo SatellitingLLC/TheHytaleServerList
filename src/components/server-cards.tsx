@@ -99,8 +99,14 @@ export function ServerRankCard({
           <span className="inline-flex items-center gap-1.5 @min-[800px]:py-2 @min-[800px]:first:pt-0 @min-[800px]:last:pb-0">
             <Star className="h-3.5 w-3.5 shrink-0 text-[var(--brand-gold)]" aria-hidden="true" />
             <span>
-              <b className="text-base-content/85">{Number(server.rating_average).toFixed(1)}</b> (
-              {formatNumber(server.rating_count)})
+              {server.rating_count > 0 ? (
+                <>
+                  <b className="text-base-content/85">{Number(server.rating_average).toFixed(1)}</b> (
+                  {formatNumber(server.rating_count)})
+                </>
+              ) : (
+                "No ratings yet"
+              )}
             </span>
           </span>
           <span className="inline-flex items-center gap-1.5 @min-[800px]:py-2 @min-[800px]:first:pt-0 @min-[800px]:last:pb-0">
@@ -186,9 +192,15 @@ export function ServerMiniCard({
         <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-base-content/65">
           {metric === "rating" && (
             <span className="inline-flex items-center gap-1.5">
-              <RatingStars value={Number(server.rating_average)} size={12} />
-              <b className="text-base-content/85">{Number(server.rating_average).toFixed(1)}</b>
-              <span className="text-base-content/45">({formatNumber(server.rating_count)})</span>
+              {server.rating_count > 0 ? (
+                <>
+                  <RatingStars value={Number(server.rating_average)} size={12} />
+                  <b className="text-base-content/85">{Number(server.rating_average).toFixed(1)}</b>
+                  <span className="text-base-content/45">({formatNumber(server.rating_count)})</span>
+                </>
+              ) : (
+                "No ratings yet"
+              )}
             </span>
           )}
           {metric === "players" && (
@@ -203,7 +215,7 @@ export function ServerMiniCard({
           {metric === "votes" && (
             <span className="inline-flex items-center gap-1">
               <Vote className="h-3 w-3" aria-hidden="true" />
-              <b className="text-base-content/85">{formatNumber(server.monthly_votes)}</b> votes
+              <b className="text-base-content/85">{formatNumber(server.monthly_votes)}</b> votes this month
             </span>
           )}
         </div>

@@ -135,7 +135,7 @@ export function FaqBuilder({
 
                 <div className="mt-1.5 flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
                   <p className="text-[11px] leading-relaxed text-base-content/55">
-                    No Markdown formatting; line breaks are preserved, Markdown syntax displays literally.
+                    Plain text only; line breaks are preserved.
                   </p>
                   <span
                     className={cn(
@@ -189,7 +189,7 @@ export function FaqBuilder({
             className="select select-bordered w-full rounded-xl text-sm font-semibold disabled:cursor-not-allowed sm:flex-1"
           >
             {availableQuestions.length === 0 ? (
-              <option value="">Every bank question has been added</option>
+              <option value="">Every question from the list has been added</option>
             ) : (
               availableQuestions.map((item) => (
                 <option key={item.id} value={item.question}>

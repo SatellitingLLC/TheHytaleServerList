@@ -79,21 +79,21 @@ const MAINTENANCE_STATUS = [
   {
     icon: DatabaseZap,
     label: "Server directory",
-    value: "Reconnecting",
-    pulse: true,
+    value: "Temporarily unavailable",
+    pulse: false,
     tone: "text-[var(--brand-gold)] border-[var(--brand-gold)]/30 bg-[var(--brand-gold)]/12",
   },
   {
     icon: ShieldCheck,
-    label: "Votes & listings",
-    value: "Safe & saved",
+    label: "Your data",
+    value: "Safe",
     pulse: false,
     tone: "text-teal border-[var(--brand-teal)]/30 bg-[var(--brand-teal)]/12",
   },
   {
     icon: Clock3,
-    label: "What to do",
-    value: "Check back shortly",
+    label: "Next step",
+    value: "Try again shortly",
     pulse: false,
     tone: "text-primary border-primary/25 bg-primary/12",
   },
@@ -121,10 +121,9 @@ export function MaintenanceScreen({ onRetry, onReload }: ScreenActions = {}) {
           </span>
           <span className="absolute -bottom-1 right-0 inline-flex items-center gap-1.5 rounded-full border border-[var(--brand-gold)]/40 bg-base-100 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-base-content/75 shadow-lg sm:right-1">
             <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--brand-gold)] opacity-60" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--brand-gold)]" />
             </span>
-            Reconnecting
+            Unavailable
           </span>
         </div>
 
@@ -136,8 +135,8 @@ export function MaintenanceScreen({ onRetry, onReload }: ScreenActions = {}) {
           We&apos;ll be <span className="text-gradient">right back.</span>
         </h1>
         <p className="mt-4 max-w-xl text-sm leading-relaxed text-base-content/65 sm:text-base">
-          Our server directory is having trouble connecting to its database right now. Nothing is lost —
-          the worlds, votes and reviews are safe. Please give us a moment and try again.
+          The server directory is temporarily unavailable. Your votes and reviews are safe — please try
+          again in a moment.
         </p>
 
         <div className="mt-7 flex flex-wrap justify-center gap-2.5">
