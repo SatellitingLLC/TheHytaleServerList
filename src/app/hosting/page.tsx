@@ -291,8 +291,11 @@ export default function HostingPage() {
                 <h2 className="font-display text-xl font-extrabold">Server is live? Get it listed.</h2>
                 <p className="mt-1 max-w-2xl text-sm leading-relaxed text-base-content/65">
                   Listings are free and self-service. Browse the directory to see how other communities
-                  present themselves, then add your server address, description, tags, banner and icon
-                  yourself — it goes live immediately and you can edit it at any time.
+                  present themselves, then add your server yourself: address, description (up to 5,000
+                  words, Markdown supported), up to 5 tags, uploaded banner and icon images, and an FAQ
+                  built from the site&apos;s question bank. Your URL slug is generated automatically,
+                  and version, status, player counts, max players and uptime are maintained by the site.
+                  It goes live immediately and you can edit it at any time.
                 </p>
               </div>
             </div>

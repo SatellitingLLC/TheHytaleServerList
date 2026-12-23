@@ -53,7 +53,7 @@ export default function AboutPage() {
       <PageHero
         eyebrow="About us"
         title="Why we built The Hytale Server List"
-        description="We built The Hytale Server List so players can browse Hytale communities, compare server details, and find somewhere to play without searching through dozens of unrelated websites. Server owners add and manage their own listings, while site admins can step in when one breaks the rules. Rankings are based on player votes, and any sponsored placements are clearly identified."
+        description="We built The Hytale Server List so players can browse Hytale communities, compare server details, and find somewhere to play without searching through dozens of unrelated websites. Server owners add and manage their own listing content, while site admins can step in when one breaks the rules. Rankings are based on player votes, and any sponsored placements are clearly identified."
         crumbs={[{ label: "Home", href: "/" }, { label: "About" }]}
         aside={
           <div className="surface flex items-center gap-4 rounded-3xl p-4 pr-6">
@@ -84,7 +84,7 @@ export default function AboutPage() {
                 </p>
                 <p>
                   We built The Hytale Server List to fix that. We&apos;re a small, independent team.
-                  Server owners add and manage their own listings, and we step in to edit or remove
+                  Server owners add and manage their own listing content, and we step in to edit or remove
                   ones that break the rules instead of scraping other sites. We list fewer servers
                   than some directories, but listings come from real accounts and can be updated when
                   details change.
@@ -110,7 +110,7 @@ export default function AboutPage() {
                 {
                   icon: ShieldCheck,
                   title: "How listings are managed",
-                  text: "Server owners add and manage their own listings from Manage servers, and new listings go live immediately. Site administrators can edit, unpublish, or remove listings that break the rules. Details like status, player counts, version, and uptime are listing snapshots updated by owners or admins, not live server queries or plugin checks.",
+                  text: "Server owners add and manage their own listings from Manage servers — description, tags, uploaded banner and icon images, links, FAQ entries, and Votifier/API key settings — and new listings go live immediately. Version, status, player counts, maximum players and uptime are maintained by the site, not edited by owners; they are currently set by the site team as listing snapshots rather than live server queries, and automated querying is planned for later. Site administrators can edit, unpublish, or remove listings that break the rules.",
                 },
                 {
                   icon: Scale,

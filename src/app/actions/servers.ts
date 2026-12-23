@@ -14,7 +14,15 @@ import {
   EXTRA_TAGS,
   VERSIONS,
 } from "@/lib/constants";
-import { slugify, serverPath } from "@/lib/utils";
+import {
+  cleanupUnreferencedServerMedia,
+  generateUniqueServerSlug,
+  parseFaqFields,
+  replaceServerFaqs,
+  validateDescription,
+  type ServerFaqInput,
+} from "@/lib/server-form";
+import { serverPath } from "@/lib/utils";
 import { isHttpUrl, isSafeImageRef } from "@/lib/validation";
 import { deliverVotifierVote } from "@/lib/votifier-delivery";
 import { normalizeVoterAddress } from "@/lib/votifier";
@@ -23,6 +31,7 @@ import type { ActionState } from "@/lib/types";
 
 const ALLOWED_TAGS = new Set([...GAMEMODES.map((g) => g.slug), ...EXTRA_TAGS.map((t) => t.slug)]);
 const SERVER_PATH_RE = /^\/server\/[1-9]\d{0,9}\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Canonical detail path submitted by forms: /server/<number>/<slug>. */
 function formServerPath(formData: FormData): string | null {
@@ -250,9 +259,8 @@ export async function incrementServerViewAction(slug: string): Promise<void> {
 export async function saveServerAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const session = await requireAdmin();
   const id = String(formData.get("id") ?? "").trim();
+  if (id && !UUID_RE.test(id)) return { error: "Server listing not found." };
   const name = String(formData.get("name") ?? "").trim();
-  const rawSlug = String(formData.get("slug") ?? "").trim();
-  const slug = slugify(rawSlug || name);
   const ip = String(formData.get("ip") ?? "").trim();
   const portRaw = String(formData.get("port") ?? "").trim();
   const tagline = String(formData.get("tagline") ?? "").trim();
@@ -275,19 +283,16 @@ export async function saveServerAction(_prev: ActionState, formData: FormData): 
   const featured = formData.get("featured") === "on";
   const sponsored = formData.get("sponsored") === "on";
   const published = formData.get("published") === "on";
-  const faqEnabled = formData.get("faq_enabled") === "on";
   const rawServerNumber = String(formData.get("server_number") ?? "").trim();
   const formServerNumber = /^[1-9]\d{0,9}$/.test(rawServerNumber) ? Number.parseInt(rawServerNumber, 10) : null;
 
   if (name.length < 2 || name.length > 60) return { error: "Server name must be 2–60 characters." };
-  if (slug.length > 80) return { error: "Slug must be 80 characters or fewer." };
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return { error: "Slug may only contain lowercase letters, numbers and single hyphens." };
-  if (slug === "vote" || slug === "add") return { error: "The slugs \"vote\" and \"add\" are reserved. Choose a different slug." };
   if (!ip || /\s/.test(ip) || ip.length > 120) return { error: "Enter a valid hostname or IP address (no spaces)." };
   const port = portRaw ? Number(portRaw) : null;
   if (port !== null && (!Number.isInteger(port) || port < 1 || port > 65535)) return { error: "Port must be a whole number between 1 and 65535, or left blank." };
   if (tagline.length < 4 || tagline.length > 280) return { error: "Tagline must be 4–280 characters." };
-  if (description.length > 20000) return { error: "Description is too long (20,000 character limit)." };
+  const descriptionError = validateDescription(description);
+  if (descriptionError) return { error: descriptionError };
   if (bannerUrl && !isSafeImageRef(bannerUrl)) return { error: "Banner must be a site path (starting with /) or an http(s) URL." };
   if (iconUrl && !isSafeImageRef(iconUrl)) return { error: "Icon must be a site path (starting with /) or an http(s) URL." };
   const country = COUNTRY_BY_CODE.get(countryCode);
@@ -312,11 +317,47 @@ export async function saveServerAction(_prev: ActionState, formData: FormData): 
     if (value && !isHttpUrl(value)) return { error: `${label} must be a full http(s) URL.` };
   }
 
+  const faqsResult = parseFaqFields(formData);
+  if (!faqsResult.ok) return { error: faqsResult.error };
+  const faqs: ServerFaqInput[] = faqsResult.value;
+
   const votifierResult = parseVotifierForm(formData);
   if (!votifierResult.ok) {
     return { error: votifierResult.error, fieldErrors: votifierResult.fieldErrors };
   }
   const votifier = votifierResult.value;
+
+  const supabase = await createClient();
+  const now = new Date().toISOString();
+
+  let existing: {
+    server_number: number;
+    slug: string;
+    name: string;
+    banner_url: string | null;
+    icon_url: string | null;
+  } | null = null;
+  if (id) {
+    const { data: existingRow, error: existingError } = await supabase
+      .from("servers")
+      .select("server_number, slug, name, banner_url, icon_url")
+      .eq("id", id)
+      .maybeSingle();
+    if (existingError) return { error: `Could not save server: ${existingError.message}` };
+    existing = existingRow ?? null;
+  }
+
+  let slug: string;
+  try {
+    if (existing && existing.name === name) {
+      slug = existing.slug;
+    } else {
+      slug = await generateUniqueServerSlug(supabase, name, { excludeId: id || null });
+    }
+  } catch (error) {
+    console.error("Could not generate server slug:", error instanceof Error ? error.message : "unknown error");
+    return { error: "Could not save server: a unique URL could not be generated. Please try again." };
+  }
 
   const payload = {
     slug,
@@ -343,33 +384,46 @@ export async function saveServerAction(_prev: ActionState, formData: FormData): 
     featured,
     sponsored,
     published,
-    faq_enabled: faqEnabled,
-    updated_at: new Date().toISOString(),
-    last_ping_at: new Date().toISOString(),
+    updated_at: now,
   };
 
-  const supabase = await createClient();
   let savedServerId: string | null = null;
 
   if (id) {
-    const { data: existing, error: existingError } = await supabase
-      .from("servers")
-      .select("server_number, slug")
-      .eq("id", id)
-      .maybeSingle();
-    if (existingError) return { error: `Could not save server: ${existingError.message}` };
-
     const { error } = await supabase.from("servers").update(payload).eq("id", id);
     if (error) {
-      if (error.code === "23505") return { error: "A server with that slug already exists. Choose a different slug." };
+      if (error.code === "23505") return { error: "Could not save server: the generated URL is already in use. Please try again." };
       return { error: `Could not save server: ${error.message}` };
     }
     if (existing) {
       savedServerId = id;
-      revalidatePath(serverPath({ server_number: existing.server_number, slug }));
-      if (existing.slug !== slug) revalidatePath(serverPath(existing));
+      const newPath = serverPath({ server_number: existing.server_number, slug });
+      revalidatePath(newPath);
+      revalidatePath(`${newPath}/vote`);
+      if (existing.slug !== slug) {
+        const oldPath = serverPath(existing);
+        revalidatePath(oldPath);
+        revalidatePath(`${oldPath}/vote`);
+      }
+
+      const staleMediaUrls = [
+        existing.banner_url !== payload.banner_url ? existing.banner_url : null,
+        existing.icon_url !== payload.icon_url ? existing.icon_url : null,
+      ];
+      if (hasSecretKey() && staleMediaUrls.some(Boolean)) {
+        try {
+          await cleanupUnreferencedServerMedia(createAdminClient(), staleMediaUrls);
+        } catch (error) {
+          console.error(
+            "Could not clean up replaced server media:",
+            error instanceof Error ? error.message : "unknown error",
+          );
+        }
+      }
     } else if (formServerNumber) {
-      revalidatePath(serverPath({ server_number: formServerNumber, slug }));
+      const newPath = serverPath({ server_number: formServerNumber, slug });
+      revalidatePath(newPath);
+      revalidatePath(`${newPath}/vote`);
     }
   } else {
     const { data: created, error } = await supabase
@@ -381,12 +435,14 @@ export async function saveServerAction(_prev: ActionState, formData: FormData): 
       .select("id, server_number, slug")
       .single();
     if (error) {
-      if (error.code === "23505") return { error: "A server with that slug already exists. Choose a different slug." };
+      if (error.code === "23505") return { error: "Could not create server: the generated URL is already in use. Please try again." };
       return { error: `Could not create server: ${error.message}` };
     }
     if (created) {
       savedServerId = created.id;
-      revalidatePath(serverPath(created));
+      const newPath = serverPath(created);
+      revalidatePath(newPath);
+      revalidatePath(`${newPath}/vote`);
     }
   }
 
@@ -400,7 +456,7 @@ export async function saveServerAction(_prev: ActionState, formData: FormData): 
         port: votifier.port,
         public_key: votifier.publicKey,
         token: votifier.token,
-        updated_at: new Date().toISOString(),
+        updated_at: now,
       },
       { onConflict: "server_id" },
     );
@@ -409,6 +465,11 @@ export async function saveServerAction(_prev: ActionState, formData: FormData): 
       return {
         error: `Server saved, but the Votifier settings could not be saved: ${votifierError.message}`,
       };
+    }
+
+    const faqError = await replaceServerFaqs(supabase, savedServerId, faqs);
+    if (faqError) {
+      return { error: "Server saved, but the FAQ could not be saved. Please try again." };
     }
   }
 
@@ -426,7 +487,27 @@ export async function deleteServerAction(formData: FormData): Promise<void> {
   if (!id) return;
 
   const supabase = await createClient();
-  await supabase.from("servers").delete().eq("id", id);
+  const { data: deleted, error: deleteError } = await supabase
+    .from("servers")
+    .delete()
+    .eq("id", id)
+    .select("banner_url, icon_url");
+
+  if (deleteError) {
+    console.error("Could not delete server:", deleteError.code ?? "database error");
+  } else if (deleted && deleted.length > 0 && hasSecretKey()) {
+    const deletedMediaUrls = deleted.flatMap((row) => [row.banner_url, row.icon_url]);
+    if (deletedMediaUrls.some(Boolean)) {
+      try {
+        await cleanupUnreferencedServerMedia(createAdminClient(), deletedMediaUrls);
+      } catch (error) {
+        console.error(
+          "Could not clean up deleted server media:",
+          error instanceof Error ? error.message : "unknown error",
+        );
+      }
+    }
+  }
 
   revalidatePath("/");
   revalidatePath("/servers");

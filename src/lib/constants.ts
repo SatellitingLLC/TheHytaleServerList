@@ -347,6 +347,44 @@ export const MEDIA_TYPES: { value: MediaType; label: string; singular: string; d
 
 export const SERVER_PAGE_SIZE = 15;
 
+export const SERVER_DESCRIPTION_MAX_WORDS = 5000;
+export const SERVER_FAQ_ANSWER_MAX_CHARS = 500;
+export const SERVER_FAQ_MAX_ITEMS = 20;
+
+export const SERVER_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+export const SERVER_IMAGE_MAX_SIDE = 8000;
+
+export type ServerImageKind = "banner" | "icon";
+
+export type FaqBankItem = {
+  id: string;
+  question: string;
+};
+
+/** Curated questions server owners can attach answers to (stored as plain text). */
+export const FAQ_BANK: FaqBankItem[] = [
+  { id: "join", question: "How do I join the server?" },
+  { id: "game-modes", question: "What game modes are available?" },
+  { id: "free-to-play", question: "Is the server free to play?" },
+  { id: "mods-plugins", question: "Does the server have mods or plugins?" },
+  { id: "rules", question: "Are there server rules?" },
+  { id: "support", question: "How do I get support?" },
+  { id: "discord", question: "Does the server have a Discord?" },
+  { id: "vote-rewards", question: "Are there vote rewards?" },
+  { id: "whitelist", question: "Can I apply for a whitelist?" },
+  { id: "pvp", question: "Is PvP enabled?" },
+  { id: "updates", question: "How often is the server updated?" },
+  { id: "owner", question: "Who runs the server?" },
+  { id: "wipes", question: "How often does the server wipe?" },
+  { id: "friends", question: "Can I play with friends?" },
+  { id: "age", question: "Is there an age requirement?" },
+  { id: "region", question: "Where is the server hosted?" },
+  { id: "ranks", question: "Can I buy ranks or perks?" },
+  { id: "events", question: "Does the server run scheduled events?" },
+  { id: "reporting", question: "How do I report a player?" },
+  { id: "client-requirements", question: "Do I need a specific client to play?" },
+];
+
 /** Every built-in DaisyUI theme (alphabetical order). */
 export const DAISY_THEMES = [
   "light",

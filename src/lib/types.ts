@@ -11,9 +11,11 @@ export type ServerListResult = {
 };
 export type ServerVotifierConfigRow = Database["public"]["Tables"]["server_votifier_configs"]["Row"];
 export type VotifierDeliveryRow = Database["public"]["Tables"]["votifier_deliveries"]["Row"];
+export type ServerFaqRow = Database["public"]["Tables"]["server_faqs"]["Row"];
 export type AdminServer = ServerRow & {
   api_key: string | null;
   votifier_config: ServerVotifierConfigRow | null;
+  faqs: ServerFaqRow[];
 };
 export type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
 export type ReviewRow = Database["public"]["Tables"]["reviews"]["Row"];

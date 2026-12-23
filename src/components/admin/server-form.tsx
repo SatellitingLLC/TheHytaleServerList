@@ -19,15 +19,24 @@ import {
 import { saveServerAction } from "@/app/actions/servers";
 import { ImageUrlField } from "@/components/admin/image-url-field";
 import { CopyTextButton } from "@/components/copy-text-button";
+import { FaqBuilder } from "@/components/faq-builder";
 import { VotifierSettings } from "@/components/votifier-settings";
 import { SubmitButton } from "@/components/submit-button";
 import { TagIcon } from "@/components/tag-icon";
-import { COUNTRIES, EXTRA_TAGS, GAMEMODES, VERSIONS } from "@/lib/constants";
+import {
+  COUNTRIES,
+  EXTRA_TAGS,
+  GAMEMODES,
+  SERVER_DESCRIPTION_MAX_WORDS,
+  VERSIONS,
+} from "@/lib/constants";
+import { countWords } from "@/lib/server-form";
 import type { ActionState, AdminServer } from "@/lib/types";
-import { serverPath, slugify } from "@/lib/utils";
+import { cn, serverPath } from "@/lib/utils";
 
 const initialState: ActionState = {};
 const ALL_TAGS = [...GAMEMODES, ...EXTRA_TAGS];
+const MAX_DESCRIPTION_WORDS_LABEL = SERVER_DESCRIPTION_MAX_WORDS.toLocaleString("en-US");
 
 function FormSection({
   icon,
@@ -56,10 +65,11 @@ function FormSection({
 
 export function ServerForm({ server }: { server?: AdminServer | null }) {
   const [state, formAction] = useActionState(saveServerAction, initialState);
-  const [slug, setSlug] = useState(server?.slug ?? "");
-  const [slugTouched, setSlugTouched] = useState(Boolean(server));
   const [selectedTags, setSelectedTags] = useState<Set<string>>(() => new Set(server?.tags ?? ["survival"]));
+  const [description, setDescription] = useState(server?.description ?? "");
   const editing = Boolean(server);
+  const descriptionWords = countWords(description);
+  const descriptionTooLong = descriptionWords > SERVER_DESCRIPTION_MAX_WORDS;
 
   function toggleTag(tagSlug: string, checked: boolean) {
     setSelectedTags((current) => {
@@ -98,44 +108,27 @@ export function ServerForm({ server }: { server?: AdminServer | null }) {
       </div>
 
       <FormSection icon={<Sparkles className="h-5 w-5" aria-hidden="true" />} title="Basic information" description="The name, tagline and story players see on the directory and detail page. Markdown is supported in the description.">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="form-control block">
-            <span className="mb-2 block text-sm font-bold">Server name <span className="text-error">*</span></span>
-            <input
-              type="text"
-              name="name"
-              required
-              minLength={2}
-              maxLength={60}
-              defaultValue={server?.name ?? ""}
-              onChange={(event) => {
-                if (!editing && !slugTouched) setSlug(slugify(event.target.value));
-              }}
-              placeholder="e.g. Histatu Network"
-              className="input input-bordered w-full rounded-xl font-semibold"
-            />
-          </label>
-          <label className="form-control block">
-            <span className="mb-2 block text-sm font-bold">URL slug <span className="text-error">*</span></span>
-            <input
-              type="text"
-              name="slug"
-              required
-              maxLength={80}
-              value={slug}
-              onChange={(event) => {
-                setSlugTouched(true);
-                setSlug(slugify(event.target.value));
-              }}
-              placeholder="histatu-network"
-              pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
-              className="input input-bordered w-full rounded-xl font-mono text-sm"
-            />
-            <span className="mt-1.5 block text-xs text-base-content/50">
-              /server/{server?.server_number ?? "<number>"}/{slug || "your-server"}
-            </span>
-          </label>
-        </div>
+        <label className="form-control block">
+          <span className="mb-2 block text-sm font-bold">Server name <span className="text-error">*</span></span>
+          <input
+            type="text"
+            name="name"
+            required
+            minLength={2}
+            maxLength={60}
+            defaultValue={server?.name ?? ""}
+            placeholder="e.g. Histatu Network"
+            className="input input-bordered w-full rounded-xl font-semibold"
+          />
+          <span className="mt-1.5 block text-xs text-base-content/50">
+            URL slug is generated automatically from the server name.
+            {server && (
+              <>
+                {" "}Current path: <span className="font-mono">{serverPath(server)}</span>.
+              </>
+            )}
+          </span>
+        </label>
 
         <label className="form-control mt-4 block">
           <span className="mb-2 block text-sm font-bold">Tagline <span className="text-error">*</span></span>
@@ -153,15 +146,42 @@ export function ServerForm({ server }: { server?: AdminServer | null }) {
         </label>
 
         <label className="form-control mt-4 block">
-          <span className="mb-2 block text-sm font-bold">Description</span>
+          <span className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-sm font-bold">Description</span>
+            <span
+              className={cn(
+                "text-xs font-semibold tabular-nums",
+                descriptionTooLong ? "text-error" : "text-base-content/50",
+              )}
+            >
+              {descriptionWords.toLocaleString("en-US")} / {MAX_DESCRIPTION_WORDS_LABEL} words
+            </span>
+          </span>
           <textarea
             name="description"
             rows={12}
-            defaultValue={server?.description ?? ""}
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            aria-invalid={descriptionTooLong || undefined}
             placeholder={"## About the server\n\nTell players what makes this world special...\n\n### Features\n- Custom bosses\n- Player economy"}
-            className="textarea textarea-bordered w-full rounded-2xl font-mono text-xs leading-relaxed"
+            className={cn(
+              "textarea textarea-bordered w-full rounded-2xl font-mono text-xs leading-relaxed",
+              descriptionTooLong && "textarea-error",
+            )}
           />
-          <span className="mt-1.5 block text-xs text-base-content/50">Markdown supported: headings, lists, bold, links, quotes and tables.</span>
+          <span
+            className={cn(
+              "mt-1.5 block text-xs",
+              descriptionTooLong ? "font-semibold text-error" : "text-base-content/50",
+            )}
+          >
+            Max {MAX_DESCRIPTION_WORDS_LABEL} words. Markdown supported.
+          </span>
+          {descriptionTooLong && (
+            <span className="mt-1 block text-xs font-semibold text-error">
+              Description is too long ({MAX_DESCRIPTION_WORDS_LABEL}-word limit). Shorten it before saving.
+            </span>
+          )}
         </label>
       </FormSection>
 
@@ -173,8 +193,9 @@ export function ServerForm({ server }: { server?: AdminServer | null }) {
             defaultValue={server?.banner_url}
             aspect="banner"
             folder="servers"
+            uploadKind="banner"
             placeholder="/servers/banners/example.webp or https://…"
-            hint="Displayed at 468×60 on listing cards and the server page header. Uploads stay flexible; 1600×500 or larger is recommended for sharp banners."
+            hint="Displayed at 468×60 on listing cards and the server page header. 1600×500 or larger is recommended for sharp banners. Uploaded images are validated and re-encoded to WebP."
           />
           <ImageUrlField
             name="icon_url"
@@ -182,8 +203,9 @@ export function ServerForm({ server }: { server?: AdminServer | null }) {
             defaultValue={server?.icon_url}
             aspect="icon"
             folder="servers"
+            uploadKind="icon"
             placeholder="/servers/icons/example.webp or https://…"
-            hint="Recommended 512×512 square. Shown in sidebar cards, reviews and votes."
+            hint="Recommended 512×512 square. Shown in sidebar cards, reviews and votes. Uploaded images are validated and re-encoded to WebP."
           />
         </div>
       </FormSection>
@@ -355,13 +377,14 @@ export function ServerForm({ server }: { server?: AdminServer | null }) {
         </label>
       </FormSection>
 
+      <FaqBuilder initialFaqs={server?.faqs ?? []} />
+
       <FormSection icon={<MapPin className="h-5 w-5" aria-hidden="true" />} title="Visibility & flags" description="Drafts stay hidden from the public directory. Featured and sponsored placements are always labelled.">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-3">
           {[
             { name: "published", label: "Published", hint: "Visible to everyone in the directory", checked: server ? server.published : true },
             { name: "featured", label: "Featured", hint: "Shows a clearly labelled Featured badge on the listing", checked: server?.featured ?? false },
             { name: "sponsored", label: "Sponsored", hint: "Shows a clearly labelled Sponsored badge", checked: server?.sponsored ?? false },
-            { name: "faq_enabled", label: "FAQ section", hint: "Show generated FAQ and FAQPage structured data", checked: server ? server.faq_enabled : true },
           ].map((flag) => (
             <label key={flag.name} className="flex cursor-pointer items-start justify-between gap-3 rounded-2xl border border-base-content/10 p-4 has-[:checked]:border-primary/45 has-[:checked]:bg-primary/8">
               <span>

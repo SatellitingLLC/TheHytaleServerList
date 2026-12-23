@@ -23,7 +23,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Hytale Network Statistics",
   description:
-    "Server counts, status, listed players online, votes, reviews, versions, countries, tags, and leaderboards for Hytale servers in The Hytale Server List, based on listing snapshots updated by server owners and site admins.",
+    "Server counts, status, listed players online, votes, reviews, versions, countries, tags, and leaderboards for Hytale servers in The Hytale Server List, based on site-maintained listing snapshots.",
 };
 
 export default async function StatsPage() {
@@ -93,7 +93,7 @@ export default async function StatsPage() {
       <PageHero
         eyebrow="Directory insights"
         title="Network Statistics"
-        description="These statistics show activity across servers listed in our directory. Player counts, status, version and uptime are listing snapshots updated by server owners or site admins, not live server queries or pings."
+        description="These statistics show activity across servers listed in our directory. Version, status, player counts, maximum players and uptime are maintained by the site — currently set by the site team as listing snapshots, not live server queries or pings; automated server querying is planned for later."
         crumbs={[{ label: "Home", href: "/" }, { label: "Statistics" }]}
         aside={
           <div className="surface flex items-center gap-4 rounded-3xl p-4 pr-6">
@@ -120,7 +120,7 @@ export default async function StatsPage() {
                 "No listings yet"
               )}
             </span>
-            <span>Most recent time a listing&apos;s details were updated by its owner or a site admin.</span>
+            <span>Most recent time a listing&apos;s details were saved by its owner or a site admin.</span>
           </div>
 
           {!hasServers && (
@@ -287,7 +287,7 @@ export default async function StatsPage() {
             <SectionHeading
               eyebrow="Leaderboards"
               title="Top servers"
-              description="The most voted servers this month and the servers with the most listed players online, based on listing snapshots updated by owners and site admins."
+              description="The most voted servers this month and the servers with the most listed players online, based on site-maintained listing snapshots rather than live server pings."
               align="center"
             />
             <div className="grid gap-6 lg:grid-cols-2">

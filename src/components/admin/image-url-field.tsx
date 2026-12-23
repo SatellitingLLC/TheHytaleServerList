@@ -2,8 +2,13 @@
 
 import { useRef, useState } from "react";
 import { ImagePlus, Loader2, Trash2, Upload } from "lucide-react";
-import { uploadMediaFile } from "@/lib/upload";
+import { SERVER_IMAGE_MAX_BYTES, type ServerImageKind } from "@/lib/constants";
+import { uploadMediaFile, uploadServerImage } from "@/lib/upload";
 import { cn } from "@/lib/utils";
+
+const SERVER_UPLOAD_ACCEPT = "image/png,image/jpeg,image/webp,image/gif";
+const MEDIA_UPLOAD_ACCEPT = "image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/avif";
+const SERVER_UPLOAD_MAX_MB = Math.round(SERVER_IMAGE_MAX_BYTES / (1024 * 1024));
 
 export function ImageUrlField({
   name,
@@ -13,6 +18,7 @@ export function ImageUrlField({
   aspect = "banner",
   folder = "uploads",
   placeholder,
+  uploadKind,
 }: {
   name: string;
   label: string;
@@ -21,6 +27,7 @@ export function ImageUrlField({
   aspect?: "banner" | "icon" | "cover";
   folder?: string;
   placeholder?: string;
+  uploadKind?: ServerImageKind;
 }) {
   const [url, setUrl] = useState(defaultValue ?? "");
   const [uploading, setUploading] = useState(false);
@@ -32,7 +39,9 @@ export function ImageUrlField({
     setError(null);
     setUploading(true);
     try {
-      const publicUrl = await uploadMediaFile(file, folder);
+      const publicUrl = uploadKind
+        ? await uploadServerImage(file, uploadKind)
+        : await uploadMediaFile(file, folder);
       setUrl(publicUrl);
     } catch (uploadError) {
       setError(uploadError instanceof Error ? uploadError.message : "Upload failed.");
@@ -104,7 +113,7 @@ export function ImageUrlField({
             <input
               ref={inputRef}
               type="file"
-              accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/avif"
+              accept={uploadKind ? SERVER_UPLOAD_ACCEPT : MEDIA_UPLOAD_ACCEPT}
               className="hidden"
               onChange={(event) => void handleFile(event.target.files?.[0])}
             />
@@ -117,9 +126,17 @@ export function ImageUrlField({
               {uploading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Upload className="h-4 w-4" aria-hidden="true" />}
               {uploading ? "Uploading…" : "Upload image"}
             </button>
-            <span className="text-[11px] text-base-content/65">PNG, JPG, WebP, GIF, SVG or AVIF · max 10 MB</span>
+            <span className="text-[11px] text-base-content/65">
+              {uploadKind
+                ? `PNG, JPG, WebP or GIF · max ${SERVER_UPLOAD_MAX_MB} MB · validated and re-encoded to WebP`
+                : "PNG, JPG, WebP, GIF, SVG or AVIF · max 10 MB"}
+            </span>
           </div>
-          {error && <p className="text-xs font-semibold text-error">{error}</p>}
+          {error && (
+            <p className="text-xs font-semibold text-error" role="alert">
+              {error}
+            </p>
+          )}
           {hint && <p className="text-[11px] leading-relaxed text-base-content/65">{hint}</p>}
         </div>
       </div>

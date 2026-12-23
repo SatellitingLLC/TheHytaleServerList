@@ -1,4 +1,4 @@
-﻿
+
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
@@ -149,6 +149,26 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"server_faqs": {
+                  Row: {
+                    "answer": string,"created_at": string,"id": string,"question": string,"server_id": string,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answer": string,"created_at"?: string,"id"?: string,"question": string,"server_id": string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "answer"?: string,"created_at"?: string,"id"?: string,"question"?: string,"server_id"?: string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "server_faqs_server_id_fkey"
+      columns: ["server_id"]
+isOneToOne: false
+      referencedRelation: "servers"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"server_votifier_configs": {
                   Row: {
                     "enabled": boolean,"host": string | null,"last_attempt_at": string | null,"last_error": string | null,"last_status": string | null,"port": number,"protocol": string,"public_key": string | null,"server_id": string,"token": string | null,"updated_at": string
@@ -171,14 +191,14 @@ isOneToOne: true
                   ]
                 },"servers": {
                   Row: {
-                    "banner_url": string | null,"country_code": string,"country_name": string,"created_at": string,"description": string,"discord_url": string | null,"faq_enabled": boolean,"favorite_count": number,"featured": boolean,"icon_url": string | null,"id": string,"ip": string,"join_count": number,"last_ping_at": string,"max_players": number,"monthly_votes": number,"name": string,"owner_id": string | null,"players_online": number,"port": number | null,"published": boolean,"rating_average": number,"rating_count": number,"server_number": number,"slug": string,"sponsored": boolean,"status": string,"tagline": string,"tags": (string)[],"total_votes": number,"twitter_url": string | null,"updated_at": string,"uptime": number,"version": string,"video_url": string | null,"view_count": number,"website_url": string | null,"youtube_url": string | null
+                    "banner_url": string | null,"country_code": string,"country_name": string,"created_at": string,"description": string,"discord_url": string | null,"favorite_count": number,"featured": boolean,"icon_url": string | null,"id": string,"ip": string,"join_count": number,"last_ping_at": string,"max_players": number,"monthly_votes": number,"name": string,"owner_id": string | null,"players_online": number,"port": number | null,"published": boolean,"rating_average": number,"rating_count": number,"server_number": number,"slug": string,"sponsored": boolean,"status": string,"tagline": string,"tags": (string)[],"total_votes": number,"twitter_url": string | null,"updated_at": string,"uptime": number,"version": string,"video_url": string | null,"view_count": number,"website_url": string | null,"youtube_url": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "banner_url"?: string | null,"country_code"?: string,"country_name"?: string,"created_at"?: string,"description"?: string,"discord_url"?: string | null,"faq_enabled"?: boolean,"favorite_count"?: number,"featured"?: boolean,"icon_url"?: string | null,"id"?: string,"ip": string,"join_count"?: number,"last_ping_at"?: string,"max_players"?: number,"monthly_votes"?: number,"name": string,"owner_id"?: string | null,"players_online"?: number,"port"?: number | null,"published"?: boolean,"rating_average"?: number,"rating_count"?: number,"server_number"?: number,"slug": string,"sponsored"?: boolean,"status"?: string,"tagline": string,"tags"?: (string)[],"total_votes"?: number,"twitter_url"?: string | null,"updated_at"?: string,"uptime"?: number,"version"?: string,"video_url"?: string | null,"view_count"?: number,"website_url"?: string | null,"youtube_url"?: string | null
+                    "banner_url"?: string | null,"country_code"?: string,"country_name"?: string,"created_at"?: string,"description"?: string,"discord_url"?: string | null,"favorite_count"?: number,"featured"?: boolean,"icon_url"?: string | null,"id"?: string,"ip": string,"join_count"?: number,"last_ping_at"?: string,"max_players"?: number,"monthly_votes"?: number,"name": string,"owner_id"?: string | null,"players_online"?: number,"port"?: number | null,"published"?: boolean,"rating_average"?: number,"rating_count"?: number,"server_number"?: number,"slug": string,"sponsored"?: boolean,"status"?: string,"tagline": string,"tags"?: (string)[],"total_votes"?: number,"twitter_url"?: string | null,"updated_at"?: string,"uptime"?: number,"version"?: string,"video_url"?: string | null,"view_count"?: number,"website_url"?: string | null,"youtube_url"?: string | null
                   }
                   Update: {
-                    "banner_url"?: string | null,"country_code"?: string,"country_name"?: string,"created_at"?: string,"description"?: string,"discord_url"?: string | null,"faq_enabled"?: boolean,"favorite_count"?: number,"featured"?: boolean,"icon_url"?: string | null,"id"?: string,"ip"?: string,"join_count"?: number,"last_ping_at"?: string,"max_players"?: number,"monthly_votes"?: number,"name"?: string,"owner_id"?: string | null,"players_online"?: number,"port"?: number | null,"published"?: boolean,"rating_average"?: number,"rating_count"?: number,"server_number"?: number,"slug"?: string,"sponsored"?: boolean,"status"?: string,"tagline"?: string,"tags"?: (string)[],"total_votes"?: number,"twitter_url"?: string | null,"updated_at"?: string,"uptime"?: number,"version"?: string,"video_url"?: string | null,"view_count"?: number,"website_url"?: string | null,"youtube_url"?: string | null
+                    "banner_url"?: string | null,"country_code"?: string,"country_name"?: string,"created_at"?: string,"description"?: string,"discord_url"?: string | null,"favorite_count"?: number,"featured"?: boolean,"icon_url"?: string | null,"id"?: string,"ip"?: string,"join_count"?: number,"last_ping_at"?: string,"max_players"?: number,"monthly_votes"?: number,"name"?: string,"owner_id"?: string | null,"players_online"?: number,"port"?: number | null,"published"?: boolean,"rating_average"?: number,"rating_count"?: number,"server_number"?: number,"slug"?: string,"sponsored"?: boolean,"status"?: string,"tagline"?: string,"tags"?: (string)[],"total_votes"?: number,"twitter_url"?: string | null,"updated_at"?: string,"uptime"?: number,"version"?: string,"video_url"?: string | null,"view_count"?: number,"website_url"?: string | null,"youtube_url"?: string | null
                   }
                   Relationships: [
                     {

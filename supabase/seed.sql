@@ -749,11 +749,6 @@ select setval(
   (select count(*) > 0 from public.servers)
 );
 
--- Hide the generated FAQ section on selected preview listings.
-update public.servers
-set faq_enabled = false
-where slug in ('hytalion-haven', 'wichtlas-bauwagen', 'bapcraft');
-
 -- ---------------------------------------------------------------------------
 -- Votes (feed the counters, monthly leaderboard & API)
 -- ---------------------------------------------------------------------------
