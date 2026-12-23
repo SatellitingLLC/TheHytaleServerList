@@ -17,8 +17,6 @@ export default async function TagsPage() {
   const counts = new Map(stats.tags.map((entry) => [entry.tag, entry.count]));
   const known = new Set(ALL_TAGS.map((tag) => tag.slug));
   const extraFromDb = stats.tags.filter((entry) => !known.has(entry.tag));
-  const totalTagged = stats.tags.reduce((sum, entry) => sum + entry.count, 0);
-
   return (
     <>
       <PageHero
@@ -33,7 +31,7 @@ export default async function TagsPage() {
             </span>
             <div>
               <p className="font-display text-3xl font-extrabold leading-none">{stats.tags.length}</p>
-              <p className="mt-1 text-xs font-bold uppercase tracking-wider text-base-content/50">Tags in use</p>
+              <p className="mt-1 text-xs font-bold uppercase tracking-wider text-base-content/50">Tags on listed servers</p>
             </div>
           </div>
         }
@@ -95,7 +93,7 @@ export default async function TagsPage() {
           </div>
 
           <p className="mt-8 text-center text-xs text-base-content/50">
-            {totalTagged} tag assignments across {stats.totalServers} listed servers. Looking for something specific?{" "}
+            Looking for something specific?{" "}
             <Link href="/servers" className="font-bold text-primary hover:underline">
               Use the server directory
             </Link>

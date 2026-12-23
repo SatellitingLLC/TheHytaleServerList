@@ -82,7 +82,7 @@ export default async function AdminMediaPage({ searchParams }: { searchParams: P
                   <p className="line-clamp-1 text-xs text-base-content/55">{asset.description || "No description."}</p>
                   <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-base-content/45">
                     {asset.width && asset.height && <span>{asset.width}×{asset.height}</span>}
-                    <span>{asset.file_size ? `${(asset.file_size / 1024).toFixed(0)} KB` : "External / site asset"}</span>
+                    <span>{asset.file_size ? `${(asset.file_size / 1024).toFixed(0)} KB` : "Hosted externally"}</span>
                     <span className="inline-flex items-center gap-1">
                       <Download className="h-3 w-3" aria-hidden="true" /> {formatNumber(asset.downloads)} downloads
                     </span>

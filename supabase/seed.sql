@@ -3,7 +3,7 @@
 -- pushed to a fresh hosted project after the migration has run.
 --
 -- Seeded administrator:
---   email:    admin@hytaleserverlist.gg
+--   email:    admin@thehytaleserverlist.com
 --   password: Admin123!
 -- Change this password immediately on any public deployment.
 
@@ -21,7 +21,7 @@ values (
   'a0000000-0000-4000-8000-000000000001',
   'authenticated',
   'authenticated',
-  'admin@hytaleserverlist.gg',
+  'admin@thehytaleserverlist.com',
   extensions.crypt('Admin123!', extensions.gen_salt('bf')),
   now(),
   '{"provider":"email","providers":["email"]}'::jsonb,
@@ -34,7 +34,7 @@ insert into auth.identities (provider_id, user_id, identity_data, provider, last
 values (
   'a0000000-0000-4000-8000-000000000001',
   'a0000000-0000-4000-8000-000000000001',
-  '{"sub":"a0000000-0000-4000-8000-000000000001","email":"admin@hytaleserverlist.gg","email_verified":true,"phone_verified":false}'::jsonb,
+  '{"sub":"a0000000-0000-4000-8000-000000000001","email":"admin@thehytaleserverlist.com","email_verified":true,"phone_verified":false}'::jsonb,
   'email', now(), now(), now()
 )
 on conflict (provider_id, provider) do nothing;

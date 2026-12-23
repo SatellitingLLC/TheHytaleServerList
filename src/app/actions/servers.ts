@@ -343,7 +343,10 @@ export async function saveServerAction(_prev: ActionState, formData: FormData): 
       .select("server_number, slug, name, banner_url, icon_url")
       .eq("id", id)
       .maybeSingle();
-    if (existingError) return { error: `Could not save server: ${existingError.message}` };
+    if (existingError) {
+      console.error("Could not load server before save:", existingError.code ?? "database error");
+      return { error: "Could not load server. Please try again." };
+    }
     existing = existingRow ?? null;
   }
 
@@ -393,7 +396,8 @@ export async function saveServerAction(_prev: ActionState, formData: FormData): 
     const { error } = await supabase.from("servers").update(payload).eq("id", id);
     if (error) {
       if (error.code === "23505") return { error: "Could not save server: the generated URL is already in use. Please try again." };
-      return { error: `Could not save server: ${error.message}` };
+      console.error("Could not update server:", error.code ?? "database error");
+      return { error: "Could not save server. Please try again." };
     }
     if (existing) {
       savedServerId = id;
@@ -436,7 +440,8 @@ export async function saveServerAction(_prev: ActionState, formData: FormData): 
       .single();
     if (error) {
       if (error.code === "23505") return { error: "Could not create server: the generated URL is already in use. Please try again." };
-      return { error: `Could not create server: ${error.message}` };
+      console.error("Could not create server:", error.code ?? "database error");
+      return { error: "Could not create server. Please try again." };
     }
     if (created) {
       savedServerId = created.id;
@@ -463,7 +468,7 @@ export async function saveServerAction(_prev: ActionState, formData: FormData): 
     if (votifierError) {
       console.error("Could not save Votifier config:", votifierError.code ?? "database error");
       return {
-        error: `Server saved, but the Votifier settings could not be saved: ${votifierError.message}`,
+        error: "Server saved, but the Votifier settings could not be saved. Please try again.",
       };
     }
 

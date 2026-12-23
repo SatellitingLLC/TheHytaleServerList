@@ -47,7 +47,7 @@ Where applicable law (such as the GDPR) requires a legal basis, we rely on: perf
 
 ## 5. Sharing and processors
 
-We use **Supabase** to provide database, authentication and file storage services. Supabase processes data on our behalf and may store it in the region chosen for our project. If you self-host this project, your data is stored in the Supabase instance you configure. Public reviews, usernames and server listings are visible to everyone. Votes may be pushed to a server owner's Votifier listener when Votifier vote rewards are enabled for that server, or exposed to server owners through the optional vote-rewards API, as described in the Votes section above.
+We use **Supabase** to provide database, authentication and file storage services. Supabase processes data on our behalf and may store it in the region chosen for our project. Public reviews, usernames and server listings are visible to everyone. Votes may be pushed to a server owner's Votifier listener when Votifier vote rewards are enabled for that server, or exposed to server owners through the optional vote-rewards API, as described in the Votes section above.
 
 We may disclose information if required by law or to protect the rights, safety and security of our users and the site.
 

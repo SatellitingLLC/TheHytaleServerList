@@ -146,7 +146,7 @@ export function OwnServerForm({ server }: { server?: AdminServer | null }) {
       <FormSection
         icon={<Sparkles className="h-5 w-5" aria-hidden="true" />}
         title="Basic information"
-        description="What players see on the directory and server page. Your listing URL is generated automatically from the server name."
+        description="What players see on the directory and server page."
       >
         <label className="form-control block">
           <span className="mb-2 block text-sm font-bold">
@@ -226,7 +226,7 @@ export function OwnServerForm({ server }: { server?: AdminServer | null }) {
       <FormSection
         icon={<ImageIcon className="h-5 w-5" aria-hidden="true" />}
         title="Banner & icon"
-        description="Upload your server banner and icon. Uploads are validated, re-encoded to WebP and stored by the site; leave either empty to use a branded gradient fallback."
+        description="Upload your server banner and icon. Images are converted to WebP automatically; leave either empty to use a branded gradient fallback."
       >
         <div className="grid gap-6 lg:grid-cols-2">
           <ServerImageField
@@ -300,17 +300,6 @@ export function OwnServerForm({ server }: { server?: AdminServer | null }) {
               ))}
             </select>
           </label>
-        </div>
-
-        <div className="mt-4 rounded-2xl border border-base-content/10 bg-base-200/40 p-4">
-          <p className="text-[11px] font-extrabold uppercase tracking-wider text-base-content/55">
-            Managed by the site
-          </p>
-          <p className="mt-1.5 text-xs leading-relaxed text-base-content/65">
-            Hytale version, status, players online, max players and uptime are maintained by
-            The Hytale Server List and are not entered by owners. These values will come from
-            server queries later — they are not live pings yet.
-          </p>
         </div>
       </FormSection>
 
@@ -436,7 +425,7 @@ export function OwnServerForm({ server }: { server?: AdminServer | null }) {
             </>
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-base-content/10 bg-base-200/50 p-3">
-              <p className="text-xs font-semibold text-base-content/60">No API key is available for this server yet.</p>
+              <p className="text-xs font-semibold text-base-content/60">No API key is available for this server.</p>
               <Link href="/help/api" target="_blank" className="btn btn-ghost btn-xs gap-1 rounded-lg font-bold">
                 API docs <ExternalLink className="h-3 w-3" aria-hidden="true" />
               </Link>
@@ -446,11 +435,7 @@ export function OwnServerForm({ server }: { server?: AdminServer | null }) {
       )}
 
       <div className="surface-soft rounded-2xl p-5 text-xs leading-relaxed text-base-content/65">
-        Changes are public as soon as you save. Your listing URL is generated automatically from
-        the server name. Site administrators can still edit, unpublish or remove listings that
-        break the rules. Featured and sponsored labels are managed by the site team.
-        Votifier vote push is configured above; after saving a new listing, your server API key is available on its
-        Edit page.
+        Changes are public as soon as you save.
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pb-2">

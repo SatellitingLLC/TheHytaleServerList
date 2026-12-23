@@ -47,31 +47,31 @@ export const metadata: Metadata = {
 const FAQS = [
   {
     q: "What is a Hytale server list and how does it work?",
-    a: "A Hytale server list is a directory of multiplayer servers you can browse and compare in one place. The Hytale Server List groups servers by gamemode, country, version and tag, and shows each listing's monthly votes, reviews and player counts. Listing owners manage their own descriptions, tags, uploaded images and FAQ entries, while version, status, player counts, maximum players and uptime are maintained by the site — currently set by the site team as listing snapshots rather than live server pings, with automated server querying planned for later. Treat those numbers as a guide instead of a real-time reading. When you find a server you like, copy its address from the listing and add it in Hytale's Servers tab.",
+    a: "A directory of Hytale multiplayer servers you can browse and compare in one place. Find a server, copy its address and add it in Hytale's Servers tab.",
   },
   {
     q: "How are servers ranked?",
-    a: "The default ranking is sorted by votes cast in the current calendar month, not by payment. Monthly vote totals reset on the 1st of each month, while all-time totals stay on record. Featured and sponsored placements carry a visible label and do not change the monthly vote ranking.",
+    a: "Rankings are based on votes cast in the current calendar month, not payment; monthly totals reset on the 1st, while all-time votes stay on record. Labelled featured or sponsored placements don't affect the ranking.",
   },
   {
     q: "How often can I vote for a server?",
-    a: "You can vote once every 24 hours per server. You only need to enter your Hytale username — no account is required. If native Votifier push or our optional HTTP pull/claim API is set up for the server, your vote can trigger an in-game reward on their server.",
+    a: "Once every 24 hours per server, using only your Hytale username — no account needed. If the server has Votifier or the optional API set up, voting can trigger an in-game reward.",
   },
   {
     q: "Are Hytale servers free to join?",
-    a: "Yes. Every server in the directory is free to join; you only need a copy of Hytale. Some servers offer optional cosmetics or perks, so check with the server directly before paying for anything.",
+    a: "Yes. Joining is free and you only need a copy of Hytale; any optional perks are handled by the server.",
   },
   {
     q: "How do I join a Hytale server?",
-    a: "Open Hytale, go to the Servers tab, choose Add Server and enter the server's address from its listing. Check the version badge so your game client matches, and pick a server in a region close to you for a steadier connection.",
+    a: "Open Hytale, go to the Servers tab, choose Add Server and enter the address from the listing. Check the version badge so your client matches, and pick a server near you for a steadier connection.",
   },
   {
     q: "Can I list my own Hytale server?",
-    a: "Yes. Create a free account, open Manage servers and add your server. You can set the name, tagline, description (up to 5,000 words, Markdown supported), country/region, up to 5 tags, address, links, upload a banner and icon, and build an FAQ from the site's question bank with plain-text answers of up to 500 characters. Your URL slug is generated automatically. The listing goes live immediately, is free, and you can edit or remove it at any time; version, status, player counts, max players and uptime are maintained by the site.",
+    a: "Yes. Create a free account, open Manage servers and add your listing — it goes live immediately, is free, and you can edit or remove it any time.",
   },
   {
     q: "Is The Hytale Server List affiliated with Hytale?",
-    a: "No. We are an independent, community-run fan directory. Hytale and associated imagery are copyright of Hypixel Studios, and we are not approved by or associated with Hypixel Studios.",
+    a: "No. We're an independent, community-run fan directory, not affiliated with or approved by Hypixel Studios.",
   },
 ];
 
@@ -123,7 +123,7 @@ const FEATURES = [
   {
     icon: Zap,
     title: "Reward your voters",
-    text: "Server owners can use native Votifier push (V2 recommended, V1 still supported) or the optional HTTP pull/claim API to deliver in-game rewards for votes. Pick one path per server.",
+    text: "Server owners can deliver in-game vote rewards with Votifier or the optional API.",
     href: "/votifier-setup",
     link: "Votifier & vote rewards setup",
   },
@@ -169,7 +169,7 @@ export default async function HomePage() {
           <div className="relative z-10">
             <div className="mb-5 flex flex-wrap items-center gap-2">
               <span className="chip">
-                <span className="live-dot" /> {formatNumber(stats.playersOnline)} listed players online
+                <Users className="h-3.5 w-3.5" aria-hidden="true" /> {formatNumber(stats.playersOnline)} players online
               </span>
             </div>
 
@@ -218,7 +218,7 @@ export default async function HomePage() {
             <dl className="mt-8 grid max-w-xl grid-cols-2 gap-x-6 gap-y-4 border-t border-base-content/10 pt-6 sm:grid-cols-4">
               {[
                 { icon: Globe2, label: "Servers listed", value: formatNumber(stats.totalServers) },
-                { icon: Users, label: "Listed players online", value: formatNumber(stats.playersOnline) },
+                { icon: Users, label: "Players online", value: formatNumber(stats.playersOnline) },
                 { icon: Vote, label: "Votes this month", value: formatCompact(stats.monthlyVotes) },
                 { icon: MapPin, label: "Countries", value: formatNumber(stats.countries.length) },
               ].map((item) => (
@@ -248,8 +248,6 @@ export default async function HomePage() {
                 </h2>
                 <p className="mt-3 max-w-xs text-sm leading-relaxed text-base-content/65">
                   Browse by gamemode, version and country. Monthly rankings come from player votes.
-                  Server owners add and manage their own listing content, and admins can remove ones that
-                  break the rules.
                 </p>
               </div>
             </div>
@@ -315,7 +313,7 @@ export default async function HomePage() {
             <div className="surface rounded-3xl p-5">
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
-                  <p className="eyebrow mb-1">Listed players online</p>
+                  <p className="eyebrow mb-1">Players online</p>
                   <h3 className="font-display text-xl font-extrabold">Most Played</h3>
                 </div>
                 <span className="icon-tile h-10 w-10 rounded-xl">
@@ -364,7 +362,7 @@ export default async function HomePage() {
           <SectionHeading
             eyebrow="Browse by gamemode"
             title="Popular Hytale gamemodes"
-            description="Survival, MMORPG, PvP, Skyblock, modded and more. Pick a gamemode to see servers that run it, or combine several tags in the server filters."
+            description="Survival, MMORPG, PvP, Skyblock, modded and more. Pick a gamemode to see servers that run it."
             href="/gamemode"
             linkLabel="All gamemodes"
           />
@@ -436,7 +434,7 @@ export default async function HomePage() {
                     {country.name}
                   </span>
                   <span className="mt-0.5 block text-xs text-base-content/55">
-                    {country.count} {country.count === 1 ? "server" : "servers"} · {formatNumber(country.players)} listed players
+                    {country.count} {country.count === 1 ? "server" : "servers"} · {formatNumber(country.players)} players online
                   </span>
                 </span>
                 <ChevronRight className="h-4 w-4 shrink-0 text-base-content/35 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
@@ -641,10 +639,8 @@ export default async function HomePage() {
                 List your Hytale server
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/70 sm:text-base">
-                Add your server yourself from the List Your Server page with a description (up to
-                5,000 words), uploaded banner and icon, up to 5 tags and an FAQ builder. It goes live
-                immediately, listing is free, and you can edit or remove it any time. Version, status,
-                player counts and uptime are maintained by the site.
+                Add your server from the List Your Server page. It goes live immediately, is free,
+                and you can edit or remove it any time.
               </p>
               <div className="mt-6 flex flex-wrap gap-2.5">
                 <Link href="/your-server" className="btn rounded-xl border-0 bg-[var(--brand-gold)] font-bold text-[#2a1a05] hover:bg-[var(--brand-gold-soft)]">

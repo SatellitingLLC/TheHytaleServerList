@@ -45,7 +45,8 @@ export async function updateProfileAction(_prev: ActionState, formData: FormData
 
   if (error) {
     if (error.code === "23505") return { error: "That username is already taken. Try another one." };
-    return { error: `Could not update your profile: ${error.message}` };
+    console.error("Could not update profile:", error.code ?? "database error");
+    return { error: "Could not update your profile. Please try again." };
   }
 
   revalidatePath("/account");

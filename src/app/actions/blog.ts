@@ -71,7 +71,8 @@ export async function savePostAction(_prev: ActionState, formData: FormData): Pr
     if (error) {
       if (error.code === "23505") return { error: "An article with that slug already exists. Choose a different slug." };
       if (error.code === "42501") return { error: "Only administrators can edit blog articles." };
-      return { error: `Could not save article: ${error.message}` };
+      console.error("Could not update article:", error.code ?? "database error");
+      return { error: "Could not save article. Please try again." };
     }
     saved = data;
   } else {
@@ -83,7 +84,8 @@ export async function savePostAction(_prev: ActionState, formData: FormData): Pr
     if (error) {
       if (error.code === "23505") return { error: "An article with that slug already exists. Choose a different slug." };
       if (error.code === "42501") return { error: "Only administrators can publish blog articles." };
-      return { error: `Could not create article: ${error.message}` };
+      console.error("Could not create article:", error.code ?? "database error");
+      return { error: "Could not create article. Please try again." };
     }
     saved = data;
   }

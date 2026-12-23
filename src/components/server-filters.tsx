@@ -243,7 +243,7 @@ function ServerFilterForm({
 
           <FilterSelect name="status" label="Status" value={params.status} selectClassName={selectClassName}>
             <option value="">Any status</option>
-            <option value="online">Online now</option>
+            <option value="online">Online</option>
             <option value="offline">Offline</option>
           </FilterSelect>
 

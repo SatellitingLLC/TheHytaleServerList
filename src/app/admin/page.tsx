@@ -24,7 +24,7 @@ export default async function AdminOverviewPage() {
     <div>
       <AdminPageHeader
         title="Overview"
-        description="A live snapshot of The Hytale Server List. Everything here is backed by Supabase — changes you make are published immediately."
+        description="A live snapshot of The Hytale Server List. Changes you make are published immediately."
         actions={
           <>
             <Link href="/admin/servers/new" className="btn btn-primary btn-sm gap-1.5 rounded-xl font-bold">
@@ -71,7 +71,7 @@ export default async function AdminOverviewPage() {
         <AdminStatCard
           label="Registered users"
           value={formatNumber(data.userCount)}
-          hint="Player accounts with Supabase Auth"
+          hint="Registered player accounts"
           icon={<Users className="h-5 w-5" aria-hidden="true" />}
         />
       </div>

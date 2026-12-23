@@ -49,7 +49,7 @@ export default async function EditOwnServerPage({ params }: { params: Promise<{ 
       <PageHero
         eyebrow="Server owner dashboard"
         title={`Edit ${server.name}`}
-        description="Update your server listing, upload a banner and icon, build your FAQ, configure Votifier vote push and view your server API key. Version, status, player counts, max players and uptime are managed by the site. Changes are public as soon as you save them."
+        description="Update your server listing, upload a banner and icon, build your FAQ, configure Votifier vote push and view your server API key. Changes are public as soon as you save them."
         crumbs={[
           { label: "Home", href: "/" },
           { label: "My servers", href: "/manage/servers" },

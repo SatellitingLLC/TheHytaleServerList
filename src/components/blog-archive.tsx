@@ -259,23 +259,6 @@ export function BlogArchive({ posts }: { posts: PostRow[] }) {
             </>
           )}
 
-          <div className="surface-soft mt-12 flex flex-col gap-4 rounded-3xl p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-            <div className="flex items-start gap-3">
-              <span className="icon-tile shrink-0">
-                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <div>
-                <h2 className="font-display text-lg font-extrabold">How this site works</h2>
-                <p className="mt-1 max-w-2xl text-sm leading-relaxed text-base-content/65">
-                  Read how server listings are added and managed, how rankings work, and how we handle sponsored
-                  placements.
-                </p>
-              </div>
-            </div>
-            <Link href="/about" className="btn btn-outline btn-sm shrink-0 rounded-xl font-bold">
-              About the site
-            </Link>
-          </div>
         </div>
       </section>
     </>

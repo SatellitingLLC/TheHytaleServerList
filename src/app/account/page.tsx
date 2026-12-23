@@ -23,7 +23,7 @@ import { firstParam, type RawSearchParams } from "@/lib/search-params";
 
 export const metadata: Metadata = {
   title: "My Account",
-  description: "Manage your Hytale Server List profile, server listings, saved servers and reviews — add, edit or remove your own listings, and write, delete or rewrite your reviews at any time.",
+  description: "Manage your Hytale Server List profile, server listings, saved servers and reviews — add, edit or remove your own listings, and write or delete your reviews at any time.",
 };
 
 export default async function AccountPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
@@ -198,7 +198,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                   <p className="eyebrow mb-1.5">Your voice</p>
                   <h2 className="font-display text-2xl font-extrabold">Your reviews</h2>
                   <p className="mt-1 text-sm text-base-content/60">
-                    Write, delete and rewrite your reviews at any time.
+                    Write and delete your reviews at any time.
                   </p>
                 </div>
                 {reviews.length > 0 ? (

@@ -30,7 +30,6 @@ const REQUIREMENTS = [
   "Country/region and up to 5 gamemodes or feature tags",
   "Optional FAQ entries: choose questions from the site's question bank and write plain-text answers of up to 500 characters each (no Markdown)",
   "Optional links: website, Discord, YouTube, X / Twitter and a gameplay video",
-  "Nothing to enter for the URL slug (generated automatically from the server name) or for version, status, player counts, max players and uptime — the site maintains those fields",
 ];
 
 const STEPS = [
@@ -43,13 +42,13 @@ const STEPS = [
   {
     n: "02",
     title: "Fill in your server details",
-    text: "Enter your address, country, up to 5 tags, description and links. Upload a banner and icon if you have them, and build an FAQ from the site's question bank with plain-text answers of up to 500 characters. Your URL slug is generated from your server name automatically.",
+    text: "Enter your address, country, up to 5 tags, description and links. Upload a banner and icon if you have them, and build an FAQ from the site's question bank with plain-text answers of up to 500 characters.",
     icon: Server,
   },
   {
     n: "03",
     title: "Your listing goes live",
-    text: "Publish the form and your server appears in the directory immediately. Edit your listing content or remove it later from Manage servers. Version, status, player counts, max players and uptime are maintained by the site, not entered by owners. You can also configure Votifier vote push and copy your server API key from the edit page yourself.",
+    text: "Publish the form and your server appears in the directory immediately. Edit your listing content or remove it later from Manage servers. You can also configure Votifier vote push and copy your server API key from the edit page yourself.",
     icon: Sparkles,
   },
 ];
@@ -203,8 +202,6 @@ export default async function YourServerPage() {
               <h2 className="font-display text-2xl font-extrabold">What you&apos;ll need</h2>
               <p className="mt-2 text-sm leading-relaxed text-base-content/65">
                 Have these ready before you start. You can leave optional fields blank and update them later.
-                Version, status, player counts, max players and uptime are set by the site team for now;
-                automated server querying is planned for later and is not live yet.
               </p>
               <div className="mt-4 text-xs text-base-content/55">
                 Questions about listing or vote rewards? Email{" "}

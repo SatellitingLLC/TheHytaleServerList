@@ -148,7 +148,7 @@ export default async function ManageServersPage({ searchParams }: { searchParams
             <Link href="/help/api" className="font-bold text-primary hover:underline">
               HTTP pull/claim API
             </Link>
-            . Pick one reward path per server and don&apos;t enable both.
+            .
           </div>
         </div>
       </section>

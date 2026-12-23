@@ -23,7 +23,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Hytale Network Statistics",
   description:
-    "Server counts, status, listed players online, votes, reviews, versions, countries, tags, and leaderboards for Hytale servers in The Hytale Server List, based on site-maintained listing snapshots.",
+    "Server counts, status, players online, votes, reviews, versions, countries, tags, and leaderboards for Hytale servers in The Hytale Server List.",
 };
 
 export default async function StatsPage() {
@@ -55,7 +55,7 @@ export default async function StatsPage() {
     },
     {
       icon: Users,
-      label: "Listed players online",
+      label: "Players online",
       value: formatNumber(totalPlayers),
       hint:
         stats.maxPlayers > 0
@@ -93,7 +93,7 @@ export default async function StatsPage() {
       <PageHero
         eyebrow="Directory insights"
         title="Network Statistics"
-        description="These statistics show activity across servers listed in our directory. Version, status, player counts, maximum players and uptime are maintained by the site — currently set by the site team as listing snapshots, not live server queries or pings; automated server querying is planned for later."
+        description="These statistics show activity across servers listed in our directory."
         crumbs={[{ label: "Home", href: "/" }, { label: "Statistics" }]}
         aside={
           <div className="surface flex items-center gap-4 rounded-3xl p-4 pr-6">
@@ -102,7 +102,7 @@ export default async function StatsPage() {
             </span>
             <div>
               <p className="font-display text-3xl font-extrabold leading-none">{formatNumber(totalPlayers)}</p>
-              <p className="mt-1 text-xs font-bold uppercase tracking-wider text-base-content/50">Listed players online</p>
+              <p className="mt-1 text-xs font-bold uppercase tracking-wider text-base-content/50">Players online</p>
             </div>
           </div>
         }
@@ -120,7 +120,7 @@ export default async function StatsPage() {
                 "No listings yet"
               )}
             </span>
-            <span>Most recent time a listing&apos;s details were saved by its owner or a site admin.</span>
+            <span>When the listing&apos;s details were last updated.</span>
           </div>
 
           {!hasServers && (
@@ -160,7 +160,7 @@ export default async function StatsPage() {
               <div className="mt-4 grid grid-cols-2 gap-3">
                 <div className="surface-soft rounded-2xl p-4">
                   <p className="flex items-center gap-2 text-xs font-bold text-emerald-500">
-                    <span className="live-dot" /> Online
+                    <span className="h-2 w-2 rounded-full bg-emerald-500" /> Online
                   </p>
                   <p className="mt-1 font-display text-2xl font-extrabold">{stats.online}</p>
                   <p className="text-[11px] text-base-content/50">
@@ -274,8 +274,7 @@ export default async function StatsPage() {
               </div>
               <div className="divider-glow my-5" />
               <p className="text-xs leading-relaxed text-base-content/55">
-                Servers can have more than one tag, so counts overlap. Tags are used for the directory
-                filters, gamemode pages, and similar-server suggestions.
+                Servers can have more than one tag, so counts overlap.
               </p>
               <Link href="/tags" className="btn btn-outline btn-sm mt-4 rounded-xl font-bold">
                 Explore all tags
@@ -287,7 +286,7 @@ export default async function StatsPage() {
             <SectionHeading
               eyebrow="Leaderboards"
               title="Top servers"
-              description="The most voted servers this month and the servers with the most listed players online, based on site-maintained listing snapshots rather than live server pings."
+              description="The most voted servers this month and the servers with the most players online."
               align="center"
             />
             <div className="grid gap-6 lg:grid-cols-2">
@@ -314,7 +313,7 @@ export default async function StatsPage() {
               <div className="surface rounded-3xl p-5 sm:p-6">
                 <div className="mb-4 flex items-center justify-between gap-3">
                   <div>
-                    <p className="eyebrow mb-0.5">Listed players online</p>
+                    <p className="eyebrow mb-0.5">Players online</p>
                     <h3 className="font-display text-xl font-extrabold">Most played servers</h3>
                   </div>
                   <Link href="/servers?sort=players" className="btn btn-ghost btn-xs rounded-lg font-bold text-primary">

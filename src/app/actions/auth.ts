@@ -22,7 +22,7 @@ function friendlyAuthError(error: { code?: string; message: string }) {
     return "An account with that email already exists. Try signing in instead.";
   if (lower.includes("rate limit") || lower.includes("too many")) return "Too many attempts. Please wait a moment and try again.";
   if (lower.includes("password")) return "Password must be at least 8 characters long.";
-  return error.message;
+  return "Something went wrong. Please try again.";
 }
 
 function readCaptchaToken(formData: FormData): { token?: string; error?: string } {

@@ -78,7 +78,7 @@ export function ProfileForm({ profile }: { profile: ProfileRow }) {
           rows={3}
           maxLength={280}
           defaultValue={profile.bio ?? ""}
-          placeholder="Tell the community a little about yourself and the worlds you enjoy."
+          placeholder="Tell the community a little about yourself and the servers you enjoy."
           className="textarea textarea-bordered w-full rounded-2xl text-sm leading-relaxed"
         />
       </label>

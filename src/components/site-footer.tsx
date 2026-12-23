@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ArrowUpRight, Mail, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowUpRight, Mail } from "lucide-react";
 import { BrandLogo } from "@/components/logo";
-import { GAMEMODES, SITE_EMAIL, SUBMISSIONS_EMAIL } from "@/lib/constants";
+import { GAMEMODES, SITE_EMAIL } from "@/lib/constants";
 
 const exploreLinks = [
   { href: "/servers", label: "Top Voted Servers" },
@@ -42,26 +42,13 @@ export function SiteFooter() {
           <div className="lg:col-span-4">
             <BrandLogo />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-base-content/65">
-              A community-run directory of Hytale multiplayer servers. Server owners add and manage
-              their own listings, while a small team moderates the directory. Browse by gamemode,
-              version and country, compare votes and reviews, and vote for the servers you play on.
+              A community-run directory of Hytale multiplayer servers. Browse by gamemode, version
+              and country, compare votes and reviews, and vote for the servers you play on.
             </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <span className="chip">
-                <Sparkles className="h-3.5 w-3.5 text-[var(--brand-gold)]" aria-hidden="true" /> Independent fan directory
-              </span>
-              <span className="chip">
-                <ShieldCheck className="h-3.5 w-3.5 text-[var(--brand-teal)]" aria-hidden="true" /> Owner-managed listings
-              </span>
-            </div>
-            <div className="mt-6 space-y-2 text-sm">
-              <a href={`mailto:${SUBMISSIONS_EMAIL}`} className="flex items-center gap-2 text-base-content/70 transition hover:text-primary">
+            <div className="mt-6 text-sm">
+              <a href={`mailto:${SITE_EMAIL}`} className="inline-flex items-center gap-2 text-base-content/70 transition hover:text-primary">
                 <Mail className="h-4 w-4" aria-hidden="true" />
-                <span>Listing corrections: {SUBMISSIONS_EMAIL}</span>
-              </a>
-              <a href={`mailto:${SITE_EMAIL}`} className="flex items-center gap-2 text-base-content/70 transition hover:text-primary">
-                <Mail className="h-4 w-4" aria-hidden="true" />
-                <span>General enquiries: {SITE_EMAIL}</span>
+                <span>Contact: {SITE_EMAIL}</span>
               </a>
             </div>
           </div>

@@ -124,10 +124,9 @@ export function ServerImageField({
         </p>
       )}
 
-      <p className="mt-2 text-[11px] leading-relaxed text-base-content/55">
-        {hint ? `${hint} ` : ""}
-        Uploaded images are validated, re-encoded to WebP and stored by the site.
-      </p>
+      {hint && (
+        <p className="mt-2 text-[11px] leading-relaxed text-base-content/55">{hint}</p>
+      )}
     </div>
   );
 }

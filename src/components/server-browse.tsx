@@ -7,10 +7,14 @@ import { getDirectoryStats, getServers } from "@/lib/data";
 import { SERVER_PAGE_SIZE, type ServerSort } from "@/lib/constants";
 import { parseDirectoryParams, type RawSearchParams } from "@/lib/search-params";
 
-const BROWSE_EMPTY: ServerListEmpty = {
+const BROWSE_EMPTY_UNFILTERED: ServerListEmpty = {
+  title: "No servers listed yet",
+  description: "New listings appear here as soon as they are published.",
+};
+
+const BROWSE_EMPTY_FILTERED: ServerListEmpty = {
   title: "No servers match those filters",
-  description:
-    "Try removing a filter, searching for a different keyword, or explore every gamemode from the directory.",
+  description: "Try removing a filter or searching for a different keyword.",
   action: (
     <Link href="/servers" className="btn btn-primary btn-sm rounded-xl font-bold">
       Clear filters
@@ -49,6 +53,9 @@ export async function ServerBrowseView({
   basePath: string;
 }) {
   const params = parseDirectoryParams(searchParams, defaultSort);
+  const hasFilters = Boolean(
+    params.q || params.tags.length > 0 || params.country || params.version || params.status,
+  );
   const [result, stats] = await Promise.all([
     getServers({
       q: params.q,
@@ -80,7 +87,7 @@ export async function ServerBrowseView({
         countries={stats.countries}
         filtersPosition="above"
         defaultSort={defaultSort}
-        empty={BROWSE_EMPTY}
+        empty={hasFilters ? BROWSE_EMPTY_FILTERED : BROWSE_EMPTY_UNFILTERED}
         footer={BROWSE_FOOTER}
       />
     </>

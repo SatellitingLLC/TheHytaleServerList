@@ -167,9 +167,9 @@ export function ThemePicker() {
               </p>
               <h2 className="font-display text-xl font-bold">Choose your theme</h2>
               <p className="mt-1 text-xs leading-relaxed text-base-content/60">
-                All {DAISY_THEMES.length} built-in DaisyUI themes. System mode uses{" "}
-                <span className="font-semibold text-base-content/80">{themeLabel(SYSTEM_THEME_MAP.dark)}</span> in the dark and{" "}
-                <span className="font-semibold text-base-content/80">{themeLabel(SYSTEM_THEME_MAP.light)}</span> in the light.
+                Choose from {DAISY_THEMES.length} themes. System mode uses{" "}
+                <span className="font-semibold text-base-content/80">{themeLabel(SYSTEM_THEME_MAP.dark)}</span> in dark mode and{" "}
+                <span className="font-semibold text-base-content/80">{themeLabel(SYSTEM_THEME_MAP.light)}</span> in light mode.
               </p>
             </div>
             <button
@@ -217,7 +217,7 @@ export function ThemePicker() {
                 <span className="block text-sm font-bold">Follow system</span>
                 <span className="block text-xs text-base-content/60">
                   Dark → {themeLabel(SYSTEM_THEME_MAP.dark)} · Light → {themeLabel(SYSTEM_THEME_MAP.light)}
-                  {systemMode ? ` · active: ${themeLabel(theme)}` : ""}
+                  {systemMode ? ` · Active: ${themeLabel(theme)}` : ""}
                 </span>
               </span>
               {systemMode && <Check className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />}

@@ -276,7 +276,7 @@ export function PostForm({ post, authorName }: { post?: PostRow | null; authorNa
                 <p className="mt-1 text-xs leading-relaxed text-base-content/60">
                   This article will be published as{" "}
                   <span className="font-bold text-base-content">{authorName}</span> (admin team). Player
-                  accounts cannot create or edit blog posts — enforced by database row-level security.
+                  accounts cannot create or edit blog posts.
                 </p>
                 {post && (
                   <p className="mt-2 text-[11px] text-base-content/65">
