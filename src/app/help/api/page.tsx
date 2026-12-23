@@ -338,9 +338,10 @@ export default function ApiDocsPage() {
               <p className="eyebrow mb-2">06 · Server</p>
               <h2 className="font-display text-2xl font-extrabold">Get your server details</h2>
               <p className="mt-3 text-sm leading-relaxed text-base-content/65">
-                Returns the public details of your listing in JSON. Status, player counts and uptime are
-                listing snapshots updated by the listing owner or a site admin, not live server pings.
-                The response includes:
+                Returns the public details of your listing in JSON. Version, status, player counts,
+                maximum players and uptime are site-maintained listing snapshots, not live server
+                pings — they are currently updated by the site team, with automated server querying
+                planned for later. Listing owners cannot edit these fields. The response includes:
               </p>
               <div className="mt-4">
                 <Code>{`GET ${base}?object=servers&element=detail&key={ServerKey}`}</Code>

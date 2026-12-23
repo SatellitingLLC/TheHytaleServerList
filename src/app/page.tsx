@@ -47,7 +47,7 @@ export const metadata: Metadata = {
 const FAQS = [
   {
     q: "What is a Hytale server list and how does it work?",
-    a: "A Hytale server list is a directory of multiplayer servers you can browse and compare in one place. The Hytale Server List groups servers by gamemode, country, version and tag, and shows each listing's monthly votes, reviews and player counts. Status and player counts are listing snapshots updated by server owners or admins rather than live server pings, so treat them as a guide instead of a real-time reading. When you find a server you like, copy its address from the listing and add it in Hytale's Servers tab.",
+    a: "A Hytale server list is a directory of multiplayer servers you can browse and compare in one place. The Hytale Server List groups servers by gamemode, country, version and tag, and shows each listing's monthly votes, reviews and player counts. Listing owners manage their own descriptions, tags, uploaded images and FAQ entries, while version, status, player counts, maximum players and uptime are maintained by the site — currently set by the site team as listing snapshots rather than live server pings, with automated server querying planned for later. Treat those numbers as a guide instead of a real-time reading. When you find a server you like, copy its address from the listing and add it in Hytale's Servers tab.",
   },
   {
     q: "How are servers ranked?",
@@ -67,7 +67,7 @@ const FAQS = [
   },
   {
     q: "Can I list my own Hytale server?",
-    a: "Yes. Create a free account, open Manage servers and add your server. The listing goes live immediately, is free, and you can edit or remove it at any time.",
+    a: "Yes. Create a free account, open Manage servers and add your server. You can set the name, tagline, description (up to 5,000 words, Markdown supported), country/region, up to 5 tags, address, links, upload a banner and icon, and build an FAQ from the site's question bank with plain-text answers of up to 500 characters. Your URL slug is generated automatically. The listing goes live immediately, is free, and you can edit or remove it at any time; version, status, player counts, max players and uptime are maintained by the site.",
   },
   {
     q: "Is The Hytale Server List affiliated with Hytale?",
@@ -248,7 +248,7 @@ export default async function HomePage() {
                 </h2>
                 <p className="mt-3 max-w-xs text-sm leading-relaxed text-base-content/65">
                   Browse by gamemode, version and country. Monthly rankings come from player votes.
-                  Server owners add and manage their own listings, and admins can remove ones that
+                  Server owners add and manage their own listing content, and admins can remove ones that
                   break the rules.
                 </p>
               </div>
@@ -641,8 +641,10 @@ export default async function HomePage() {
                 List your Hytale server
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/70 sm:text-base">
-                Add your server yourself from the List Your Server page. It goes live immediately,
-                listing is free, and you can edit or remove it any time.
+                Add your server yourself from the List Your Server page with a description (up to
+                5,000 words), uploaded banner and icon, up to 5 tags and an FAQ builder. It goes live
+                immediately, listing is free, and you can edit or remove it any time. Version, status,
+                player counts and uptime are maintained by the site.
               </p>
               <div className="mt-6 flex flex-wrap gap-2.5">
                 <Link href="/your-server" className="btn rounded-xl border-0 bg-[var(--brand-gold)] font-bold text-[#2a1a05] hover:bg-[var(--brand-gold-soft)]">

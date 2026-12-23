@@ -39,6 +39,7 @@ import { ViewTracker } from "@/components/view-tracker";
 import { deleteReviewAction } from "@/app/actions/servers";
 import { getSession } from "@/lib/auth";
 import {
+  getServerFaqs,
   getServerRank,
   getServerReviews,
   getServerVoteSummary,
@@ -47,7 +48,6 @@ import {
   getUserFavorite,
 } from "@/lib/data";
 import { tagLabel } from "@/lib/constants";
-import { buildServerFaqs } from "@/lib/server-faq";
 import { getSiteUrl } from "@/lib/supabase/env";
 import type { ServerPublic } from "@/lib/types";
 import {
@@ -64,13 +64,14 @@ import {
 
 export async function ServerDetailView({ server }: { server: ServerPublic }) {
   const session = await getSession();
-  const [reviews, topVoters, similar, voteSummary, rank, favorited] = await Promise.all([
+  const [reviews, topVoters, similar, voteSummary, rank, favorited, faqs] = await Promise.all([
     getServerReviews(server.id),
     getTopVoters(server.id),
     getSimilarServers(server, 4),
     getServerVoteSummary(server.id),
     server.monthly_votes > 0 ? getServerRank(server.monthly_votes) : Promise.resolve(null),
     session ? getUserFavorite(session.user.id, server.id) : Promise.resolve(false),
+    getServerFaqs(server.id),
   ]);
 
   const existingReview = session ? (reviews.find((review) => review.user_id === session.user.id) ?? null) : null;
@@ -98,15 +99,14 @@ export async function ServerDetailView({ server }: { server: ServerPublic }) {
     server.twitter_url ? { href: server.twitter_url, label: "X / Twitter", icon: AtSign } : null,
   ].filter(Boolean) as { href: string; label: string; icon: typeof Globe }[];
 
-  const faqs = server.faq_enabled ? buildServerFaqs(server) : [];
   const faqJsonLd = faqs.length > 0
     ? {
         "@context": "https://schema.org",
         "@type": "FAQPage",
-        mainEntity: faqs.map((item) => ({
+        mainEntity: faqs.map((faq) => ({
           "@type": "Question",
-          name: item.q,
-          acceptedAnswer: { "@type": "Answer", text: item.a },
+          name: faq.question,
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
         })),
       }
     : null;
@@ -445,10 +445,10 @@ export async function ServerDetailView({ server }: { server: ServerPublic }) {
                 />
                 <div className="space-y-3">
                   {faqs.map((faq, index) => (
-                    <details key={faq.q} className="collapse collapse-plus surface rounded-2xl" open={index === 0}>
-                      <summary className="collapse-title pr-10 text-sm font-bold sm:text-base">{faq.q}</summary>
+                    <details key={faq.id} className="collapse collapse-plus surface rounded-2xl" open={index === 0}>
+                      <summary className="collapse-title pr-10 text-sm font-bold sm:text-base">{faq.question}</summary>
                       <div className="collapse-content">
-                        <p className="text-sm leading-relaxed text-base-content/65">{faq.a}</p>
+                        <p className="text-sm leading-relaxed text-base-content/65 whitespace-pre-line">{faq.answer}</p>
                       </div>
                     </details>
                   ))}

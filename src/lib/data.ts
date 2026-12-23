@@ -15,6 +15,7 @@ import {
   type PostRow,
   type ProfileRow,
   type ReviewRow,
+  type ServerFaqRow,
   type ServerListResult,
   type ServerLite,
   type ServerPublic,
@@ -152,6 +153,18 @@ export const getServerByNumber = cache(async (serverNumber: number): Promise<Ser
   return data ? stripServerSecret(data as ServerRow) : null;
 });
 
+export async function getServerFaqs(serverId: string): Promise<ServerFaqRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("server_faqs")
+    .select("*")
+    .eq("server_id", serverId)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (error) throw createDataLoadError(`Could not load server FAQ: ${error.message}`, error);
+  return (data ?? []) as ServerFaqRow[];
+}
+
 export async function getAdminServerById(id: string): Promise<AdminServer | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.from("servers").select("*").eq("id", id).maybeSingle();
@@ -171,10 +184,18 @@ export async function getAdminServerById(id: string): Promise<AdminServer | null
   if (votifierError) {
     throw createDataLoadError(`Could not load server Votifier config: ${votifierError.message}`, votifierError);
   }
+  const { data: faqs, error: faqsError } = await supabase
+    .from("server_faqs")
+    .select("*")
+    .eq("server_id", id)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (faqsError) throw createDataLoadError(`Could not load server FAQ: ${faqsError.message}`, faqsError);
   return {
     ...(data as ServerRow),
     api_key: (keyRow as { api_key: string } | null)?.api_key ?? null,
     votifier_config: (votifierConfig as ServerVotifierConfigRow | null) ?? null,
+    faqs: (faqs ?? []) as ServerFaqRow[],
   };
 }
 
@@ -216,10 +237,21 @@ export async function getOwnedServerById(userId: string, id: string): Promise<Ad
     throw createDataLoadError(`Could not load your server Votifier config: ${votifierError.message}`, votifierError);
   }
 
+  const { data: faqs, error: faqsError } = await supabase
+    .from("server_faqs")
+    .select("*")
+    .eq("server_id", id)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (faqsError) {
+    throw createDataLoadError(`Could not load your server FAQ: ${faqsError.message}`, faqsError);
+  }
+
   return {
     ...(data as ServerRow),
     api_key: (keyRow as { api_key: string } | null)?.api_key ?? null,
     votifier_config: (votifierConfig as ServerVotifierConfigRow | null) ?? null,
+    faqs: (faqs ?? []) as ServerFaqRow[],
   };
 }
 

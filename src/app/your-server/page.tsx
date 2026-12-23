@@ -25,10 +25,12 @@ export const metadata: Metadata = {
 
 const REQUIREMENTS = [
   "An active Hytale server with a valid hostname or IP address (and port if needed)",
-  "Server name, short tagline and a description of what your server offers",
-  "Optional banner and icon image URLs (banner shown at 468×60 on listings)",
-  "Your Hytale version, country/region and up to 5 gamemodes or feature tags",
+  "Server name, a short tagline and a description of up to 5,000 words (Markdown supported)",
+  "Optional banner and icon images uploaded from your device (PNG, JPEG, WebP or GIF, up to 5 MB; banner shown at 468×60 on listings)",
+  "Country/region and up to 5 gamemodes or feature tags",
+  "Optional FAQ entries: choose questions from the site's question bank and write plain-text answers of up to 500 characters each (no Markdown)",
   "Optional links: website, Discord, YouTube, X / Twitter and a gameplay video",
+  "Nothing to enter for the URL slug (generated automatically from the server name) or for version, status, player counts, max players and uptime — the site maintains those fields",
 ];
 
 const STEPS = [
@@ -41,13 +43,13 @@ const STEPS = [
   {
     n: "02",
     title: "Fill in your server details",
-    text: "Enter your address, version, country, tags and description. You can paste banner and icon image URLs if you have them.",
+    text: "Enter your address, country, up to 5 tags, description and links. Upload a banner and icon if you have them, and build an FAQ from the site's question bank with plain-text answers of up to 500 characters. Your URL slug is generated from your server name automatically.",
     icon: Server,
   },
   {
     n: "03",
     title: "Your listing goes live",
-    text: "Publish the form and your server appears in the directory immediately. Edit or remove it later from Manage servers. You can also configure Votifier vote push and copy your server API key from the edit page yourself.",
+    text: "Publish the form and your server appears in the directory immediately. Edit your listing content or remove it later from Manage servers. Version, status, player counts, max players and uptime are maintained by the site, not entered by owners. You can also configure Votifier vote push and copy your server API key from the edit page yourself.",
     icon: Sparkles,
   },
 ];
@@ -103,7 +105,7 @@ export default async function YourServerPage() {
                 {[
                   "Free listing; monthly rankings come from player votes, not payment",
                   "Published immediately — no manual approval step",
-                  "Dedicated page with banner, icon, description, FAQ and social links",
+                  "Dedicated page with banner, icon, description, FAQ builder and social links",
                   "Player reviews and favourites, plus monthly and all-time vote counts",
                   "Edit or remove your listing at any time from Manage servers",
                   "Optional vote rewards: configure Votifier push or copy your API key yourself from the listing editor",
@@ -201,6 +203,8 @@ export default async function YourServerPage() {
               <h2 className="font-display text-2xl font-extrabold">What you&apos;ll need</h2>
               <p className="mt-2 text-sm leading-relaxed text-base-content/65">
                 Have these ready before you start. You can leave optional fields blank and update them later.
+                Version, status, player counts, max players and uptime are set by the site team for now;
+                automated server querying is planned for later and is not live yet.
               </p>
               <div className="mt-4 text-xs text-base-content/55">
                 Questions about listing or vote rewards? Email{" "}
