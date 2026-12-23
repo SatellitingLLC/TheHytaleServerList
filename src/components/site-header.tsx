@@ -91,7 +91,12 @@ function AccountAvatar({
   );
 }
 
-export function SiteHeader() {
+export type HeaderLatestPost = {
+  excerpt: string;
+  href: string;
+};
+
+export function SiteHeader({ latestPost = null }: { latestPost?: HeaderLatestPost | null }) {
   const pathname = usePathname();
   const { session, signOut } = useAuth();
   const headerRef = useRef<HTMLElement>(null);
@@ -101,6 +106,7 @@ export function SiteHeader() {
   const closeMobile = () => setMobileOpen(false);
   const displayName = session?.profile?.display_name || session?.profile?.username || session?.user.email || "Account";
   const avatarUrl = session?.profile?.avatar_url ?? null;
+  const announcement = latestPost?.excerpt.trim() ? latestPost : null;
 
   // Close any open dropdown when pressing outside it. Clicks inside a dropdown
   // (including its summary) are left to native <details> toggling / link clicks.
@@ -169,22 +175,27 @@ export function SiteHeader() {
 
   return (
     <header ref={headerRef} className="sticky top-0 z-50">
-      <div className="announce-bar">
-        <div className="section-shell flex h-9 items-center justify-between gap-4 text-[11px] font-semibold sm:text-xs">
-          <p className="flex min-w-0 items-center gap-2">
-            <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--brand-gold-soft)]" aria-hidden="true" />
-            <span className="truncate">
-              Hytale Update 5 is out. Here&apos;s what changed for servers and creators.
-            </span>
-          </p>
-          <Link
-            href="/blog/4/hytale-update-5-full-release-breakdown"
-            className="hidden shrink-0 items-center gap-1 whitespace-nowrap font-bold underline-offset-4 transition hover:underline sm:inline-flex"
-          >
-            Read the breakdown <ExternalLink className="h-3 w-3" aria-hidden="true" />
-          </Link>
+      {announcement && (
+        <div className="announce-bar">
+          <div className="section-shell flex h-9 items-center justify-between gap-4 text-[11px] font-semibold sm:text-xs">
+            <p className="flex min-w-0 items-center gap-2">
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--brand-gold-soft)]" aria-hidden="true" />
+              <Link
+                href={announcement.href}
+                className="min-w-0 truncate underline-offset-4 transition hover:underline"
+              >
+                {announcement.excerpt}
+              </Link>
+            </p>
+            <Link
+              href={announcement.href}
+              className="hidden shrink-0 items-center gap-1 whitespace-nowrap font-bold underline-offset-4 transition hover:underline sm:inline-flex"
+            >
+              Read the article <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="glass-nav">
         <div className="section-shell flex h-[4.25rem] items-center justify-between gap-3">
@@ -404,7 +415,10 @@ export function SiteHeader() {
         <div
           ref={mobileMenuRef}
           id="mobile-menu"
-          className="thin-scroll absolute inset-x-0 top-full max-h-[calc(100vh-6.5rem)] overflow-y-auto border-b border-base-content/10 bg-base-100/98 shadow-2xl backdrop-blur-xl lg:hidden"
+          className={cn(
+            "thin-scroll absolute inset-x-0 top-full overflow-y-auto border-b border-base-content/10 bg-base-100/98 shadow-2xl backdrop-blur-xl lg:hidden",
+            announcement ? "max-h-[calc(100vh-6.5rem)]" : "max-h-[calc(100vh-4.25rem)]",
+          )}
         >
           <div className="section-shell space-y-5 py-5">
             <Link

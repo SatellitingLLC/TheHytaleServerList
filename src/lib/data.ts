@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -468,6 +469,32 @@ export async function getPublishedPostRefs(): Promise<Pick<PostRow, "post_number
   if (error) throw createDataLoadError(`Could not load posts: ${error.message}`, error);
   return (data ?? []) as Pick<PostRow, "post_number" | "slug">[];
 }
+
+export type LatestPublishedPost = Pick<PostRow, "post_number" | "slug" | "excerpt">;
+
+async function loadLatestPublishedPost(): Promise<LatestPublishedPost | null> {
+  const supabase = createPublicClient();
+  const { data, error } = await supabase
+    .from("posts")
+    .select("post_number, slug, excerpt")
+    .eq("published", true)
+    .order("published_at", { ascending: false })
+    .order("post_number", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw createDataLoadError(`Could not load latest post: ${error.message}`, error);
+  return (data as LatestPublishedPost | null) ?? null;
+}
+
+/**
+ * Newest published article for the global header announcement bar.
+ * Cached indefinitely under the "posts" tag; mutations revalidate it on demand.
+ */
+export const getLatestPublishedPost = unstable_cache(loadLatestPublishedPost, ["latest-published-post"], {
+  tags: ["posts"],
+  revalidate: false,
+});
 
 export const getPostByNumber = cache(async (postNumber: number): Promise<PostRow | null> => {
   const supabase = createPublicClient();
