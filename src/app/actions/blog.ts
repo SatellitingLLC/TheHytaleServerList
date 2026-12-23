@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth";
@@ -88,6 +88,8 @@ export async function savePostAction(_prev: ActionState, formData: FormData): Pr
     saved = data;
   }
 
+  revalidatePath("/", "layout");
+  revalidateTag("posts", { expire: 0 });
   revalidatePath("/");
   revalidatePath("/blog");
   if (saved) {
@@ -108,6 +110,8 @@ export async function deletePostAction(formData: FormData): Promise<void> {
   const supabase = await createClient();
   await supabase.from("posts").delete().eq("id", id);
 
+  revalidatePath("/", "layout");
+  revalidateTag("posts", { expire: 0 });
   revalidatePath("/");
   revalidatePath("/blog");
   if (number) {

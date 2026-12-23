@@ -6,7 +6,9 @@ import { AuthProvider } from "@/components/auth-provider";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ThemePicker } from "@/components/theme-picker";
+import { getLatestPublishedPost } from "@/lib/data";
 import { getSiteUrl } from "@/lib/supabase/env";
+import { postPath } from "@/lib/utils";
 import {
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -91,7 +93,21 @@ const LIGHT_THEME_JS = JSON.stringify(SYSTEM_THEME_MAP.light);
 // Runs before first paint so the stored or system theme is applied without a flash.
 const THEME_BOOTSTRAP = `(function(){function sys(){return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?${DARK_THEME_JS}:${LIGHT_THEME_JS};}try{var s=localStorage.getItem(${THEME_STORAGE_KEY_JS});var t=(s&&s!=='system')?s:sys();document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme',sys());}})();`;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  let latestPost: { excerpt: string; href: string } | null = null;
+  try {
+    const post = await getLatestPublishedPost();
+    const excerpt = post?.excerpt?.trim();
+    if (post && excerpt) {
+      latestPost = { excerpt, href: postPath(post) };
+    }
+  } catch (error) {
+    console.error(
+      "Could not load latest blog post for header announcement:",
+      error instanceof Error ? error.message : error,
+    );
+  }
+
   return (
     <html
       lang="en"
@@ -109,7 +125,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="page-aurora" aria-hidden="true" />
         <AuthProvider>
           <div className="flex min-h-screen flex-col">
-            <SiteHeader />
+            <SiteHeader latestPost={latestPost} />
             <main id="main-content" tabIndex={-1} className="flex-1">
               {children}
             </main>
