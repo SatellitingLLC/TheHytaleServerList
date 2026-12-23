@@ -21,7 +21,7 @@ export const dynamic = "force-static";
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "How The Hytale Server List works: why we built the directory, how server listings are reviewed, how player votes and rankings work, and how to contact the team.",
+    "How The Hytale Server List works: why we built the directory, how server listings are managed, how player votes and rankings work, and how to contact the team.",
 };
 
 const VALUES = [
@@ -53,7 +53,7 @@ export default function AboutPage() {
       <PageHero
         eyebrow="About us"
         title="Why we built The Hytale Server List"
-        description="We built The Hytale Server List so players can browse Hytale communities, compare server details, and find somewhere to play without searching through dozens of unrelated websites. Every server is reviewed by our team before it is published. Rankings are based on player votes, and any sponsored placements are clearly identified."
+        description="We built The Hytale Server List so players can browse Hytale communities, compare server details, and find somewhere to play without searching through dozens of unrelated websites. Server owners add and manage their own listings, while site admins can step in when one breaks the rules. Rankings are based on player votes, and any sponsored placements are clearly identified."
         crumbs={[{ label: "Home", href: "/" }, { label: "About" }]}
         aside={
           <div className="surface flex items-center gap-4 rounded-3xl p-4 pr-6">
@@ -83,10 +83,11 @@ export default function AboutPage() {
                   which communities were still active.
                 </p>
                 <p>
-                  We built The Hytale Server List to fix that. We&apos;re a small, independent team,
-                  and we maintain the directory ourselves: servers are added and updated by admins,
-                  not scraped from other sites. We list fewer servers than some directories, but each
-                  one is checked by hand.
+                  We built The Hytale Server List to fix that. We&apos;re a small, independent team.
+                  Server owners add and manage their own listings, and we step in to edit or remove
+                  ones that break the rules instead of scraping other sites. We list fewer servers
+                  than some directories, but listings come from real accounts and can be updated when
+                  details change.
                 </p>
               </div>
               <div className="mt-6 flex flex-wrap gap-2.5">
@@ -108,8 +109,8 @@ export default function AboutPage() {
                 },
                 {
                   icon: ShieldCheck,
-                  title: "How listings are reviewed",
-                  text: "Before a server appears in the directory, our team reviews the submission. Site administrators add, edit, and remove listings; details like status, player counts, version, and uptime come from admin-maintained listing updates, not live server queries or plugin checks. Player accounts can vote, save favourites, and write reviews, but can't change server pages, articles, or the media library.",
+                  title: "How listings are managed",
+                  text: "Server owners add and manage their own listings from Manage servers, and new listings go live immediately. Site administrators can edit, unpublish, or remove listings that break the rules. Details like status, player counts, version, and uptime are listing snapshots updated by owners or admins, not live server queries or plugin checks.",
                 },
                 {
                   icon: Scale,
@@ -155,14 +156,16 @@ export default function AboutPage() {
               <p className="eyebrow mb-2">Get in touch</p>
               <h2 className="font-display text-2xl font-extrabold sm:text-3xl">Contact the team</h2>
               <p className="mt-3 max-w-2xl text-sm leading-relaxed text-base-content/65">
-                Want your server listed, spotted a mistake, found a security issue, or interested in
-                partnering with us? We read every email. For listing requests, include your server
-                name, address, version, country, tagline, tags, and links to artwork.
+                Want to list your server? Add it yourself from the{" "}
+                <Link href="/your-server" className="font-bold text-primary hover:underline">
+                  List Your Server page
+                </Link>
+                . For corrections, security issues, or partnerships, email us.
               </p>
               <div className="mt-5 flex flex-wrap gap-2.5">
                 <a
                   href={`mailto:${SUBMISSIONS_EMAIL}`}
-                  title="Server listing submissions"
+                  title="Listing corrections"
                   className="btn btn-primary rounded-xl gap-2 font-bold"
                 >
                   <Mail className="h-4 w-4" aria-hidden="true" /> {SUBMISSIONS_EMAIL}

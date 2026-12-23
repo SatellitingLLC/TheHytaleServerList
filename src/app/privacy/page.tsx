@@ -26,10 +26,10 @@ If you create an account, authentication is handled by **Supabase Auth**. We sto
 When you write a review, we store the review text, rating, your profile reference and timestamps. When you save a favourite server, we store the link between your account and that server. Reviews are public; favourites are visible only to you and administrators.
 
 ### Votes
-Voting does not require an account. When you vote, we store the Hytale username you enter, the server you voted for, the time of the vote and a one-way HMAC fingerprint derived from your network address (IP address) using a server-side secret pepper. We use this fingerprint solely to enforce the once-per-24-hours per-server voting limit and to detect abuse. We do not store your raw IP address in the application database. If the server owner has enabled native Votifier vote rewards, the username you entered, a network address (your IP address, or the placeholder 127.0.0.1 when no trusted proxy address is available) and the vote timestamp are sent to that server's Votifier listener as part of the Votifier protocol; delivery attempts are logged in an admin-only audit table.
+Voting does not require an account. When you vote, we store the Hytale username you enter, the server you voted for, the time of the vote and a one-way HMAC fingerprint derived from your network address (IP address) using a server-side secret pepper. We use this fingerprint solely to enforce the once-per-24-hours per-server voting limit and to detect abuse. We do not store your raw IP address in the application database. If native Votifier vote rewards are enabled for the server, the username you entered, a network address (your IP address, or the placeholder 127.0.0.1 when no trusted proxy address is available) and the vote timestamp are sent to that server's Votifier listener as part of the Votifier protocol; delivery attempts are logged in an admin-only audit table.
 
 ### Server listings
-If you submit a server for listing, we process the details you send us (server name, address, description, links, artwork and contact email) to evaluate and publish the listing. Listings are managed by site administrators.
+If you add or manage a server listing, we store the details you submit (server name, address, description, links, artwork and a reference to your account) to publish and maintain the listing. If you configure vote rewards, we also store your Votifier settings (listener host, port, protocol and V2 token or V1 RSA public key) and a per-server API key privately; these are used to deliver votes or authenticate API requests and are not shown publicly. Listings are public and can be edited or removed by the account that added them, or edited, unpublished or removed by site administrators.
 
 ### Technical data
 Our hosting and database providers may process standard server log data (such as IP address, browser type, requested pages and timestamps) for security and reliability. This site does not run third-party advertising trackers or analytics scripts.
@@ -47,13 +47,13 @@ Where applicable law (such as the GDPR) requires a legal basis, we rely on: perf
 
 ## 5. Sharing and processors
 
-We use **Supabase** to provide database, authentication and file storage services. Supabase processes data on our behalf and may store it in the region chosen for our project. If you self-host this project, your data is stored in the Supabase instance you configure. Public reviews, usernames and server listings are visible to everyone. Votes may be pushed to a server owner's Votifier listener when that server has enabled Votifier vote rewards, or exposed to server owners through the optional vote-rewards API, as described in the Votes section above.
+We use **Supabase** to provide database, authentication and file storage services. Supabase processes data on our behalf and may store it in the region chosen for our project. If you self-host this project, your data is stored in the Supabase instance you configure. Public reviews, usernames and server listings are visible to everyone. Votes may be pushed to a server owner's Votifier listener when Votifier vote rewards are enabled for that server, or exposed to server owners through the optional vote-rewards API, as described in the Votes section above.
 
 We may disclose information if required by law or to protect the rights, safety and security of our users and the site.
 
 ## 6. Retention
 
-Account data is kept while your account exists. Reviews are kept until you or an administrator delete them. Vote records (including the hashed network-address fingerprint) are retained for ranking, reporting and abuse-prevention purposes. Listing submissions are kept for as long as needed to manage the listing. You may ask us to delete your account and associated personal data by emailing [${SITE_EMAIL}](mailto:${SITE_EMAIL}).
+Account data is kept while your account exists. Reviews are kept until you or an administrator delete them. Vote records (including the hashed network-address fingerprint) are retained for ranking, reporting and abuse-prevention purposes. Listing details are kept for as long as the listing exists. You may ask us to delete your account and associated personal data by emailing [${SITE_EMAIL}](mailto:${SITE_EMAIL}).
 
 ## 7. Your rights
 

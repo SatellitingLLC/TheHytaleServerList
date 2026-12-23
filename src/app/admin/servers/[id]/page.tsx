@@ -15,7 +15,7 @@ export default async function EditServerPage({ params }: { params: Promise<{ id:
     <div>
       <AdminPageHeader
         title={`Edit ${server.name}`}
-        description="Update listing details, media, tags, live stats and visibility. Changes are public as soon as you save."
+        description="Update listing details, media, tags, listing snapshots and visibility. Changes are public as soon as you save."
       />
       <ServerForm server={server} />
     </div>

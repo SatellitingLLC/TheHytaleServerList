@@ -16,7 +16,7 @@ export default async function AdminUsersPage() {
     <div>
       <AdminPageHeader
         title="Users & roles"
-        description="Accounts are created through Supabase Auth. Promote trusted team members to administrators to let them manage servers, blog posts and media."
+        description="Accounts are created through Supabase Auth. Promote trusted team members to administrators to let them moderate all servers, blog posts and media."
       />
 
       <div className="surface-soft mb-5 flex flex-col gap-3 rounded-2xl p-4 text-xs leading-relaxed text-base-content/62 sm:flex-row sm:items-center sm:justify-between">
@@ -24,8 +24,9 @@ export default async function AdminUsersPage() {
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           <span>
             <b className="text-base-content">{adminCount} administrator{adminCount === 1 ? "" : "s"}</b> ·{" "}
-            {profiles.length} registered account{profiles.length === 1 ? "" : "s"}. Administrators are the only accounts
-            that can author blog articles, manage the media kit or add/edit servers. You cannot demote your own account.
+            {profiles.length} registered account{profiles.length === 1 ? "" : "s"}. Members can add and manage their
+            own server listings; administrators moderate all servers, author blog articles and manage the media kit.
+            You cannot demote your own account.
           </span>
         </p>
       </div>

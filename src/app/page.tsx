@@ -47,7 +47,7 @@ export const metadata: Metadata = {
 const FAQS = [
   {
     q: "What is a Hytale server list and how does it work?",
-    a: "A Hytale server list is a directory of multiplayer servers you can browse and compare in one place. The Hytale Server List groups servers by gamemode, country, version and tag, and shows each listing's monthly votes, reviews and player counts. Status and player counts come from admin-maintained listing snapshots rather than live server pings, so treat them as a guide instead of a real-time reading. When you find a server you like, copy its address from the listing and add it in Hytale's Servers tab.",
+    a: "A Hytale server list is a directory of multiplayer servers you can browse and compare in one place. The Hytale Server List groups servers by gamemode, country, version and tag, and shows each listing's monthly votes, reviews and player counts. Status and player counts are listing snapshots updated by server owners or admins rather than live server pings, so treat them as a guide instead of a real-time reading. When you find a server you like, copy its address from the listing and add it in Hytale's Servers tab.",
   },
   {
     q: "How are servers ranked?",
@@ -55,7 +55,7 @@ const FAQS = [
   },
   {
     q: "How often can I vote for a server?",
-    a: "You can vote once every 24 hours per server. You only need to enter your Hytale username — no account is required. If the server owner has set up native Votifier push or our optional HTTP pull/claim API, your vote can trigger an in-game reward on their server.",
+    a: "You can vote once every 24 hours per server. You only need to enter your Hytale username — no account is required. If native Votifier push or our optional HTTP pull/claim API is set up for the server, your vote can trigger an in-game reward on their server.",
   },
   {
     q: "Are Hytale servers free to join?",
@@ -67,7 +67,7 @@ const FAQS = [
   },
   {
     q: "Can I list my own Hytale server?",
-    a: "Yes. Send your server details through the List Your Server page and we'll review them before publishing. Listing is free.",
+    a: "Yes. Create a free account, open Manage servers and add your server. The listing goes live immediately, is free, and you can edit or remove it at any time.",
   },
   {
     q: "Is The Hytale Server List affiliated with Hytale?",
@@ -247,8 +247,9 @@ export default async function HomePage() {
                   Hytale servers in one place.
                 </h2>
                 <p className="mt-3 max-w-xs text-sm leading-relaxed text-base-content/65">
-                  Browse by gamemode, version and country. Monthly rankings come from player votes,
-                  and every listing is reviewed before it goes live.
+                  Browse by gamemode, version and country. Monthly rankings come from player votes.
+                  Server owners add and manage their own listings, and admins can remove ones that
+                  break the rules.
                 </p>
               </div>
             </div>
@@ -276,7 +277,7 @@ export default async function HomePage() {
         }
         empty={{
           title: "No servers listed yet",
-          description: "New listings appear here once our team has reviewed and published them.",
+          description: "New listings appear here as soon as server owners publish them.",
         }}
         footer={
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-base-content/10 bg-base-200/40 px-5 py-4">
@@ -640,9 +641,8 @@ export default async function HomePage() {
                 List your Hytale server
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/70 sm:text-base">
-                Send us your server details and we&apos;ll review them before publishing.
-                Listing is free, and every listing gets its own page with your banner, icon,
-                description, tags and vote count.
+                Add your server yourself from the List Your Server page. It goes live immediately,
+                listing is free, and you can edit or remove it any time.
               </p>
               <div className="mt-6 flex flex-wrap gap-2.5">
                 <Link href="/your-server" className="btn rounded-xl border-0 bg-[var(--brand-gold)] font-bold text-[#2a1a05] hover:bg-[var(--brand-gold-soft)]">
