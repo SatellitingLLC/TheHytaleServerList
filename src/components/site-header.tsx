@@ -380,7 +380,7 @@ export function SiteHeader() {
               </Link>
             )}
 
-            <Link href="/your-server" className="btn btn-primary btn-sm hidden rounded-xl font-bold shadow-[0_10px_24px_-12px_var(--color-primary)] md:inline-flex">
+            <Link href="/manage/servers/add" className="btn btn-primary btn-sm hidden rounded-xl font-bold shadow-[0_10px_24px_-12px_var(--color-primary)] md:inline-flex">
               <PlusCircle className="h-4 w-4" aria-hidden="true" /> Add your server
             </Link>
 
@@ -420,7 +420,7 @@ export function SiteHeader() {
               <Link href="/servers" onClick={closeMobile} className="btn btn-primary rounded-xl">
                 Browse servers
               </Link>
-              <Link href="/your-server" onClick={closeMobile} className="btn btn-outline rounded-xl">
+              <Link href="/manage/servers/add" onClick={closeMobile} className="btn btn-outline rounded-xl">
                 Add your server
               </Link>
             </div>

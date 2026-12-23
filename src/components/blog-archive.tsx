@@ -267,7 +267,7 @@ export function BlogArchive({ posts }: { posts: PostRow[] }) {
               <div>
                 <h2 className="font-display text-lg font-extrabold">How this site works</h2>
                 <p className="mt-1 max-w-2xl text-sm leading-relaxed text-base-content/65">
-                  Read how server listings are reviewed, how rankings work, and how we handle sponsored
+                  Read how server listings are added and managed, how rankings work, and how we handle sponsored
                   placements.
                 </p>
               </div>

@@ -42,22 +42,22 @@ export function SiteFooter() {
           <div className="lg:col-span-4">
             <BrandLogo />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-base-content/65">
-              A directory of Hytale multiplayer servers maintained by a small team. Browse listings
-              by gamemode, version and country, compare votes and reviews, and vote for the servers
-              you play on.
+              A community-run directory of Hytale multiplayer servers. Server owners add and manage
+              their own listings, while a small team moderates the directory. Browse by gamemode,
+              version and country, compare votes and reviews, and vote for the servers you play on.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               <span className="chip">
                 <Sparkles className="h-3.5 w-3.5 text-[var(--brand-gold)]" aria-hidden="true" /> Independent fan directory
               </span>
               <span className="chip">
-                <ShieldCheck className="h-3.5 w-3.5 text-[var(--brand-teal)]" aria-hidden="true" /> Admin-reviewed listings
+                <ShieldCheck className="h-3.5 w-3.5 text-[var(--brand-teal)]" aria-hidden="true" /> Owner-managed listings
               </span>
             </div>
             <div className="mt-6 space-y-2 text-sm">
               <a href={`mailto:${SUBMISSIONS_EMAIL}`} className="flex items-center gap-2 text-base-content/70 transition hover:text-primary">
                 <Mail className="h-4 w-4" aria-hidden="true" />
-                <span>Submit a server: {SUBMISSIONS_EMAIL}</span>
+                <span>Listing corrections: {SUBMISSIONS_EMAIL}</span>
               </a>
               <a href={`mailto:${SITE_EMAIL}`} className="flex items-center gap-2 text-base-content/70 transition hover:text-primary">
                 <Mail className="h-4 w-4" aria-hidden="true" />

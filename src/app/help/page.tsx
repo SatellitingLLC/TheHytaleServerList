@@ -12,7 +12,7 @@ import {
   Zap,
 } from "lucide-react";
 import { PageHero } from "@/components/ui";
-import { SITE_EMAIL, SUBMISSIONS_EMAIL } from "@/lib/constants";
+import { SITE_EMAIL } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Help & FAQ",
@@ -37,7 +37,7 @@ const SECTIONS = [
       },
       {
         q: "Do I need an account to use the site?",
-        a: "No. You can browse, search and vote for servers without an account. A free account lets you save favourite servers, leave reviews and manage your profile.",
+        a: "No. You can browse, search and vote for servers without an account. A free account lets you save favourite servers, leave reviews, add and manage your own server listings, and manage your profile.",
       },
       {
         q: "Why can't I connect to a server?",
@@ -97,19 +97,19 @@ const SECTIONS = [
         a: (
           <>
             Install a Votifier-compatible listener mod on your server and open its TCP port (8192 by
-            default). Then ask the admin team to enable Votifier vote push for your listing under
-            Admin → Servers → [server] → Votifier vote push, giving them your public hostname or IP,
-            port and protocol. For V2, use a token of 16–512 printable ASCII characters with no
-            spaces and add it under the key{" "}
+            default). Sign in, open Manage servers and click Edit next to your listing. In the
+            Votifier vote push section, enable push, enter your listener&apos;s public hostname or IP,
+            port and protocol, and save. For V2, use a token of 16–512 printable ASCII characters with
+            no spaces and add the same token under the key{" "}
             <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">
               The Hytale Server List
             </code>{" "}
-            in your listener config; send the same token to the admin team so they can save it in
-            Admin. For V1, send the admin team the RSA public key from your listener&apos;s{" "}
+            in your listener config. For V1, paste the RSA public key from your listener&apos;s{" "}
             <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">
               rsa/public.key
             </code>{" "}
-            file. Votes are pushed once and never block or fail the vote itself. The{" "}
+            file into the V1 RSA public key field. Votes are pushed once and never block or fail the
+            vote itself. The{" "}
             <Link href="/votifier-setup" className="font-bold text-primary hover:underline">
               Votifier setup guide
             </Link>{" "}
@@ -135,23 +135,32 @@ const SECTIONS = [
     faqs: [
       {
         q: "How do I get my server listed?",
-        a: `Listings are curated by the admin team. Email ${SUBMISSIONS_EMAIL} with your server name, address, version, country, tagline, description, tags, banner and icon. We review each submission before publishing it. Listing is free.`,
+        a: (
+          <>
+            Create a free account, sign in, and open{" "}
+            <Link href="/manage/servers/add" className="font-bold text-primary hover:underline">
+              Manage servers → Add a server
+            </Link>{" "}
+            (also linked from the List Your Server page). Fill in your server details (up to 5
+            gamemodes or tags) and publish; the listing goes live immediately. Listing is free.
+          </>
+        ),
       },
       {
         q: "Can I manage my own listing?",
-        a: "Listings are managed by site administrators, not by player accounts. Email the admin team with any changes and we will apply them. Administrators can sign in and edit servers from the admin dashboard.",
+        a: "Yes. Sign in and open Manage servers to edit or remove listings you added. Changes go live as soon as you save them. Site administrators can still edit, unpublish or remove any listing that breaks the rules.",
       },
       {
         q: "How are player counts and status updated?",
-        a: "Server status, player counts, version and uptime are updated by the admin team when a listing is reviewed or edited. They are snapshots rather than live server pings, so they can lag behind during peak hours or restarts. Check in-game or in the community's Discord before connecting.",
+        a: "Listing owners can update status, player counts, version and uptime from Manage servers, and site admins can also edit listings. These are listing snapshots rather than live server pings, so they can lag behind during peak hours or restarts. Check in-game or in the community's Discord before connecting.",
       },
       {
         q: "Which query plugins are supported?",
-        a: "The directory does not query game servers directly, so plugins such as HyQuery, One Query or a Nitrado WebServer + Query setup do not feed live numbers into your listing. You can mention your setup in your listing request for context, but the numbers shown come from the listing snapshot.",
+        a: "The directory does not query game servers directly, so plugins such as HyQuery, One Query or a Nitrado WebServer + Query setup do not feed live numbers into your listing. You can mention your setup in your listing description for context, but the numbers shown come from the listing snapshot.",
       },
       {
         q: "How does uptime tracking work?",
-        a: "Uptime is a percentage the admin team records as part of the listing snapshot. It is not measured automatically over time and may be out of date. Servers that stay offline for long periods may be unpublished or removed to keep the directory useful for players.",
+        a: "Uptime is a percentage recorded on the listing by the server owner or an admin as part of the listing snapshot. It is not measured automatically over time and may be out of date. Servers that stay offline for long periods may be unpublished or removed to keep the directory useful for players.",
       },
       {
         q: "How do I get or change my server's API key?",
@@ -159,9 +168,9 @@ const SECTIONS = [
           <>
             Each server has its own API key, used by the optional HTTP pull/claim API to check and
             claim votes and to fetch voter lists and reports. Native Votifier push uses the Votifier
-            settings in Admin instead and does not need the key. Administrators can view the key
-            under Admin → Servers → [server] → Server API key; ask the admin team if you need it. If
-            a key is exposed, contact the admin team to have it replaced. See the{" "}
+            section in your listing editor instead and does not need the key. Open Manage servers →
+            Edit listing to view and copy your server&apos;s API key. If a key is exposed, contact the
+            admin team to have it replaced. See the{" "}
             <Link href="/help/api" className="font-bold text-primary hover:underline">
               API documentation
             </Link>{" "}
@@ -288,13 +297,13 @@ export default function HelpPage() {
               <p className="eyebrow mb-1.5">Still stuck?</p>
               <h2 className="font-display text-lg font-extrabold">Contact the admin team</h2>
               <p className="mt-2 text-sm leading-relaxed text-base-content/62">
-                Email the admin team for listing changes, API keys, reports or anything else.
-                Include your server details for listing requests.
+                Email the admin team for reports, corrections or anything else. You can configure
+                Votifier and view your API key yourself from Manage servers.
               </p>
               <a href={`mailto:${SITE_EMAIL}`} className="btn btn-primary btn-sm mt-4 w-full rounded-xl gap-2 font-bold">
                 <Mail className="h-4 w-4" aria-hidden="true" /> {SITE_EMAIL}
               </a>
-              <p className="mt-2 text-center text-[11px] text-base-content/45">Typical response time: 1–2 business days.</p>
+              <p className="mt-2 text-center text-[11px] text-base-content/45">We&apos;re a small volunteer team and reply as soon as we can.</p>
             </div>
           </aside>
         </div>

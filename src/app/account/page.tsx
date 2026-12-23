@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   LogOut,
   MessageSquare,
+  Server,
   ShieldCheck,
   UserRound,
 } from "lucide-react";
@@ -22,7 +23,7 @@ import { firstParam, type RawSearchParams } from "@/lib/search-params";
 
 export const metadata: Metadata = {
   title: "My Account",
-  description: "Manage your Hytale Server List profile, saved servers and reviews — write, delete or rewrite your reviews at any time.",
+  description: "Manage your Hytale Server List profile, server listings, saved servers and reviews — add, edit or remove your own listings, and write, delete or rewrite your reviews at any time.",
 };
 
 export default async function AccountPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
@@ -47,7 +48,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             Welcome back, <span className="text-gradient">{displayName.split(" ")[0]}</span>
           </>
         }
-        description="Manage your profile, revisit the servers you saved and write, delete or rewrite the reviews you have shared with the community."
+        description="Manage your profile, your server listings, saved favourites and reviews."
         crumbs={[{ label: "Home", href: "/" }, { label: "Account" }]}
       />
 
@@ -63,7 +64,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
                 The admin area is restricted to administrators. Your account does not have permission to
-                manage servers, blog posts or media.
+                manage all server listings, blog posts or media. You can still add and manage your own
+                listings from Manage servers.
               </span>
             </div>
           )}
@@ -128,6 +130,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                     <LayoutDashboard className="h-4 w-4" aria-hidden="true" /> Admin dashboard
                   </Link>
                 )}
+                <Link href="/manage/servers" className="btn btn-outline btn-sm w-full rounded-xl gap-2 font-bold">
+                  <Server className="h-4 w-4" aria-hidden="true" /> Manage my servers
+                </Link>
                 <Link href="/servers" className="btn btn-outline btn-sm w-full rounded-xl font-bold">
                   Browse servers
                 </Link>

@@ -118,7 +118,7 @@ const SETUP_STEPS = [
   {
     n: "05",
     title: "Test before you open",
-    text: "Join the server yourself from another network if you can, then invite a few players to test latency and performance at the same time. Check that backups are running and that you know how to restore one. Once that works, open your community hub and submit your listing.",
+    text: "Join the server yourself from another network if you can, then invite a few players to test latency and performance at the same time. Check that backups are running and that you know how to restore one. Once that works, add your listing from the List Your Server page.",
   },
 ];
 
@@ -189,7 +189,7 @@ export default function HostingPage() {
                   "Get the server running: Java 25, server files, UDP port 5520 and authentication",
                   "Set up automatic backups and restore one before you invite anyone",
                   "Open a Discord or community hub and add the link to your listing",
-                  "Submit your server to the directory",
+                  "Add your server to the directory yourself",
                   "Ask your first players to vote and review",
                 ].map((item, index) => (
                   <li key={item} className="flex items-start gap-2.5">
@@ -290,10 +290,9 @@ export default function HostingPage() {
               <div>
                 <h2 className="font-display text-xl font-extrabold">Server is live? Get it listed.</h2>
                 <p className="mt-1 max-w-2xl text-sm leading-relaxed text-base-content/65">
-                  Listings are free and reviewed by our team, usually within a couple of days.
-                  Browse the directory to see how other communities present themselves, then send us your
-                  server address, description, tags, banner and icon. We check that the server is online
-                  and the details are accurate before publishing.
+                  Listings are free and self-service. Browse the directory to see how other communities
+                  present themselves, then add your server address, description, tags, banner and icon
+                  yourself — it goes live immediately and you can edit it at any time.
                 </p>
               </div>
             </div>

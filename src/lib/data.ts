@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createPublicClient } from "@/lib/supabase/public";
 import { createDataLoadError } from "@/lib/error-classification";
 import { SERVER_PAGE_SIZE, type ServerSort } from "@/lib/constants";
@@ -169,6 +170,51 @@ export async function getAdminServerById(id: string): Promise<AdminServer | null
   if (votifierError) {
     throw createDataLoadError(`Could not load server Votifier config: ${votifierError.message}`, votifierError);
   }
+  return {
+    ...(data as ServerRow),
+    api_key: (keyRow as { api_key: string } | null)?.api_key ?? null,
+    votifier_config: (votifierConfig as ServerVotifierConfigRow | null) ?? null,
+  };
+}
+
+export async function getOwnedServers(userId: string): Promise<ServerPublic[]> {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("servers")
+    .select("*")
+    .eq("owner_id", userId)
+    .order("created_at", { ascending: false });
+  if (error) throw createDataLoadError(`Could not load your servers: ${error.message}`, error);
+  return ((data ?? []) as ServerRow[]).map(stripServerSecret);
+}
+
+export async function getOwnedServerById(userId: string, id: string): Promise<AdminServer | null> {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("servers")
+    .select("*")
+    .eq("id", id)
+    .eq("owner_id", userId)
+    .maybeSingle();
+  if (error) throw createDataLoadError(`Could not load your server: ${error.message}`, error);
+  if (!data) return null;
+
+  const { data: keyRow, error: keyError } = await supabase
+    .from("server_api_keys")
+    .select("api_key")
+    .eq("server_id", id)
+    .maybeSingle();
+  if (keyError) throw createDataLoadError(`Could not load your server API key: ${keyError.message}`, keyError);
+
+  const { data: votifierConfig, error: votifierError } = await supabase
+    .from("server_votifier_configs")
+    .select("*")
+    .eq("server_id", id)
+    .maybeSingle();
+  if (votifierError) {
+    throw createDataLoadError(`Could not load your server Votifier config: ${votifierError.message}`, votifierError);
+  }
+
   return {
     ...(data as ServerRow),
     api_key: (keyRow as { api_key: string } | null)?.api_key ?? null,

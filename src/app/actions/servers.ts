@@ -17,14 +17,8 @@ import {
 import { slugify, serverPath } from "@/lib/utils";
 import { isHttpUrl, isSafeImageRef } from "@/lib/validation";
 import { deliverVotifierVote } from "@/lib/votifier-delivery";
-import {
-  normalizeVoterAddress,
-  normalizeVotifierHost,
-  normalizeVotifierToken,
-  parseVotifierPort,
-  validateVotifierPublicKey,
-  VotifierError,
-} from "@/lib/votifier";
+import { normalizeVoterAddress } from "@/lib/votifier";
+import { parseVotifierForm } from "@/lib/votifier-form";
 import type { ActionState } from "@/lib/types";
 
 const ALLOWED_TAGS = new Set([...GAMEMODES.map((g) => g.slug), ...EXTRA_TAGS.map((t) => t.slug)]);
@@ -253,93 +247,6 @@ export async function incrementServerViewAction(slug: string): Promise<void> {
 /* Admin: server create / update / delete                                     */
 /* -------------------------------------------------------------------------- */
 
-type VotifierFormConfig = {
-  enabled: boolean;
-  protocol: "v1" | "v2";
-  host: string | null;
-  port: number;
-  token: string | null;
-  publicKey: string | null;
-};
-
-function parseVotifierForm(
-  formData: FormData,
-):
-  | { ok: true; value: VotifierFormConfig }
-  | { ok: false; error: string; fieldErrors: Record<string, string> } {
-  const enabled = formData.get("votifier_enabled") === "on";
-  const rawProtocol = String(formData.get("votifier_protocol") ?? "v2").trim().toLowerCase();
-  const fieldErrors: Record<string, string> = {};
-
-  let protocol: "v1" | "v2" | null = null;
-  if (rawProtocol === "v1" || rawProtocol === "v2") {
-    protocol = rawProtocol;
-  } else {
-    fieldErrors.votifier_protocol = "Choose Votifier V2 (recommended) or V1 (legacy).";
-  }
-
-  const rawHost = String(formData.get("votifier_host") ?? "").trim();
-  let host: string | null = null;
-  if (rawHost) {
-    try {
-      host = normalizeVotifierHost(rawHost);
-    } catch (error) {
-      fieldErrors.votifier_host =
-        error instanceof VotifierError ? error.message : "Enter a valid hostname or IP address.";
-    }
-  } else if (enabled) {
-    fieldErrors.votifier_host = "Enter the public hostname or IP of your Votifier listener.";
-  }
-
-  let port = 8192;
-  try {
-    port = parseVotifierPort(String(formData.get("votifier_port") ?? "").trim());
-  } catch (error) {
-    fieldErrors.votifier_port =
-      error instanceof VotifierError ? error.message : "Port must be a whole number between 1 and 65535.";
-  }
-
-  const rawToken = String(formData.get("votifier_token") ?? "").trim();
-  let token: string | null = null;
-  if (rawToken) {
-    try {
-      token = normalizeVotifierToken(rawToken);
-    } catch (error) {
-      fieldErrors.votifier_token =
-        error instanceof VotifierError ? error.message : "Enter a valid V2 token.";
-    }
-  } else if (enabled && protocol === "v2") {
-    fieldErrors.votifier_token = "Generate or paste a V2 token (at least 16 characters).";
-  }
-
-  const rawPublicKey = String(formData.get("votifier_public_key") ?? "").trim();
-  let publicKey: string | null = null;
-  if (rawPublicKey) {
-    try {
-      publicKey = validateVotifierPublicKey(rawPublicKey);
-    } catch (error) {
-      fieldErrors.votifier_public_key =
-        error instanceof VotifierError ? error.message : "Enter a valid RSA public key.";
-    }
-  } else if (enabled && protocol === "v1") {
-    fieldErrors.votifier_public_key = "Paste the RSA public key from your listener mod (rsa/public.key).";
-  }
-
-  const firstError = Object.values(fieldErrors)[0];
-  if (!protocol || firstError) {
-    return {
-      ok: false,
-      error: firstError ?? "Check your Votifier settings.",
-      fieldErrors,
-    };
-  }
-
-  return {
-    ok: true,
-    value: { enabled, protocol, host, port, token, publicKey },
-  };
-}
-
 export async function saveServerAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const session = await requireAdmin();
   const id = String(formData.get("id") ?? "").trim();
@@ -358,7 +265,8 @@ export async function saveServerAction(_prev: ActionState, formData: FormData): 
   const tags = [...new Set(formData.getAll("tags").map(String).filter((tag) => ALLOWED_TAGS.has(tag)))];
   const playersOnline = Number(formData.get("players_online") ?? 0);
   const maxPlayers = Number(formData.get("max_players") ?? 100);
-  const uptime = Number(formData.get("uptime") ?? 100);
+  const uptimeRaw = String(formData.get("uptime") ?? "").trim();
+  const uptime = uptimeRaw === "" ? 100 : Number(uptimeRaw);
   const websiteUrl = String(formData.get("website_url") ?? "").trim();
   const discordUrl = String(formData.get("discord_url") ?? "").trim();
   const youtubeUrl = String(formData.get("youtube_url") ?? "").trim();
@@ -372,6 +280,7 @@ export async function saveServerAction(_prev: ActionState, formData: FormData): 
   const formServerNumber = /^[1-9]\d{0,9}$/.test(rawServerNumber) ? Number.parseInt(rawServerNumber, 10) : null;
 
   if (name.length < 2 || name.length > 60) return { error: "Server name must be 2–60 characters." };
+  if (slug.length > 80) return { error: "Slug must be 80 characters or fewer." };
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return { error: "Slug may only contain lowercase letters, numbers and single hyphens." };
   if (slug === "vote" || slug === "add") return { error: "The slugs \"vote\" and \"add\" are reserved. Choose a different slug." };
   if (!ip || /\s/.test(ip) || ip.length > 120) return { error: "Enter a valid hostname or IP address (no spaces)." };
@@ -386,8 +295,10 @@ export async function saveServerAction(_prev: ActionState, formData: FormData): 
   if (!VERSIONS.includes(version)) return { error: "Choose a supported Hytale version." };
   if (!["online", "offline"].includes(status)) return { error: "Status must be online or offline." };
   if (tags.length === 0) return { error: "Select at least one gamemode or tag." };
+  if (tags.length > 5) return { error: "Select up to 5 gamemodes or tags." };
   if (!Number.isFinite(playersOnline) || playersOnline < 0) return { error: "Players online must be 0 or more." };
   if (!Number.isFinite(maxPlayers) || maxPlayers < 1) return { error: "Max players must be at least 1." };
+  if (playersOnline > 100000 || maxPlayers > 100000) return { error: "Player counts cannot exceed 100,000." };
   if (playersOnline > maxPlayers) return { error: "Players online cannot exceed max players." };
   if (!Number.isFinite(uptime) || uptime < 0 || uptime > 100) return { error: "Uptime must be between 0 and 100." };
 

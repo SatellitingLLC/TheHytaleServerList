@@ -77,9 +77,9 @@ export default function VotifierSetupPage() {
               <div className="mt-5 grid gap-3 md:grid-cols-4">
                 {[
                   { n: "1", title: "Install a listener", text: "Add a Votifier-compatible mod to your Hytale server. It listens on TCP port 8192 by default." },
-                  { n: "2", title: "Admin configures push", text: "Send the admin team your listener host, port and V2 token or V1 RSA public key; a site admin enables Votifier vote push in Admin." },
+                  { n: "2", title: "Configure push in Manage servers", text: "Open Manage servers, edit your listing and enable Votifier vote push with your listener host, port and V2 token or V1 RSA public key." },
                   { n: "3", title: "Player votes", text: "The site records the vote, then pushes it to your listener after the voter submits it." },
-                  { n: "4", title: "Listener rewards", text: "Your mod grants the in-game perk. Ask a site admin to check the last delivery status if a reward doesn't arrive." },
+                  { n: "4", title: "Listener rewards", text: "Your mod grants the in-game perk. Check the last delivery status in Manage servers → Edit listing if a reward doesn't arrive." },
                 ].map((step) => (
                   <div key={step.n} className="surface-soft rounded-2xl p-4">
                     <span className="step-number !text-2xl">{step.n}</span>
@@ -197,9 +197,9 @@ export default function VotifierSetupPage() {
                   </p>
                   <p className="mt-2 text-xs leading-relaxed text-base-content/65">
                     Use V2 when your listener supports it. The token is 16–512 printable ASCII
-                    characters with no spaces; a site admin can click <b>Generate</b> in Admin →
-                    Servers → [server] → <b>Votifier vote push</b>, or paste one you supply. Add the
-                    same token to your listener config under the key{" "}
+                    characters with no spaces; click <b>Generate</b> in Manage servers → Edit listing →{" "}
+                    <b>Votifier vote push</b>, or paste one you choose. Add the same token to your
+                    listener config under the key{" "}
                     <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">The Hytale Server List</code>.
                     The token is stored privately on the site and is not sent over the wire; it keys
                     the HMAC-SHA256 signature over the challenge-bound vote payload.
@@ -221,12 +221,12 @@ export default function VotifierSetupPage() {
                     V1 — legacy RSA
                   </p>
                   <p className="mt-2 text-xs leading-relaxed text-base-content/65">
-                    Choose V1 only if your listener does not support V2. Send the admin team the full
+                    Choose V1 only if your listener does not support V2. In Manage servers → Edit
+                    listing → <b>Votifier vote push</b>, choose protocol <b>V1</b> and paste the full
                     contents of your listener mod&apos;s{" "}
                     <code className="rounded bg-base-content/8 px-1 py-0.5 font-mono text-[11px]">mods/HSL_Votifier/rsa/public.key</code>{" "}
-                    file; a site admin sets protocol <b>V1</b> and pastes it into the <b>V1 RSA public key</b>{" "}
-                    field. PEM or bare base64 is accepted; the key must be RSA 2048-bit or stronger.
-                    Never send a private key.
+                    file into the <b>V1 RSA public key</b> field. PEM or bare base64 is accepted; the
+                    key must be RSA 2048-bit or stronger. Never share a private key.
                   </p>
                   <p className="mt-3 text-xs leading-relaxed text-base-content/60">
                     V1 encrypts a newline-delimited{" "}
@@ -251,19 +251,25 @@ export default function VotifierSetupPage() {
                 </div>
               </div>
               <p className="text-sm leading-relaxed text-base-content/65">
-                Listings are managed by the site administrators. Send the admin team your
-                listener&apos;s public hostname or IP, TCP port, protocol (V2 or V1), and the V2 token
-                or V1 RSA public key. Everything below is done by site admins in Admin:
+                Once your listing is live —{" "}
+                <Link href="/your-server" className="font-bold text-primary hover:underline">
+                  add it yourself from the List Your Server page
+                </Link>{" "}
+                — sign in and open{" "}
+                <Link href="/manage/servers" className="font-bold text-primary hover:underline">
+                  Manage servers
+                </Link>
+                , choose your server and click <b>Edit</b>. In the <b>Votifier vote push</b> section:
               </p>
               <ol className="mt-4 space-y-3 text-sm leading-relaxed text-base-content/68">
                 <li className="flex items-start gap-2.5">
                   <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-[11px] font-extrabold text-primary">1</span>
                   <span>
                     Confirm the server is listed and published, then open{" "}
-                    <Link href="/admin/servers" className="font-bold text-primary hover:underline">
-                      Admin → Servers
+                    <Link href="/manage/servers" className="font-bold text-primary hover:underline">
+                      Manage servers
                     </Link>{" "}
-                    → [server] → <b>Votifier vote push</b>.
+                    → <b>Edit</b> next to your server.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
@@ -277,7 +283,7 @@ export default function VotifierSetupPage() {
                 <li className="flex items-start gap-2.5">
                   <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-[11px] font-extrabold text-primary">3</span>
                   <span>
-                    Save the server. After the next vote, the Votifier section shows the last delivery
+                    Save the listing. After the next vote, the Votifier section shows the last delivery
                     status (ok or error), timestamp and any error message. Leave Votifier vote push
                     disabled if the server uses the pull/claim API instead.
                   </span>
@@ -298,7 +304,7 @@ export default function VotifierSetupPage() {
               <ul className="space-y-3 text-sm leading-relaxed text-base-content/68">
                 {[
                   "Open your server's vote page on this site, enter a test Hytale username and submit. The monthly vote count should increase immediately; push delivery happens after the vote is recorded and never blocks or fails the vote.",
-                  "(Site admin) Open Admin → Servers → [server]. The Votifier section shows the last delivery status (ok or error), timestamp and any error message.",
+                  "Open Manage servers → Edit listing. The Votifier vote push section shows the last delivery status (ok or error), timestamp and any error message.",
                   "Check your listener mod's logs and confirm the reward command ran. With V2, status ok means the listener acknowledged the signed packet; with V1 there is no acknowledgement, so only a completed write is reported.",
                   "Repeat the vote from the same network — it should be rejected by the 24-hour cooldown.",
                   "Pushes are attempted once and are not retried automatically. If the listener was offline during a vote, the vote still counts but that push is not replayed.",
@@ -341,15 +347,15 @@ export default function VotifierSetupPage() {
                   },
                   {
                     q: "V2 vote is rejected / invalid signature / token mismatch",
-                    a: "Make sure the token saved in Admin exactly matches the token configured for the key \"The Hytale Server List\" in your listener, including case and punctuation. Ask a site admin to copy or regenerate the token under Admin → Servers → [server] → Votifier vote push. Paste that token into your listener config under the key \"The Hytale Server List\" and reload the mod. Check that the service name is exactly \"The Hytale Server List\".",
+                    a: "Make sure the token saved in Manage servers → Edit listing → Votifier vote push exactly matches the token configured for the key \"The Hytale Server List\" in your listener, including case and punctuation. Copy or regenerate the token in Manage servers, paste it into your listener config under the key \"The Hytale Server List\" and reload the mod. Check that the service name is exactly \"The Hytale Server List\".",
                   },
                   {
                     q: "V1 vote fails / invalid public key",
-                    a: "Send the admin team the full contents of the listener's rsa/public.key file (PEM or bare base64). The key must be RSA 2048-bit or stronger; never send a private key. Make sure the listener is using the matching key pair. Remember V1 has no acknowledgement, so a successful status only means the encrypted packet was written to the socket.",
+                    a: "Open Manage servers → Edit listing → Votifier vote push, choose V1 and paste the full contents of the listener's rsa/public.key file (PEM or bare base64) into the V1 RSA public key field. The key must be RSA 2048-bit or stronger; never share a private key. Make sure the listener is using the matching key pair. Remember V1 has no acknowledgement, so a successful status only means the encrypted packet was written to the socket.",
                   },
                   {
                     q: "The vote counted but the player did not get a reward",
-                    a: "Ask a site admin for the last delivery status and error in Admin, then check your listener mod's logs and reward command. Confirm the player typed the exact username they use in-game. With V2, status ok means the listener accepted the packet; a problem after that is inside the mod or reward command. With V1 there is no acknowledgement. Also make sure Votifier push and pull/claim are not both enabled for the same server.",
+                    a: "Open Manage servers → Edit listing and check the last delivery status and error in the Votifier vote push section, then check your listener mod's logs and reward command. Confirm the player typed the exact username they use in-game. With V2, status ok means the listener accepted the packet; a problem after that is inside the mod or reward command. With V1 there is no acknowledgement. Also make sure Votifier push and pull/claim are not both enabled for the same server.",
                   },
                   {
                     q: "Pull/claim API always returns 0",
@@ -357,7 +363,7 @@ export default function VotifierSetupPage() {
                   },
                   {
                     q: "What does the site store and send?",
-                    a: "Votifier host, port, protocol and the token or public key are stored privately and are only readable by administrators and trusted server-side code. When Votifier push is enabled, the site sends the voter's username, a network address (the voter's IP, or 127.0.0.1 as a placeholder when no trusted proxy address is available, as required by the Votifier protocol) and the vote timestamp to your listener. The site does not store the raw IP address in its vote records; votes are tracked with a one-way fingerprint, and delivery attempts are logged in an admin-only audit log.",
+                    a: "Votifier host, port, protocol and the token or public key are stored privately and are readable only by you, site administrators and trusted server-side code. When Votifier push is enabled, the site sends the voter's username, a network address (the voter's IP, or 127.0.0.1 as a placeholder when no trusted proxy address is available, as required by the Votifier protocol) and the vote timestamp to your listener. The site does not store the raw IP address in its vote records; votes are tracked with a one-way fingerprint, and delivery attempts are logged in an admin-only audit log.",
                   },
                 ].map((item) => (
                   <details key={item.q} className="collapse collapse-plus surface-soft rounded-2xl">
@@ -489,9 +495,9 @@ export default function VotifierSetupPage() {
                   "Server is listed and published",
                   "Votifier listener mod installed on the Hytale server",
                   "TCP port open and reachable on a public hostname/IP (default 8192)",
-                  "V2 token or V1 RSA public key sent to the admin team",
+                  "V2 token or V1 RSA public key saved in Manage servers",
                   "Service name is exactly The Hytale Server List",
-                  "Test vote delivered; site admin confirms last status shows ok",
+                  "Test vote delivered; Manage servers shows last status ok",
                   "Only one reward path chosen (push or pull/claim)",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2">

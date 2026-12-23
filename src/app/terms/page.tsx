@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 const CONTENT = `
-_Last updated: December 21, 2026_
+_Last updated: December 22, 2026_
 
 Welcome to The Hytale Server List. By accessing or using this website (the "Service"), you agree to these Terms of Service ("Terms"). If you do not agree, please do not use the Service.
 
@@ -19,11 +19,11 @@ The Service is an independent, community-run directory that helps players discov
 
 ## 2. Accounts
 
-You may browse and vote without an account. Some features — saving favourites, writing reviews and managing your profile — require a free account created through Supabase Auth. You must provide a valid email address, keep your password secure and accept responsibility for activity under your account. You must be at least 13 years old (or the minimum digital age in your jurisdiction) to create an account. We may suspend accounts that violate these Terms.
+You may browse and vote without an account. Some features — saving favourites, writing reviews, adding and managing your own server listings, and managing your profile — require a free account created through Supabase Auth. You must provide a valid email address, keep your password secure and accept responsibility for activity under your account. You must be at least 13 years old (or the minimum digital age in your jurisdiction) to create an account. We may suspend accounts that violate these Terms.
 
 ## 3. Roles and permissions
 
-Most accounts are **members**. Members can vote, save favourites, write one review per server, edit their own profile and delete or rewrite their own reviews (reviews cannot be edited in place). **Administrators** are appointed by the site team and can manage server listings, author and publish blog posts, manage the media library and promote or demote other users. You must not attempt to access administrator features without authorisation or to bypass database security policies.
+Most accounts are **members**. Members can vote, save favourites, write one review per server, add and manage their own server listings, edit their own profile and delete or rewrite their own reviews (reviews cannot be edited in place). **Administrators** are appointed by the site team and can manage all server listings, author and publish blog posts, manage the media library and promote or demote other users. You must not attempt to access administrator features without authorisation or to bypass database security policies.
 
 ## 4. Voting rules
 
@@ -35,7 +35,7 @@ You retain ownership of the reviews and profile content you submit. By posting c
 
 ## 6. Server listings
 
-Listings are curated and managed by site administrators. Submitting a server does not guarantee publication, and we may edit, unpublish or remove listings at any time — for example if a server is offline for an extended period, misrepresents its features, infringes rights or breaks these Terms. Featured and sponsored badges are editorial or clearly labelled commercial placements and do not change the organic monthly vote ranking. If you send us a listing request, you confirm you are authorised to represent that server.
+Server listings are self-service: signed-in members can add, edit and remove their own listings, and published listings go live immediately. Each listing stays linked to the account that added it. By adding a listing you confirm you are authorised to represent that server and that the details you provide are accurate. We may edit, unpublish or remove listings at any time — for example if a server is offline for an extended period, misrepresents its features, infringes rights or breaks these Terms. Featured and sponsored badges are editorial or clearly labelled commercial placements and do not change the organic monthly vote ranking.
 
 ## 7. Acceptable use
 
@@ -69,7 +69,7 @@ We may modify, suspend or discontinue the Service or these Terms at any time. Ma
 
 ## 13. Contact
 
-Questions about these Terms or listing requests: [${SITE_EMAIL}](mailto:${SITE_EMAIL}) or [${SUBMISSIONS_EMAIL}](mailto:${SUBMISSIONS_EMAIL}).
+Questions about these Terms or server listings: [${SITE_EMAIL}](mailto:${SITE_EMAIL}) or [${SUBMISSIONS_EMAIL}](mailto:${SUBMISSIONS_EMAIL}).
 `;
 
 export default function TermsPage() {

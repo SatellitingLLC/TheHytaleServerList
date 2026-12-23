@@ -93,11 +93,11 @@ export default function ApiDocsPage() {
                 Every request goes to a single endpoint and is authenticated with your server&apos;s
                 private{" "}
                 <code className="rounded bg-base-content/8 px-1.5 py-0.5 font-mono text-xs">key</code>{" "}
-                query parameter. Each listed server has its own key. Administrators can view it under{" "}
-                <Link href="/admin/servers" className="font-bold text-primary hover:underline">
-                  Admin → Servers
+                query parameter. Each listed server has its own key. Open{" "}
+                <Link href="/manage/servers" className="font-bold text-primary hover:underline">
+                  Manage servers
                 </Link>{" "}
-                → [server] → <b>Server API key</b>; ask the admin team if you need your key. Requests
+                → <b>Edit</b> next to your server to view and copy the <b>Server API key</b>. Requests
                 without a valid key are rejected with HTTP 401.
               </p>
 
@@ -339,7 +339,8 @@ export default function ApiDocsPage() {
               <h2 className="font-display text-2xl font-extrabold">Get your server details</h2>
               <p className="mt-3 text-sm leading-relaxed text-base-content/65">
                 Returns the public details of your listing in JSON. Status, player counts and uptime are
-                admin-maintained listing snapshots, not live server pings. The response includes:
+                listing snapshots updated by the listing owner or a site admin, not live server pings.
+                The response includes:
               </p>
               <div className="mt-4">
                 <Code>{`GET ${base}?object=servers&element=detail&key={ServerKey}`}</Code>
@@ -459,7 +460,7 @@ export default function ApiDocsPage() {
                   "Vote claims only apply to votes from the last 24 hours. Older votes can no longer be claimed, but they still count in voter totals. Claims are atomic and permanent.",
                   "If you poll for claims, use a sensible interval (10–30 seconds) and only claim after delivering the reward.",
                   "Voting does not require a site account. The username is supplied by the voter, so treat vote rewards as a community trust system rather than strong identity verification.",
-                  "Keep your API key secret. Ask the admin team if you need your key or believe it has been exposed.",
+                  "Keep your API key secret. You can copy it from Manage servers → Edit listing; contact the admin team if you believe it has been exposed.",
                 ].map((tip) => (
                   <li key={tip} className="flex items-start gap-2.5">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />

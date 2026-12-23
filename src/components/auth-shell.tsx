@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CheckCircle2, ShieldCheck, Sparkles, UserRound } from "lucide-react";
+import { CheckCircle2, Server, ShieldCheck, Sparkles, UserRound } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 
 export function AuthShell({
@@ -22,11 +22,12 @@ export function AuthShell({
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> The Hytale Server List
           </div>
           <p className="max-w-xl font-display text-4xl font-extrabold leading-[1.08] tracking-tight xl:text-5xl">
-            Save your favourite servers and <span className="text-gradient">write reviews.</span>
+            Save favourites, write reviews, <span className="text-gradient">list your server.</span>
           </p>
           <p className="mt-4 max-w-lg text-base leading-relaxed text-base-content/65">
-            A free account lets you save servers to your favourites, write reviews and manage your
-            profile. Voting for servers never requires an account.
+            A free account lets you save servers to your favourites, write reviews, add and manage
+            your own server listings, and manage your profile. Voting for servers never requires an
+            account.
           </p>
 
           <div className="relative mt-8 max-w-lg">
@@ -44,8 +45,9 @@ export function AuthShell({
                 {[
                   { icon: CheckCircle2, text: "Save servers to a personal favourites list" },
                   { icon: Sparkles, text: "Write reviews on any listed server" },
+                  { icon: Server, text: "Add and manage your own server listings" },
                   { icon: UserRound, text: "Update your username, display name, avatar and bio" },
-                  { icon: ShieldCheck, text: "Administrators can manage listings, blog posts and media" },
+                  { icon: ShieldCheck, text: "Site administrators moderate listings and manage blog posts and media" },
                 ].map((item) => (
                   <li key={item.text} className="flex items-center gap-3">
                     <span className="icon-tile h-9 w-9 shrink-0 rounded-xl">

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function ServerAddAliasPage() {
-  redirect("/your-server");
+  redirect("/manage/servers/add");
 }

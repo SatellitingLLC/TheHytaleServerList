@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 
 export default async function ManageRedirectPage() {
-  await requireAdmin("/admin/servers");
-  redirect("/admin/servers");
+  await requireUser("/manage/servers");
+  redirect("/manage/servers");
 }
